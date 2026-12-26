@@ -27,6 +27,11 @@ val releaseStoreFile = signingSetting("releaseStoreFile", "RELEASE_STORE_FILE")
 // builds keep the plain versionCode. 100000 runs per versionCode step before they would overlap.
 val ciRunNumber = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull()
 
+// Set by CI on every run that doesn't publish a release: its release APK then has the run number in
+// its versionName too, so the app itself says which build is installed. Published releases, and
+// F-Droid's builds of them, have the plain versionName.
+val testBuild = providers.environmentVariable("TEST_BUILD").orNull == "true"
+
 /**
  * The languages the app is translated into: English, in the default resources, and each
  * values-xx folder with a strings.xml. The language setting, the locale config Android shows in
@@ -88,6 +93,7 @@ android {
             if (ciRunNumber != null) versionNameSuffix = "-ci$ciRunNumber"
         }
         release {
+            if (testBuild && ciRunNumber != null) versionNameSuffix = "-ci$ciRunNumber"
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true

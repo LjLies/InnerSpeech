@@ -4,7 +4,8 @@
 # preinstalled SDK is deleted first, so its package revisions can't leak in.
 #
 # Every push and pull request is built and tested, with the APKs kept as workflow artifacts; a
-# manual run (Actions → Build → Run workflow, on any branch) does the same for testing.
+# manual run (Actions → Build → Run workflow, on any branch) does the same for testing. These test
+# builds have the run number in their version and file name (0.4.0-ci123); published ones don't.
 # A release v<versionName> (e.g. v0.4.0) is published either by pushing that tag, or by a manual
 # run with "Publish a release" ticked, which creates the tag itself: on main for a release, on any
 # branch for a pre-release. A versionName with a hyphen (0.4.0-beta1) is published as a
@@ -29,6 +30,8 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       ANDROID_HOME: ${{ github.workspace }}/../android-sdk
+      # The opposite of the condition of "Publish the release" (read by app/build.gradle.kts)
+      TEST_BUILD: ${{ !(github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,8 +117,12 @@ jobs:
           echo "APK=InnerSpeech-$version-ci$GITHUB_RUN_NUMBER-debug.apk" >> "$GITHUB_ENV"
           "$ANDROID_HOME"/build-tools/36.0.0/aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk | head -1
           if [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            cp app/build/outputs/apk/release/app-release.apk "InnerSpeech-$version.apk"
-            echo "RELEASE_APK=InnerSpeech-$version.apk" >> "$GITHUB_ENV"
+            # named after the version inside the APK, which is what the app shows
+            badging=$("$ANDROID_HOME"/build-tools/36.0.0/aapt2 dump badging app/build/outputs/apk/release/app-release.apk)
+            built=$(sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p" <<< "$badging")
+            echo "Release APK: $built"
+            cp app/build/outputs/apk/release/app-release.apk "InnerSpeech-$built.apk"
+            echo "RELEASE_APK=InnerSpeech-$built.apk" >> "$GITHUB_ENV"
           fi
       - name: Show the release signing certificate
         if: env.RELEASE_APK != ''
@@ -162,6 +169,10 @@ jobs:
           fi
           if [ -z "$RELEASE_APK" ]; then
             echo "::error::No signed release APK: the RELEASE_KEYSTORE secrets are missing"
+            exit 1
+          fi
+          if [ "$RELEASE_APK" != "InnerSpeech-$version.apk" ]; then
+            echo "::error::$RELEASE_APK is not a build of version $version"
             exit 1
           fi
           notes=fastlane/metadata/android/en-US/changelogs/$code.txt

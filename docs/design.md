@@ -199,8 +199,10 @@ start (`App.recoverInterrupted`).
   text comes from the same place as the note's own request, since what was read is found by it; a
   note over one request's length needs other instructions, and reads them then. Only when loading is
   light: YNNPACK, or a complete cache; and when the free memory, above the level where Android
-  stops other apps (the speech engine is one), holds half the model's file size (Gemma 4 E2B took
-  1.1 GB of its 2.6). In the assistant it waits until the words look like a note, since a question
+  stops other apps, holds a quarter of the model's file size (Gemma 4 E2B took 1.1 GB of its 2.6).
+  It was half at first, which refused with 1.4-1.5 GB free on both phones, although the same model
+  loaded in 3.3 s right after the note; Android can stop apps in the background for the rest, and
+  has to for the note anyway. In the assistant it waits until the words look like a note, since a question
   would have to wait for instructions it doesn't need. A recording thrown away reads nothing more.
   The speech engine comes first (LjL): until it has finished, all this runs with Linux's idle
   policy (`IdlePriority`), since a low priority alone (nice 9) wasn't enough, and reading on the

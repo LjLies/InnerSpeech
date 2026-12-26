@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -37,6 +38,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -54,7 +60,10 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Chooses what of the Timings log to share (ai/TimingsShare.kt). */
+/**
+ * Chooses what of the Timings log to share (ai/TimingsShare.kt). The layout and the wording are the
+ * same in all of LjL's apps: LjL-Droid's docs/app-guidelines.md, "Sharing logs".
+ */
 @Composable
 fun TimingsShareScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -117,47 +126,46 @@ fun TimingsShareContent(
         bottomBar = {
             Column(Modifier.navigationBarsPadding().fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(pluralStringResource(R.plurals.timings_share_steps, count, count), style = MaterialTheme.typography.titleSmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FilledTonalButton(onClick = onShareFile, enabled = count > 0, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.timings_share_file)) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onShareFile, enabled = count > 0, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.timings_share_file)) }
                     FilledTonalButton(onClick = onShare, enabled = count > 0, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.timings_share_text)) }
                 }
             }
         },
     ) { padding ->
-        Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        // List items have side margins of their own: the rest is given the same ones
+        val margin = Modifier.padding(horizontal = 16.dp)
+        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             Text(
-                stringResource(R.string.timings_share_header_desc), modifier = Modifier.padding(horizontal = 16.dp),
+                stringResource(R.string.timings_share_desc), modifier = margin.padding(vertical = 8.dp),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             SwitchRow(
                 stringResource(R.string.timings_share_words),
-                stringResource(if (choice.words) R.string.timings_share_words_on else R.string.timings_share_words_off),
+                stringResource(R.string.timings_share_words_desc),
                 choice.words,
             ) { onChoice(choice.copy(words = it)) }
             if (entries.size > 1) {
                 val last = choice.last.coerceAtMost(entries.size)
                 Text(
                     if (last == entries.size) stringResource(R.string.timings_share_all, last) else stringResource(R.string.timings_share_last, last, entries.size),
-                    modifier = Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyLarge,
+                    modifier = margin.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge,
                 )
                 Slider(
                     value = last.toFloat(),
                     // At the end it means all, also once there are more
                     onValueChange = { v -> v.roundToInt().let { onChoice(choice.copy(last = if (it >= entries.size) Timings.KEEP else it)) } },
                     valueRange = 1f..entries.size.toFloat(),
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = margin,
                 )
             }
             if (categories.isNotEmpty()) {
-                SectionTitle(stringResource(R.string.timings_share_categories))
+                Heading(stringResource(R.string.timings_share_categories), margin.padding(top = 16.dp, bottom = 4.dp))
                 Text(
-                    stringResource(R.string.timings_share_categories_desc), modifier = Modifier.padding(horizontal = 4.dp),
+                    stringResource(R.string.timings_share_categories_desc), modifier = margin,
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(margin, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (c in categories) {
                         val included = !choice.isLeftOut(c)
                         FilterChip(selected = included, onClick = { onChoice(choice.withCategory(c, !included)) }, label = { Text(c) })
@@ -165,9 +173,10 @@ fun TimingsShareContent(
                 }
             }
             val listed = groups.filter { it.hasWords }
-            if (listed.isNotEmpty()) SectionTitle(stringResource(R.string.timings_share_notes))
+            if (listed.isNotEmpty()) Heading(stringResource(R.string.timings_share_notes), margin.padding(top = 16.dp, bottom = 4.dp))
             for (g in listed) ListItem(
                 onClick = { onChoice(choice.copy(picked = choice.picked + (g.key to !g.included))) },
+                modifier = Modifier.semantics { role = Role.Checkbox; toggleableState = ToggleableState(g.included) },
                 leadingContent = { Checkbox(checked = g.included, onCheckedChange = null) },
                 supportingContent = {
                     val category = if (g.question) "" else g.notes.firstOrNull()?.category.orEmpty()

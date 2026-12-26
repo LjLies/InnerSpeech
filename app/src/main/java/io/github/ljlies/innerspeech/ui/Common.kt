@@ -5,15 +5,15 @@ package io.github.ljlies.innerspeech.ui
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -38,6 +38,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.ljlies.innerspeech.R
@@ -88,6 +94,12 @@ fun SectionTitle(text: String) {
     )
 }
 
+/** A section's heading, with no margins of its own: for the Timings screens. */
+@Composable
+fun Heading(text: String, modifier: Modifier = Modifier) = Text(
+    text, modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+)
+
 /** A small rounded label, for categories. */
 @Composable
 fun Label(text: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
@@ -119,6 +131,7 @@ fun Row2(title: String, desc: String?, onClick: (() -> Unit)? = null) {
 fun SwitchRow(title: String, desc: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     ListItem(
         onClick = { onChange(!checked) },
+        modifier = Modifier.semantics { role = Role.Switch; toggleableState = ToggleableState(checked) },
         supportingContent = desc?.let { { Text(it) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

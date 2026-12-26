@@ -39,8 +39,8 @@ class WarmupTest {
     @Test
     fun onlyWithRoomToSpare() {
         val size = 2_600_000_000L
-        assertTrue(Warmup.roomFor(size, available = 2_000_000_000, threshold = 500_000_000, low = false))
-        assertFalse(Warmup.roomFor(size, available = 1_700_000_000, threshold = 500_000_000, low = false))
+        assertTrue(Warmup.roomFor(size, available = 1_400_000_000, threshold = 500_000_000, low = false))
+        assertFalse(Warmup.roomFor(size, available = 1_100_000_000, threshold = 500_000_000, low = false))
         assertFalse(Warmup.roomFor(size, available = 2_000_000_000, threshold = 500_000_000, low = true))
     }
 

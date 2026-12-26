@@ -139,6 +139,7 @@ object Warmup {
             return
         }
         val startedAt = SystemClock.elapsedRealtime()
+        val free = memory(app).availMem / 1_000_000
         report = "getting ready: not done yet"
         Process.setThreadPriority(LOW)
         // The recording may have ended just before that
@@ -151,7 +152,7 @@ object Warmup {
                 report = "didn't get ready: couldn't get the idle priority"
                 return@use
             }
-            val how = "$idle threads at idle priority"
+            val how = "$idle threads at idle priority, $free MB of memory free before"
             report = "getting ready: still reading, $how"
             it.read(system, thread)
             val s = (SystemClock.elapsedRealtime() - startedAt) / 1000.0
@@ -214,20 +215,26 @@ object Warmup {
         // the memory to load: too much beside the speech recognition
         val on = Bench.processor(app)
         if (on != Processor.YNNPACK && !model.cacheReady(app, on == Processor.GPU)) return "no cache"
-        val memory = ActivityManager.MemoryInfo().also { app.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+        val memory = memory(app)
         if (!roomFor(model.size, memory.availMem, memory.threshold, memory.lowMemory)) {
             return "${memory.availMem / 1_000_000} MB of memory free"
         }
         return null
     }
 
+    private fun memory(app: Context) =
+        ActivityManager.MemoryInfo().also { app.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+
     /**
-     * Whether a model of [size] fits in memory without Android having to stop other apps, such as
-     * the speech engine. Loaded, it takes a little under half its file (1.1 GB for Gemma 4 E2B on
-     * the phones tried); [threshold] is where Android starts stopping apps.
+     * Whether there is enough memory to load a model of [size] beside the speech engine. Loaded, it
+     * takes a little under half its file (1.1 GB for Gemma 4 E2B on the phones tried). Half of
+     * that has to be free above [threshold], where Android starts stopping apps in the background;
+     * it can get the rest from those. It would have to anyway: the model is loaded for the note as
+     * soon as the dictation ends, whatever this says. The speech engine is in use, so not among
+     * the first to be stopped.
      */
     internal fun roomFor(size: Long, available: Long, threshold: Long, low: Boolean): Boolean =
-        !low && available - threshold >= size / 2
+        !low && available - threshold >= size / 4
 
     private const val NOTHING = "didn't get ready"
     private const val TAG = "Warmup"

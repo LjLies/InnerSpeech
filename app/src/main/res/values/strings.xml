@@ -316,15 +316,15 @@
     <string name="timings_share_last">The last %1$d of %2$d steps</string>
     <string name="timings_share_file">As file</string>
     <string name="timings_share_text">As text</string>
-    <string name="timings_clear_title">Clear the timings?</string>
-    <string name="timings_clear_ask">They can’t be brought back. The CPU and GPU comparisons are cleared too.</string>
+    <string name="timings_clear_title">Clear the log?</string>
+    <string name="timings_clear_ask">It can’t be brought back. The averages and the CPU and GPU comparisons go with it.</string>
     <plurals name="timings_share_steps">
         <item quantity="one">Share %1$d step</item>
         <item quantity="other">Share %1$d steps</item>
     </plurals>
     <string name="timings_none">Nothing yet</string>
     <string name="timings_average">Averages</string>
-    <string name="timings_recent">Most recent first</string>
+    <string name="timings_log">Log</string>
     <string name="timings_first">first words %1$s</string>
     <string name="timings_load">Loading the writing assistant</string>
     <string name="timings_prime">Reading instructions</string>

@@ -52,7 +52,7 @@ class TimingsScreenTest {
         compose.setContent { InnerSpeechTheme { TimingsContent(log, {}, onClear = { log = emptyList() }) } }
         compose.onNodeWithContentDescription("Share").assertIsEnabled()
         compose.onNodeWithText("Clear").performScrollTo().performClick()
-        compose.onNodeWithText("Clear the timings?").assertIsDisplayed()
+        compose.onNodeWithText("Clear the log?").assertIsDisplayed()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(listOf(load), log)
     }

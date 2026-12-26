@@ -318,8 +318,8 @@
     <string name="timings_share_last">Gli ultimi %1$d passaggi su %2$d</string>
     <string name="timings_share_file">Come file</string>
     <string name="timings_share_text">Come testo</string>
-    <string name="timings_clear_title">Cancellare i tempi?</string>
-    <string name="timings_clear_ask">Non si possono recuperare. Vengono cancellati anche i confronti tra CPU e GPU.</string>
+    <string name="timings_clear_title">Cancellare il log?</string>
+    <string name="timings_clear_ask">Non si può recuperare. Vengono cancellati anche le medie e i confronti tra CPU e GPU.</string>
     <plurals name="timings_share_steps">
         <item quantity="one">Condividi %1$d passaggio</item>
         <item quantity="many">Condividi %1$d passaggi</item>
@@ -327,7 +327,7 @@
     </plurals>
     <string name="timings_none">Ancora niente</string>
     <string name="timings_average">Medie</string>
-    <string name="timings_recent">Dal più recente</string>
+    <string name="timings_log">Log</string>
     <string name="timings_first">prime parole %1$s</string>
     <string name="timings_load">Caricamento dell’assistente di scrittura</string>
     <string name="timings_prime">Lettura delle istruzioni</string>

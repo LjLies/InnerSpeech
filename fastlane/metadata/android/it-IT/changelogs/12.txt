@@ -1,0 +1,4 @@
+- Chiedi di un periodo (“cos’ho la settimana prossima?”): la risposta usa i promemoria e le note di allora, e la scheda li mostra su una linea del tempo.
+- Le note sono pronte prima: l’assistente di scrittura si carica mentre detti.
+- Nuovo motore per l’assistente, YNNPACK, di solito più veloce e usato se il test di velocità non ne sceglie un altro. Anche il test è nuovo: rifallo per vedere cosa va meglio sul tuo telefono.
+- Impostazioni → Tempi ha una nuova disposizione.

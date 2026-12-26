@@ -1,0 +1,4 @@
+- Ask about a time (“what do I have next week?”): the answer uses the reminders due and the notes written then, and its card shows them on a timeline.
+- Notes are ready sooner: the writing assistant loads while you dictate.
+- New engine for the writing assistant, YNNPACK, usually faster and used unless a speed test picks another. The speed test is new too: run it again to see what suits your phone.
+- Settings → Timings has a new layout.

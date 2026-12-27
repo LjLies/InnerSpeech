@@ -95,6 +95,36 @@ class SpeechCompareTest {
     }
 
     @Test
+    fun oneLanguageCanBeJudgedOnItsOwn() {
+        assertEquals(listOf("English", "Italian"), state.languagesOf(Pair.MODELS))
+        val after = state.copy(verdicts = judged(1L to Verdict.SECOND, 3L to Verdict.FIRST))
+        val italian = Comparison(after, Pair.MODELS, "Italian")
+        assertEquals(setOf(1L, 4L), italian.both)
+        assertEquals(listOf(4L), italian.toJudge)
+        assertEquals(listOf("Italian"), italian.scores().map { it.language })
+        assertEquals(listOf(0, 1), italian.total().let { listOf(it.first, it.second) })
+        // What was picked counts the same with all the languages, and each text keeps its place
+        assertEquals(listOf(1, 1), models(after).total().let { listOf(it.first, it.second) })
+        for (id in 1L..4L) assertEquals(models(after).swapped(id), italian.swapped(id))
+    }
+
+    @Test
+    fun picksALanguageToJudge() {
+        var language: String? = null
+        compose.setContent {
+            InnerSpeechTheme {
+                CompareSpeechContent(
+                    state, null, null, engine = "Marmalade STT", remaining = { 0 }, durations = emptyMap(), onBack = {},
+                    comparison = Comparison(state, Pair.MODELS, language), onLanguage = { language = it },
+                )
+            }
+        }
+        compose.onNodeWithText("Listen and choose: 3 left").assertExists()
+        compose.onNodeWithText("Italian").performScrollTo().performClick()
+        assertEquals("Italian", language)
+    }
+
+    @Test
     fun signTestValues() {
         assertEquals(1.0, SpeechCompare.signTest(0, 0), 1e-9)
         assertEquals(1.0, SpeechCompare.signTest(5, 5), 1e-9)

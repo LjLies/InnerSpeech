@@ -110,6 +110,29 @@ class ScreenshotTest {
         )
     }
 
+    private val compared = io.github.ljlies.innerspeech.transcribe.SpeechCompare.State(
+        first = compareRun("Parakeet Ultra", "Remember to call the dentist to move the appointment to next week.", "Allora, stavo pensando alla questione del giardino.", "Buy milk."),
+        second = compareRun("Cohere Nano", "Remember to call the dentist and move the appointment to next week.", "Allora stavo pensando alla gestione del giardino.", "Buy milk"),
+        original = compareRun("", "Remember to call the dentist to move the appointment to next week.", "Allora stavo pensando alla questione del giardino.", "Buy silk"),
+        verdicts = mapOf(io.github.ljlies.innerspeech.transcribe.SpeechCompare.Pair.MODELS to mapOf(2L to io.github.ljlies.innerspeech.transcribe.SpeechCompare.Verdict.FIRST)),
+        languages = mapOf(1L to "English", 2L to "Italian", 3L to "English"), seed = 1,
+    )
+
+    private fun compareRun(name: String, vararg texts: String) = io.github.ljlies.innerspeech.transcribe.SpeechCompare.Run(
+        name, texts.mapIndexed { i, t -> i + 1L to io.github.ljlies.innerspeech.transcribe.SpeechCompare.Heard(t, 900) }.toMap(),
+    )
+
+    @Test fun compareSpeech() = shoot("10_compare_speech") {
+        io.github.ljlies.innerspeech.ui.CompareSpeechContent(
+            compared, null, null, engine = "Marmalade STT", remaining = { 0 },
+            durations = mapOf(1L to 12_000L, 2L to 38_000L, 3L to 4_000L), onBack = {},
+        )
+    }
+
+    @Test fun compareSpeechJudge() = shoot("10_compare_speech_judge") {
+        io.github.ljlies.innerspeech.ui.JudgeContent(io.github.ljlies.innerspeech.transcribe.SpeechCompare.Comparison(compared, io.github.ljlies.innerspeech.transcribe.SpeechCompare.Pair.MODELS), notes.first { it.id == 1L }, onBack = {}, onVerdict = {}) {}
+    }
+
     @Test fun instructions() = shoot("8_instructions") { InstructionsScreen(onBack = {}) }
 
     /** The buttons' labels stay on one line with a large font (they used to wrap: "Discar/d"). */

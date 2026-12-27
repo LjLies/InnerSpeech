@@ -122,6 +122,16 @@
                 android:value="On-device speech transcription and language model processing of the user's voice notes" />
         </service>
 
+        <!-- Transcribes the recordings again with two speech models, to compare them -->
+        <service
+            android:name=".transcribe.CompareService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="On-device transcription of the user's voice notes with two speech models, to compare them" />
+        </service>
+
         <!-- The CPU/GPU speed test, in its own process: a GPU driver that crashes takes down only it -->
         <service
             android:name=".ai.BenchService"

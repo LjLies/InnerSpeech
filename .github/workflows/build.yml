@@ -127,6 +127,18 @@ jobs:
       - name: Show the release signing certificate
         if: env.RELEASE_APK != ''
         run: '"$ANDROID_HOME"/build-tools/36.0.0/apksigner verify --print-certs "$RELEASE_APK"'
+      # Test builds have the developer tools, published releases mustn't (app/build.gradle.kts)
+      - name: Check that published releases leave out the developer tools
+        env:
+          TEST_BUILD: "false"
+        run: |
+          ./gradlew --no-daemon :app:processReleaseMainManifest
+          manifest=$(find app/build/intermediates/merged_manifest/release -name AndroidManifest.xml | head -1)
+          grep -q ProcessingService "$manifest"
+          if grep -n CompareService "$manifest"; then
+            echo "::error::The published manifest still has a developer tool"
+            exit 1
+          fi
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:

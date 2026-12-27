@@ -317,6 +317,7 @@
     <string name="timings_share_file">As file</string>
     <string name="timings_share_text">As text</string>
     <string name="timings_clear_title">Clear the log?</string>
+    <string name="timings_clear_ask_averages">It can’t be brought back. The averages go with it.</string>
     <string name="timings_clear_ask">It can’t be brought back. The averages and the CPU and GPU comparisons go with it.</string>
     <plurals name="timings_share_steps">
         <item quantity="one">Share %1$d step</item>
@@ -412,4 +413,65 @@
     <string name="expand_items">Try splitting items</string>
     <string name="look_again">Look for items again</string>
     <string name="reminder_to_todo">Remove the time: make it a to-do</string>
+    <string name="settings_compare_desc">Which one writes your recordings down better</string>
+    <string name="compare_title">Compare two speech models</string>
+    <string name="compare_desc">Your recordings are transcribed with one model, then with another; the texts your notes already have can be compared too. Where the words differ, you listen and pick the better text without being told whose it is. Your notes don’t change.</string>
+    <string name="compare_no_engine">Choose a speech engine in Settings first.</string>
+    <string name="compare_no_recordings">There are no recordings to transcribe.</string>
+    <string name="compare_first">Model 1</string>
+    <string name="compare_second">Model 2</string>
+    <string name="compare_first_desc">Transcribes with the model %1$s is using now. Its settings, such as the languages, should stay the same for both models.</string>
+    <string name="compare_second_desc">Choose the other model in the speech app now, then come back here. To compare two speech apps, choose the other one in Settings instead.</string>
+    <string name="compare_open_app">Open %1$s</string>
+    <string name="compare_where_marmalade">In Marmalade STT, the models are in the Engines tab.</string>
+    <string name="compare_name">Name of the model</string>
+    <string name="compare_go_on_desc">It stopped before the end. Check that the speech app is still using this model before going on.</string>
+    <string name="compare_progress">%1$d of %2$d recordings</string>
+    <string name="compare_keep_open">Keep this screen open: with the screen off, the phone may pause it. A note you record goes first.</string>
+    <string name="compare_stop">Stop</string>
+    <string name="compare_stopped">It stopped: %1$s</string>
+    <string name="compare_no_answer">The speech engine didn’t answer</string>
+    <string name="compare_alike">Both models wrote exactly the same so far. Was the model changed in the speech app?</string>
+    <string name="compare_redo_second">Transcribe with model 2 again</string>
+    <string name="compare_judge_title">Which is better?</string>
+    <string name="compare_original">Original texts</string>
+    <string name="compare_pair">%1$s or %2$s</string>
+    <string name="compare_original_desc">The texts the notes already have. Most were written while you spoke, by the model in use then, so the model isn’t the only difference.</string>
+    <string name="compare_judge_desc">They come in random order, so you can stop whenever you like: the results cover those you’ve judged.</string>
+    <string name="compare_judge_count">%1$d of %2$d</string>
+    <string name="compare_text_1">Text 1</string>
+    <string name="compare_text_2">Text 2</string>
+    <string name="compare_pick_1">1 is better</string>
+    <string name="compare_pick_2">2 is better</string>
+    <string name="compare_pick_neither">Neither is better</string>
+    <string name="compare_nothing_heard">Nothing heard</string>
+    <string name="compare_results">Results</string>
+    <string name="compare_all_languages">All languages</string>
+    <string name="compare_better">%1$s better: %2$d</string>
+    <string name="compare_as_good">Neither better: %1$d</string>
+    <string name="compare_same_words">Same words: %1$d</string>
+    <string name="compare_clear">%1$s was picked more often than chance would explain.</string>
+    <string name="compare_unclear">The difference is small enough to be chance.</string>
+    <string name="compare_start_over">Start over</string>
+    <string name="compare_start_over_confirm">Start over? Both models’ texts and your choices are deleted. Your notes and recordings stay.</string>
+    <plurals name="compare_run">
+        <item quantity="one">Transcribe %d recording</item>
+        <item quantity="other">Transcribe %d recordings</item>
+    </plurals>
+    <plurals name="compare_go_on">
+        <item quantity="one">Go on: %d recording left</item>
+        <item quantity="other">Go on: %d recordings left</item>
+    </plurals>
+    <plurals name="compare_done">
+        <item quantity="one">%1$d recording transcribed: %2$s of audio in %3$s</item>
+        <item quantity="other">%1$d recordings transcribed: %2$s of audio in %3$s</item>
+    </plurals>
+    <plurals name="compare_different">
+        <item quantity="one">The words differ in %1$d of %2$d recording.</item>
+        <item quantity="other">The words differ in %1$d of %2$d recordings.</item>
+    </plurals>
+    <plurals name="compare_judge">
+        <item quantity="one">Listen and choose: %d left</item>
+        <item quantity="other">Listen and choose: %d left</item>
+    </plurals>
 </resources>

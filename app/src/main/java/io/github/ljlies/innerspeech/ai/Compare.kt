@@ -4,6 +4,7 @@
 package io.github.ljlies.innerspeech.ai
 
 import android.content.Context
+import io.github.ljlies.innerspeech.BuildConfig
 import io.github.ljlies.innerspeech.Settings
 import org.json.JSONArray
 import org.json.JSONObject
@@ -33,7 +34,8 @@ object Compare {
     /** Requests kept at most until the comparison runs; older ones are dropped. */
     const val MAX_PENDING = 50
 
-    fun enabled(context: Context) = Settings(context).compareProcessors
+    /** Never in published releases, even if it was turned on in a test build. */
+    fun enabled(context: Context) = BuildConfig.DEV_TOOLS && Settings(context).compareProcessors
 
     /**
      * The waiting requests are kept in a file too: the app can be stopped before the model is

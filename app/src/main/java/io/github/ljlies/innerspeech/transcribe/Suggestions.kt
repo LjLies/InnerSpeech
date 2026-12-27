@@ -40,6 +40,24 @@ object Suggestions {
         false
     }
 
+    /**
+     * Opens a speech app as near as it lets others to where its model is chosen: Scrib and
+     * Anti-Vocale have an extra for that tab; Marmalade (1.3.1) has none, so it just opens, as any
+     * other app does. Null if it has no screen to open.
+     */
+    fun modelsIntent(context: Context, pkg: String): Intent? {
+        val direct = when (pkg) {
+            "org.scrib.transcriber" -> Intent().setClassName(pkg, "$pkg.MainActivity").putExtra("$pkg.OPEN_TAB", "Home")
+            "com.antivocale.app" -> Intent().setClassName(pkg, "$pkg.MainActivity").putExtra("navigate_to_model_tab", true)
+            else -> null
+        }?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return direct?.takeIf { it.resolveActivity(context.packageManager) != null }
+            ?: context.packageManager.getLaunchIntentForPackage(pkg)
+    }
+
+    /** Where a speech app has its models, for one that [modelsIntent] can't open right there. */
+    fun modelsWhere(pkg: String): Int? = if (pkg == "app.marmalade.stt") R.string.compare_where_marmalade else null
+
     /** Opens the app's page in an F-Droid client if there's one, else any store, else the web. */
     fun open(context: Context, pkg: String) {
         val market = Intent(Intent.ACTION_VIEW, "market://details?id=$pkg".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

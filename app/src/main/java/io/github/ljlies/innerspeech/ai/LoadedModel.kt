@@ -4,6 +4,7 @@
 package io.github.ljlies.innerspeech.ai
 
 import android.content.Context
+import io.github.ljlies.innerspeech.BuildConfig
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +55,11 @@ object LoadedModel {
     fun init(context: Context) {
         val f = File(context.filesDir, PENDING_FILE)
         pendingFile = f
+        if (!BuildConfig.DEV_TOOLS) {
+            // Left by a test build: they hold notes' words, and nothing will compare them here
+            f.delete()
+            return
+        }
         val kept = if (f.exists()) runCatching { Compare.fromJson(f.readText()) }.getOrDefault(emptyList()) else emptyList()
         synchronized(pending) {
             pending.clear()
@@ -146,7 +152,7 @@ object LoadedModel {
                 savePending()
             }
         }
-        if (asked.isEmpty()) return@withLock
+        if (!BuildConfig.DEV_TOOLS || asked.isEmpty()) return@withLock
         _comparing.value = true
         try {
             compare(app, asked)

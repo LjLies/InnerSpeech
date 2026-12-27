@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.ljlies.innerspeech.BuildConfig
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.Settings
 import io.github.ljlies.innerspeech.ai.LoadedModel
@@ -79,7 +80,7 @@ fun TimingsContent(
     if (clearing) AlertDialog(
         onDismissRequest = { clearing = false },
         title = { Text(stringResource(R.string.timings_clear_title)) },
-        text = { Text(stringResource(R.string.timings_clear_ask)) },
+        text = { Text(stringResource(if (BuildConfig.DEV_TOOLS) R.string.timings_clear_ask else R.string.timings_clear_ask_averages)) },
         confirmButton = { TextButton(onClick = { clearing = false; onClear() }) { Text(stringResource(R.string.timings_clear)) } },
         dismissButton = { TextButton(onClick = { clearing = false }) { Text(stringResource(R.string.cancel)) } },
     )
@@ -95,20 +96,22 @@ fun TimingsContent(
             val margin = Modifier.padding(horizontal = 16.dp)
             Text(stringResource(R.string.timings_desc), margin.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SwitchRow(stringResource(R.string.timings_ahead_switch), stringResource(R.string.timings_ahead_desc), readAhead, onReadAhead)
-            SwitchRow(stringResource(R.string.timings_compare_switch), stringResource(R.string.timings_compare_desc), compare, onCompare)
-            if (compare || waiting > 0 || comparing) Row(
-                margin.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    if (comparing) stringResource(R.string.timings_comparing)
-                    else pluralStringResource(R.plurals.timings_compare_waiting, waiting, waiting),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                FilledTonalButton(onClick = onCompareNow, enabled = waiting > 0 && !comparing) {
-                    Text(stringResource(R.string.timings_compare_now))
+            if (BuildConfig.DEV_TOOLS) {
+                SwitchRow(stringResource(R.string.timings_compare_switch), stringResource(R.string.timings_compare_desc), compare, onCompare)
+                if (compare || waiting > 0 || comparing) Row(
+                    margin.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (comparing) stringResource(R.string.timings_comparing)
+                        else pluralStringResource(R.plurals.timings_compare_waiting, waiting, waiting),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    FilledTonalButton(onClick = onCompareNow, enabled = waiting > 0 && !comparing) {
+                        Text(stringResource(R.string.timings_compare_now))
+                    }
                 }
             }
             if (entries.isNotEmpty()) Column(margin.padding(top = 16.dp)) {

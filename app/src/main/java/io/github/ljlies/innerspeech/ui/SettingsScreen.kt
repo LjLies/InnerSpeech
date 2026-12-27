@@ -73,6 +73,7 @@ fun SettingsScreen(
     onInstructions: () -> Unit = {},
     onTimings: () -> Unit = {},
     onAssistant: () -> Unit = {},
+    onCompareSpeech: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val s = remember { Settings(context) }
@@ -148,6 +149,7 @@ fun SettingsScreen(
                     testing = false
                 }
             }
+            if (BuildConfig.DEV_TOOLS && engine != null) Row2(stringResource(R.string.compare_title), stringResource(R.string.settings_compare_desc), onClick = onCompareSpeech)
             Row2(stringResource(R.string.settings_note_language), noteLanguageName(language)) { dialog = "language" }
             Text(
                 stringResource(R.string.engine_suggest), style = MaterialTheme.typography.bodySmall,
@@ -463,7 +465,7 @@ private fun EngineDialog(engines: List<EngineInfo>, selected: String?, onPick: (
 }
 
 @Composable
-private fun engineLabel(e: EngineInfo): String =
+internal fun engineLabel(e: EngineInfo): String =
     if (e.kind == EngineInfo.Kind.RECOGNIZER && e.component == null) stringResource(R.string.engine_default) else e.label
 
 @Composable

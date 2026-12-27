@@ -319,6 +319,7 @@
     <string name="timings_share_file">Come file</string>
     <string name="timings_share_text">Come testo</string>
     <string name="timings_clear_title">Cancellare il log?</string>
+    <string name="timings_clear_ask_averages">Non si può recuperare. Vengono cancellate anche le medie.</string>
     <string name="timings_clear_ask">Non si può recuperare. Vengono cancellati anche le medie e i confronti tra CPU e GPU.</string>
     <plurals name="timings_share_steps">
         <item quantity="one">Condividi %1$d passaggio</item>
@@ -417,4 +418,70 @@
     <string name="expand_items">Prova a dividere gli elementi</string>
     <string name="look_again">Cerca di nuovo</string>
     <string name="reminder_to_todo">Togli l\'ora: rendilo da fare</string>
+    <string name="settings_compare_desc">Quale trascrive meglio le tue registrazioni</string>
+    <string name="compare_title">Confronta due modelli vocali</string>
+    <string name="compare_desc">Le tue registrazioni vengono trascritte con un modello, poi con un altro; si possono confrontare anche i testi che le note hanno già. Dove le parole sono diverse, ascolti e scegli il testo migliore senza sapere di chi è. Le note non cambiano.</string>
+    <string name="compare_no_engine">Prima scegli un motore vocale nelle impostazioni.</string>
+    <string name="compare_no_recordings">Non ci sono registrazioni da trascrivere.</string>
+    <string name="compare_first">Modello 1</string>
+    <string name="compare_second">Modello 2</string>
+    <string name="compare_first_desc">Trascrive con il modello che %1$s sta usando adesso. Le sue impostazioni, come le lingue, devono restare le stesse per entrambi i modelli.</string>
+    <string name="compare_second_desc">Ora scegli l’altro modello nell’app vocale, poi torna qui. Per confrontare due app vocali, scegli invece l’altra nelle impostazioni.</string>
+    <string name="compare_open_app">Apri %1$s</string>
+    <string name="compare_where_marmalade">In Marmalade STT, i modelli sono nella scheda Motori.</string>
+    <string name="compare_name">Nome del modello</string>
+    <string name="compare_go_on_desc">Si è fermato prima della fine. Prima di continuare, controlla che l’app vocale usi ancora questo modello.</string>
+    <string name="compare_progress">%1$d di %2$d registrazioni</string>
+    <string name="compare_keep_open">Tieni aperta questa schermata: a schermo spento il telefono può metterlo in pausa. Se registri una nota, la nota ha la precedenza.</string>
+    <string name="compare_stop">Ferma</string>
+    <string name="compare_stopped">Si è fermato: %1$s</string>
+    <string name="compare_no_answer">Il motore vocale non ha risposto</string>
+    <string name="compare_alike">Finora i due modelli hanno scritto esattamente le stesse cose. Hai cambiato modello nell’app vocale?</string>
+    <string name="compare_redo_second">Trascrivi di nuovo con il modello 2</string>
+    <string name="compare_judge_title">Qual è migliore?</string>
+    <string name="compare_original">Testi originali</string>
+    <string name="compare_pair">%1$s o %2$s</string>
+    <string name="compare_original_desc">I testi che le note hanno già. Per lo più sono stati scritti mentre parlavi, dal modello in uso allora, quindi il modello non è l’unica differenza.</string>
+    <string name="compare_judge_desc">Sono in ordine casuale, quindi puoi fermarti quando vuoi: i risultati riguardano quelle che hai giudicato.</string>
+    <string name="compare_judge_count">%1$d di %2$d</string>
+    <string name="compare_text_1">Testo 1</string>
+    <string name="compare_text_2">Testo 2</string>
+    <string name="compare_pick_1">Meglio 1</string>
+    <string name="compare_pick_2">Meglio 2</string>
+    <string name="compare_pick_neither">Nessuno è migliore</string>
+    <string name="compare_nothing_heard">Non ha sentito niente</string>
+    <string name="compare_results">Risultati</string>
+    <string name="compare_all_languages">Tutte le lingue</string>
+    <string name="compare_better">Meglio %1$s: %2$d</string>
+    <string name="compare_as_good">Nessuno migliore: %1$d</string>
+    <string name="compare_same_words">Stesse parole: %1$d</string>
+    <string name="compare_clear">%1$s è stato scelto più spesso di quanto spiegherebbe il caso.</string>
+    <string name="compare_unclear">La differenza è così piccola che può essere un caso.</string>
+    <string name="compare_start_over">Ricomincia</string>
+    <string name="compare_start_over_confirm">Ricominciare? I testi dei due modelli e le tue scelte vengono cancellati. Le note e le registrazioni restano.</string>
+    <plurals name="compare_run">
+        <item quantity="one">Trascrivi %d registrazione</item>
+        <item quantity="many">Trascrivi %d registrazioni</item>
+        <item quantity="other">Trascrivi %d registrazioni</item>
+    </plurals>
+    <plurals name="compare_go_on">
+        <item quantity="one">Continua: ne resta %d</item>
+        <item quantity="many">Continua: ne restano %d</item>
+        <item quantity="other">Continua: ne restano %d</item>
+    </plurals>
+    <plurals name="compare_done">
+        <item quantity="one">%1$d registrazione trascritta: %2$s di audio in %3$s</item>
+        <item quantity="many">%1$d registrazioni trascritte: %2$s di audio in %3$s</item>
+        <item quantity="other">%1$d registrazioni trascritte: %2$s di audio in %3$s</item>
+    </plurals>
+    <plurals name="compare_different">
+        <item quantity="one">Le parole sono diverse in %1$d registrazione su %2$d.</item>
+        <item quantity="many">Le parole sono diverse in %1$d registrazioni su %2$d.</item>
+        <item quantity="other">Le parole sono diverse in %1$d registrazioni su %2$d.</item>
+    </plurals>
+    <plurals name="compare_judge">
+        <item quantity="one">Ascolta e scegli: ne resta %d</item>
+        <item quantity="many">Ascolta e scegli: ne restano %d</item>
+        <item quantity="other">Ascolta e scegli: ne restano %d</item>
+    </plurals>
 </resources>

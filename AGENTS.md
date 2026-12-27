@@ -15,5 +15,9 @@
 - No fragile, ad hoc handling of language: no hardcoded word lists, keyword tricks or rules that
   only work for some languages in some cases. Use a model (the language model, embeddings, the
   language identifier) or ask LjL. InTime, the time parser, is the deliberate exception.
+- Developer tools ("Compare two speech models", "Compare CPU and GPU") stay out of published releases: put what
+  opens or starts them behind `BuildConfig.DEV_TOOLS`, and their services, activities and so on in
+  `app/src/published/AndroidManifest.xml` to be removed. Test builds have them, signed ones too. The
+  README and the store texts don't mention them.
 - When LjL asks for "embeddings before the model", say plainly that asking already does it (the
   5 best search results go to the model), and what is still missing (docs/plan.md G1).

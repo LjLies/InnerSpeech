@@ -123,9 +123,9 @@ class CompareService : Service() {
                 // Told from the note's own transcript, so it's the same for both models
                 val language = if (second) null else Understand.languageOf(this, store, note)
                 if (store.get(note.id) != null) SpeechCompare.update { s ->
-                    fun SpeechCompare.Run.with() = copy(heard = this.heard + (note.id to heard))
-                    if (second) s.copy(second = s.second?.with())
-                    else s.copy(first = s.first?.with(), languages = s.languages + (note.id to language!!))
+                    fun added(run: SpeechCompare.Run?) = run?.copy(heard = run.heard + (note.id to heard))
+                    if (second) s.copy(second = added(s.second))
+                    else s.copy(first = added(s.first), languages = s.languages + (note.id to language!!))
                 }
                 failures = if (heard.error == null) 0 else failures + 1
                 // An engine that no longer answers won't for the rest either

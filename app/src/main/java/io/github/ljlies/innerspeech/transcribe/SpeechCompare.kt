@@ -165,7 +165,7 @@ object SpeechCompare {
     fun fromJson(text: String): State {
         val o = JSONObject(text)
         fun <T> JSONObject?.byNote(value: JSONObject.(String) -> T): Map<Long, T> =
-            this?.keys()?.asSequence()?.associate { it.toLong() to value(it) }.orEmpty()
+            this?.let { map -> map.keys().asSequence().associate { it.toLong() to map.value(it) } }.orEmpty()
         fun run(r: JSONObject?) = r?.let {
             Run(it.getString("name"), it.optJSONObject("heard").byNote { id ->
                 getJSONObject(id).let { h -> Heard(h.getString("text"), h.getLong("took"), if (h.has("error")) h.getString("error") else null) }

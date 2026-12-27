@@ -79,12 +79,11 @@ fun CompareSpeechScreen(onBack: () -> Unit) {
     LaunchedEffect(judging, next == null) { if (next == null) judging = false }
     val engine = remember { Engines.find(context, Settings(context).engine) }
     val pkg = remember { engine?.let { Engines.packageOf(context, it) } }
+    val models = remember { pkg?.let { Suggestions.modelsIntent(context, it) } }
     CompareSpeechContent(
         state, progress, problem,
         engine = engine?.let { engineLabel(it) },
-        openApp = pkg?.let { Suggestions.modelsIntent(context, it) }?.let { intent ->
-            { runCatching { context.startActivity(intent) } }
-        },
+        openApp = if (models == null) null else fun() { runCatching { context.startActivity(models) } },
         where = pkg?.let { Suggestions.modelsWhere(it) },
         remaining = { second -> CompareService.remaining(store, state, second).size },
         durations = notes.associate { it.id to it.durationMs },

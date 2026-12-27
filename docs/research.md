@@ -146,6 +146,55 @@ Sources: [Open ASR Leaderboard, Italian (mirror)](https://paperswithcode.co/benc
 engine READMEs: [Anti-Vocale](https://github.com/RisorseArtificiali/anti-vocale),
 [Marmalade](https://github.com/maxwhipw/marmalade-stt-android), [Scrib](https://github.com/23rd/Scrib).
 
+#### Check of 2026-12-27: Marmalade STT 1.3 (Parakeet Ultra 4-bit, Cohere Transcribe 2 Nano)
+
+Marmalade 1.3.0/1.3.1 (2026-12-21/22) ships Parakeet Ultra as a 402 MB download instead of 671 MB
+and adds Cohere Transcribe 2 Nano (420 MB), which its setup guide now recommends for the Nano's 14
+languages on phones with 4 GB or more. Read in its repository (maxwhipw/marmalade-stt-android:
+CHANGELOG, README, `docs/benchmarks/`):
+
+- **What LjL had on 1.2.3:** Parakeet Ultra, int8 ONNX (671 MB). It has been Marmalade's default
+  since 1.0.0; plain Parakeet TDT 0.6B v3 was dropped from the app in 1.0.0. The 402 MB version is
+  **the same model**, with its encoder re-quantised to calibrated 4-bit (decoder and joiner stay
+  int8). Its tests (`2026-10-4bit.md`) found it as accurate or better: pooled FLEURS in the 24
+  non-English languages 16.8 → 13.4, English −0.5, Italian 3.9 → 3.8 (a tie). Decoding takes
+  0.85–0.95× as long and the engine needs 0.8× the memory. Already-installed files keep working;
+  the Engines tab offers "Update: more accurate, smaller".
+- **Parakeet Ultra against v3.** Moondream's card: FLEURS Italian 2.61 → 2.00, English 4.25 →
+  3.55. Marmalade reproduced the gain with its own conversion and pipeline in English, German,
+  Spanish and French (every set better, −5 to −27 %; `2026-09-host-wer.md`), though not in
+  Italian. Whisper Notes (a vendor, Core ML, 116 Italian and 180 English FLEURS clips): Italian
+  3.33 → 2.48, English 6.89 → 5.89. Fluid Speech Pro, built on Ultra, is 4.16 against v3's 4.61
+  in the leaderboard's Italian column. So three sources besides Moondream agree that Ultra is
+  better than v3 in both languages.
+- **Cohere Nano against Ultra.** It is not on the Open ASR Leaderboard yet. Marmalade (8-bit ONNX,
+  FLEURS, paired bootstrap, `2026-12-cohere-transcribe-2-tables.md` and `2026-12-full-rerun.md`):
+  Italian 3.27 against 3.76 on 100 clips (−0.48, CI −1.26 … +0.24, **not significant**), 2.9 against
+  3.8 in the full rerun. English: FLEURS 6.01 against 6.16 (tie), LibriSpeech other 4.11 against
+  3.59 (Nano significantly worse), AMI meetings 7.85 against 8.91 (Nano better). Its own write-up
+  of 2026-12-08 concluded "Ultra stays" for en, es, de, it, pt and pl (ties). It later chose the
+  Nano as the single recommendation for all 14 languages (#202), mainly because it is much better
+  in Greek, Arabic, Vietnamese, Japanese, Korean, Dutch and French. Whisper Notes: Italian 1.63
+  against Ultra's 2.48, English 5.05 against 5.89. Cohere's card: Italian 1.73 against Ultra's
+  card 2.12. Kingy AI (English only, 25 minutes): Nano 9.27 against v3 9.21.
+- **The Nano's trade-offs in Marmalade:** it needs about 4 GB of RAM (1.38 GB peak against Ultra's
+  1.42 at 4/8-bit), runs at about Ultra's speed on a Pixel 6a, and is told the language (with
+  several languages ticked it picks among them per phrase; left to detect, short phrases came out
+  in the wrong language). It writes "clean" text, dropping most fillers, which InnerMonologue's
+  tidying does anyway. It doesn't know Swedish, Romanian and several other EU languages Ultra has.
+
+Conclusion: Ultra is clearly better than v3 in English and Italian, and the smaller download is
+the same model, no worse. The Nano is probably slightly better than Ultra in Italian and about
+the same in English: every source points the same way, but the only test with significance
+figures calls the Italian gain within noise. Worth trying, not a clear upgrade. Compare them on
+LjL's own voice: Marmalade's A/B benchmark (Settings → Developer → Developer engines), or the
+same saved recordings re-transcribed with each.
+
+Sources: [Marmalade STT](https://github.com/maxwhipw/marmalade-stt-android) (CHANGELOG 1.0.0–1.3.1,
+README, docs/benchmarks), [Whisper Notes](https://whispernotes.app/blog/cohere-transcribe-2-nano-vs-parakeet-whisper),
+[Kingy AI](https://kingy.ai/blog/cohere-transcribe-2/),
+[Open ASR Leaderboard, Italian (mirror)](https://paperswithcode.co/benchmark/open-asr-leaderboard-italian).
+
 ### Names the recogniser mishears
 
 *2026-12-22. LjL's log: "Ayuta Me" and "iotomy" (AiutaMi), "LGL droid" (LjL-Droid), "Cloud"

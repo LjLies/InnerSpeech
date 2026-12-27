@@ -202,6 +202,16 @@ README, docs/benchmarks), [Whisper Notes](https://whispernotes.app/blog/cohere-t
 [Kingy AI](https://kingy.ai/blog/cohere-transcribe-2/),
 [Open ASR Leaderboard, Italian (mirror)](https://paperswithcode.co/benchmark/open-asr-leaderboard-italian).
 
+#### LjL's blind comparison on own notes (2026-12-27)
+
+With the app's "Compare two speech models" (Settings), on LjL's own recordings, mostly in English:
+**Cohere Transcribe 2 Nano beat Parakeet Ultra**, and Parakeet Ultra (Marmalade 1.3's 4-bit files)
+narrowly beat the notes' original transcripts. Which engine and model made those original
+transcripts wasn't recorded, so this says nothing about Ultra's earlier int8 files. Italian is
+thinly covered: the Nano's lead holds on LjL's voice in English, but its edge in Italian still
+rests on the benchmarks above. Current pick: **Cohere Transcribe 2 Nano** in Marmalade STT, with
+Parakeet Ultra as the fallback (phones under 4 GB, languages the Nano lacks).
+
 ### Names the recogniser mishears
 
 *2026-12-22. LjL's log: "Ayuta Me" and "iotomy" (AiutaMi), "LGL droid" (LjL-Droid), "Cloud"

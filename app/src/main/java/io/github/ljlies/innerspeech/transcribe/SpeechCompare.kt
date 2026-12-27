@@ -4,6 +4,8 @@
 package io.github.ljlies.innerspeech.transcribe
 
 import android.content.Context
+import io.github.ljlies.innerspeech.data.Note
+import io.github.ljlies.innerspeech.data.Stage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,7 +23,7 @@ import kotlin.random.Random
  * the user listens and picks the better one, not told which model wrote which.
  *
  * An app can't tell a speech app which of its models to use, so the user changes it there between
- * the two runs; nothing here knows what a model is, only the name the user gave the run. The
+ * the two runs. The texts the notes already have can be compared with either. Nothing here knows what a model is, only the name the user gave the run. The
  * notes themselves aren't touched. [CompareService] does the transcribing.
  */
 object SpeechCompare {
@@ -33,42 +35,74 @@ object SpeechCompare {
         val ok: Map<Long, Heard> get() = heard.filterValues { it.error == null }
     }
 
+    /** Which text of a [Pair] was picked. */
     enum class Verdict { FIRST, SECOND, NEITHER }
+
+    enum class Source { ORIGINAL, FIRST, SECOND }
+
+    /** Two of the texts of each recording, compared with each other. */
+    enum class Pair(val a: Source, val b: Source) {
+        MODELS(Source.FIRST, Source.SECOND),
+        ORIGINAL_FIRST(Source.ORIGINAL, Source.FIRST),
+        ORIGINAL_SECOND(Source.ORIGINAL, Source.SECOND),
+    }
 
     data class State(
         val first: Run? = null,
         val second: Run? = null,
-        val verdicts: Map<Long, Verdict> = emptyMap(),
+        /**
+         * What the notes' own transcripts said when the comparison was made (copied: having a note
+         * transcribed again mustn't change what was judged). They come from whatever engine and
+         * model was in use when each was recorded, mostly live.
+         */
+        val original: Run? = null,
+        val verdicts: Map<Pair, Map<Long, Verdict>> = emptyMap(),
         /** The language of each recording, as its English name ("Italian"). */
         val languages: Map<Long, String> = emptyMap(),
-        /** Decides the order of the pairs, and which model's text comes first in each. */
+        /** Decides the order of the recordings, and which text comes first in each. */
         val seed: Long = 0,
     ) {
-        /** The recordings both models have transcribed. */
-        val both: Set<Long> get() = second?.ok?.keys.orEmpty() intersect first?.ok?.keys.orEmpty()
+        fun run(s: Source): Run? = when (s) {
+            Source.ORIGINAL -> original
+            Source.FIRST -> first
+            Source.SECOND -> second
+        }
 
-        fun texts(id: Long): Pair<String, String> = first!!.heard.getValue(id).text to second!!.heard.getValue(id).text
+        /** The pairs there are recordings to compare for. */
+        val pairs: List<Pair> get() = Pair.entries.filter { Comparison(this, it).both.isNotEmpty() }
+    }
+
+    /** One [pair] of [state]'s texts: where they differ, what was picked, and the results. */
+    class Comparison(private val state: State, val pair: Pair) {
+        private val a = state.run(pair.a)
+        private val b = state.run(pair.b)
+        private val verdicts = state.verdicts[pair].orEmpty()
+
+        /** The recordings that have both texts. */
+        val both: Set<Long> = b?.ok?.keys.orEmpty() intersect a?.ok?.keys.orEmpty()
+
+        fun texts(id: Long): kotlin.Pair<String, String> = a!!.heard.getValue(id).text to b!!.heard.getValue(id).text
 
         /** Those where the words differ (not only capitals or punctuation), in the order to judge them. */
         val different: List<Long> by lazy {
             // Shuffled, so that stopping before the end leaves a fair sample of the notes
-            both.filter { id -> texts(id).let { (a, b) -> !sameWords(a, b) } }.sorted().shuffled(Random(seed))
+            both.filter { id -> texts(id).let { (a, b) -> !sameWords(a, b) } }.sorted().shuffled(Random(state.seed))
         }
 
         val toJudge: List<Long> get() = different.filter { it !in verdicts }
 
-        /** Whether the second model's text is shown first for this recording. */
-        fun swapped(id: Long): Boolean = Random(seed * 31 + id).nextBoolean()
+        /** Whether the pair's second text is shown first for this recording. */
+        fun swapped(id: Long): Boolean = Random((state.seed * 31 + id) * 31 + pair.ordinal).nextBoolean()
 
         /**
          * Every text of the second run is the first's to the letter: most likely the model wasn't
          * changed in between. Not said of a few notes, which could be alike by chance.
          */
         val suspiciouslyAlike: Boolean
-            get() = both.size >= ALIKE_FROM && both.all { id -> texts(id).let { (a, b) -> a == b } }
+            get() = pair == Pair.MODELS && both.size >= ALIKE_FROM && both.all { id -> texts(id).let { (a, b) -> a == b } }
 
         /** The results: one line for each language, those with the most recordings first. */
-        fun scores(): List<Score> = both.groupBy { languages[it] }.map { (language, ids) -> score(language, ids) }
+        fun scores(): List<Score> = both.groupBy { state.languages[it] }.map { (language, ids) -> score(language, ids) }
             .sortedByDescending { it.total }
 
         fun total(): Score = score(null, both)
@@ -121,7 +155,7 @@ object SpeechCompare {
      * Where the words of [a] and [b] differ, as ranges of each: the words outside their longest
      * common sequence. Empty for texts too long to compare so (they are shown unmarked).
      */
-    fun differences(a: String, b: String): Pair<List<IntRange>, List<IntRange>> {
+    fun differences(a: String, b: String): kotlin.Pair<List<IntRange>, List<IntRange>> {
         val wa = words(a)
         val wb = words(b)
         val ka = wa.map { it.value.lowercase() }
@@ -157,7 +191,10 @@ object SpeechCompare {
         })
         s.first?.let { put("first", run(it)) }
         s.second?.let { put("second", run(it)) }
-        put("verdicts", JSONObject().apply { for ((id, v) in s.verdicts) put("$id", v.name) })
+        s.original?.let { put("original", run(it)) }
+        put("judged", JSONObject().apply {
+            for ((pair, verdicts) in s.verdicts) put(pair.name, JSONObject().apply { for ((id, v) in verdicts) put("$id", v.name) })
+        })
         put("languages", JSONObject().apply { for ((id, l) in s.languages) put("$id", l) })
         put("seed", s.seed)
     }.toString()
@@ -171,9 +208,13 @@ object SpeechCompare {
                 getJSONObject(id).let { h -> Heard(h.getString("text"), h.getLong("took"), if (h.has("error")) h.getString("error") else null) }
             })
         }
+        fun verdicts(v: JSONObject?) = v.byNote { Verdict.valueOf(getString(it)) }
+        val judged = o.optJSONObject("judged")
         return State(
-            run(o.optJSONObject("first")), run(o.optJSONObject("second")),
-            o.optJSONObject("verdicts").byNote { Verdict.valueOf(getString(it)) },
+            run(o.optJSONObject("first")), run(o.optJSONObject("second")), run(o.optJSONObject("original")),
+            // Without "judged" it's from the test build that compared only the two models
+            if (judged == null) mapOf(Pair.MODELS to verdicts(o.optJSONObject("verdicts"))).filterValues { it.isNotEmpty() }
+            else judged.keys().asSequence().associate { Pair.valueOf(it) to verdicts(judged.optJSONObject(it)) },
             o.optJSONObject("languages").byNote { getString(it) },
             o.optLong("seed"),
         )
@@ -183,9 +224,18 @@ object SpeechCompare {
     fun only(s: State, ids: Set<Long>): State {
         fun Run.only() = copy(heard = heard.filterKeys { it in ids })
         return s.copy(
-            first = s.first?.only(), second = s.second?.only(),
-            verdicts = s.verdicts.filterKeys { it in ids }, languages = s.languages.filterKeys { it in ids },
+            first = s.first?.only(), second = s.second?.only(), original = s.original?.only(),
+            verdicts = s.verdicts.mapValues { (_, v) -> v.filterKeys { it in ids } }, languages = s.languages.filterKeys { it in ids },
         )
+    }
+
+    /** [s] with the transcripts of those [notes] in the first run that it hasn't copied yet. */
+    fun withOriginals(s: State, notes: List<Note>): State {
+        val wanted = s.first?.heard?.keys.orEmpty() - s.original?.heard?.keys.orEmpty()
+        val new = notes.filter { it.id in wanted && it.stage != Stage.RECORDING && it.stage != Stage.TRANSCRIBING }
+            .associate { it.id to Heard(it.transcript, 0) }
+        if (new.isEmpty()) return s
+        return s.copy(original = Run("", s.original?.heard.orEmpty() + new))
     }
 
     // The one comparison there is, kept in a file of the app's until it's started over
@@ -221,12 +271,14 @@ object SpeechCompare {
         }
     }
 
-    fun judge(id: Long, verdict: Verdict) = update { it.copy(verdicts = it.verdicts + (id to verdict)) }
+    fun judge(pair: Pair, id: Long, verdict: Verdict) = update {
+        it.copy(verdicts = it.verdicts + (pair to it.verdicts[pair].orEmpty() + (id to verdict)))
+    }
 
     fun startOver() = update { State() }
 
     /** Forgets the second run, to do it again with another model. */
-    fun dropSecond() = update { it.copy(second = null, verdicts = emptyMap()) }
+    fun dropSecond() = update { it.copy(second = null, verdicts = it.verdicts.filterKeys { p -> p.b != Source.SECOND }) }
 
     private const val ALIKE_FROM = 5
     private const val MAX_CELLS = 4_000_000L

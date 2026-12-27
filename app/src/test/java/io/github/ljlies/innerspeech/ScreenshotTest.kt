@@ -113,7 +113,8 @@ class ScreenshotTest {
     private val compared = io.github.ljlies.innerspeech.transcribe.SpeechCompare.State(
         first = compareRun("Parakeet Ultra", "Remember to call the dentist to move the appointment to next week.", "Allora, stavo pensando alla questione del giardino.", "Buy milk."),
         second = compareRun("Cohere Nano", "Remember to call the dentist and move the appointment to next week.", "Allora stavo pensando alla gestione del giardino.", "Buy milk"),
-        verdicts = mapOf(2L to io.github.ljlies.innerspeech.transcribe.SpeechCompare.Verdict.FIRST),
+        original = compareRun("", "Remember to call the dentist to move the appointment to next week.", "Allora stavo pensando alla questione del giardino.", "Buy silk"),
+        verdicts = mapOf(io.github.ljlies.innerspeech.transcribe.SpeechCompare.Pair.MODELS to mapOf(2L to io.github.ljlies.innerspeech.transcribe.SpeechCompare.Verdict.FIRST)),
         languages = mapOf(1L to "English", 2L to "Italian", 3L to "English"), seed = 1,
     )
 
@@ -129,7 +130,7 @@ class ScreenshotTest {
     }
 
     @Test fun compareSpeechJudge() = shoot("10_compare_speech_judge") {
-        io.github.ljlies.innerspeech.ui.JudgeContent(compared, notes.first { it.id == 1L }, onBack = {}, onVerdict = {}) {}
+        io.github.ljlies.innerspeech.ui.JudgeContent(io.github.ljlies.innerspeech.transcribe.SpeechCompare.Comparison(compared, io.github.ljlies.innerspeech.transcribe.SpeechCompare.Pair.MODELS), notes.first { it.id == 1L }, onBack = {}, onVerdict = {}) {}
     }
 
     @Test fun instructions() = shoot("8_instructions") { InstructionsScreen(onBack = {}) }

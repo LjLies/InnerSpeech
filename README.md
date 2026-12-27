@@ -38,7 +38,8 @@ Italian).
    Notes can be exported to a zip and imported back.
 
 **Which speech model suits you?** With Settings → Compare two speech models, all your recordings
-are transcribed with one model, then with another you choose in the speech app. Where the words
+are transcribed with one model, then with another you choose in the speech app; the texts your notes
+already have can be compared with either. Where the words
 differ, you listen and pick the better text without knowing whose it is, and see which model did
 better in each language. Your notes stay as they are.
 

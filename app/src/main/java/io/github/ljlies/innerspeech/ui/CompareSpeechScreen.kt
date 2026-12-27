@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -19,6 +21,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,12 +36,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
@@ -62,14 +67,19 @@ fun CompareSpeechScreen(onBack: () -> Unit) {
     val progress by CompareService.progress.collectAsState()
     val problem by CompareService.problem.collectAsState()
     val notes by store.notes.collectAsState()
-    LaunchedEffect(notes) { SpeechCompare.update { s -> SpeechCompare.only(s, notes.map { it.id }.toSet()) } }
+    LaunchedEffect(notes, state.first) {
+        SpeechCompare.update { s -> SpeechCompare.withOriginals(SpeechCompare.only(s, notes.map { it.id }.toSet()), notes) }
+    }
     // The phone may sleep with the screen off, and the transcribing with it
     if (progress != null) KeepScreenOn()
     var judging by rememberSaveable { mutableStateOf(false) }
-    val next = state.toJudge.firstOrNull()?.let { id -> notes.firstOrNull { it.id == id } }
+    var picked by rememberSaveable { mutableStateOf(SpeechCompare.Pair.MODELS) }
+    val pair = state.pairs.let { if (picked in it) picked else it.firstOrNull() ?: picked }
+    val comparison = remember(state, pair) { SpeechCompare.Comparison(state, pair) }
+    val next = comparison.toJudge.firstOrNull()?.let { id -> notes.firstOrNull { it.id == id } }
     if (judging && next != null) {
         BackHandler { judging = false }
-        JudgeContent(state, next, onBack = { judging = false }, onVerdict = { SpeechCompare.judge(next.id, it) }) {
+        JudgeContent(comparison, next, onBack = { judging = false }, onVerdict = { SpeechCompare.judge(pair, next.id, it) }) {
             val file = store.audioFile(next)?.takeIf { it.exists() }
             // key: a new player for each recording
             if (file != null) key(next.id) { Player(rememberPlayback(file)) }
@@ -90,6 +100,8 @@ fun CompareSpeechScreen(onBack: () -> Unit) {
         onBack = onBack,
         onRun = { second, name -> CompareService.start(context, second, name) },
         onStop = { CompareService.stop(context) },
+        comparison = comparison,
+        onPair = { picked = it },
         onJudge = { judging = true },
         onRedoSecond = { SpeechCompare.dropSecond() },
         onStartOver = { SpeechCompare.startOver() },
@@ -122,6 +134,8 @@ fun CompareSpeechContent(
     where: Int? = null,
     onRun: (second: Boolean, name: String) -> Unit = { _, _ -> },
     onStop: () -> Unit = {},
+    comparison: SpeechCompare.Comparison = SpeechCompare.Comparison(state, SpeechCompare.Pair.MODELS),
+    onPair: (SpeechCompare.Pair) -> Unit = {},
     onJudge: () -> Unit = {},
     onRedoSecond: () -> Unit = {},
     onStartOver: () -> Unit = {},
@@ -148,11 +162,11 @@ fun CompareSpeechContent(
             if (state.first?.ok?.isNotEmpty() == true && progress?.second != false) {
                 RunCard(true, state.second, engine, progress, remaining(true), locked = false, durations, openApp, where, onRun, onStop)
             }
-            if (state.suspiciouslyAlike) SoftCard(container = MaterialTheme.colorScheme.tertiaryContainer) {
+            if (remember(state) { SpeechCompare.Comparison(state, SpeechCompare.Pair.MODELS).suspiciouslyAlike }) SoftCard(container = MaterialTheme.colorScheme.tertiaryContainer) {
                 Text(stringResource(R.string.compare_alike), color = MaterialTheme.colorScheme.onTertiaryContainer)
                 if (progress == null) TextButton(onClick = onRedoSecond) { Text(stringResource(R.string.compare_redo_second)) }
             }
-            if (state.both.isNotEmpty() && progress == null) Results(state, onJudge)
+            if (comparison.both.isNotEmpty() && progress == null) Results(state, comparison, onPair, onJudge)
             if (state.first != null && progress == null) TextButton(onClick = { asking = true }) { Text(stringResource(R.string.compare_start_over)) }
         }
     }
@@ -209,29 +223,50 @@ private fun RunCard(
     }
 }
 
+/** What to call one of the texts compared. */
 @Composable
-private fun Results(state: SpeechCompare.State, onJudge: () -> Unit) {
-    val left = state.toJudge.size
-    val judged = state.different.size - left
+private fun nameOf(state: SpeechCompare.State, source: SpeechCompare.Source): String = when (source) {
+    SpeechCompare.Source.ORIGINAL -> stringResource(R.string.compare_original)
+    SpeechCompare.Source.FIRST -> nameOf(state.first, false)
+    SpeechCompare.Source.SECOND -> nameOf(state.second, true)
+}
+
+@Composable
+private fun Results(state: SpeechCompare.State, comparison: SpeechCompare.Comparison, onPair: (SpeechCompare.Pair) -> Unit, onJudge: () -> Unit) {
+    val left = comparison.toJudge.size
+    val judged = comparison.different.size - left
     SoftCard {
         Text(stringResource(R.string.compare_judge_title), style = MaterialTheme.typography.titleMedium)
-        Text(pluralStringResource(R.plurals.compare_different, state.both.size, state.different.size, state.both.size))
+        val pairs = state.pairs
+        Column(Modifier.selectableGroup()) {
+            for (p in pairs) Row(
+                Modifier.fillMaxWidth().selectable(selected = p == comparison.pair, role = Role.RadioButton, onClick = { onPair(p) }).padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = p == comparison.pair, onClick = null)
+                Text(stringResource(R.string.compare_pair, nameOf(state, p.a), nameOf(state, p.b)))
+            }
+        }
+        if (comparison.pair.a == SpeechCompare.Source.ORIGINAL) Text(
+            stringResource(R.string.compare_original_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(pluralStringResource(R.plurals.compare_different, comparison.both.size, comparison.different.size, comparison.both.size))
         if (left > 0) {
             Text(stringResource(R.string.compare_judge_desc), style = MaterialTheme.typography.bodyMedium)
             Button(onClick = onJudge) { Text(pluralStringResource(R.plurals.compare_judge, left, left)) }
         }
     }
     if (judged == 0) return
-    val first = nameOf(state.first, false)
-    val second = nameOf(state.second, true)
+    val first = nameOf(state, comparison.pair.a)
+    val second = nameOf(state, comparison.pair.b)
     SoftCard {
         Text(stringResource(R.string.compare_results), style = MaterialTheme.typography.titleMedium)
-        val scores = state.scores()
+        val scores = comparison.scores()
         for (s in scores) {
             if (scores.size > 1 || s.language != null) Heading(languageName(s.language))
             ScoreText(s, first, second)
         }
-        val total = state.total()
+        val total = comparison.total()
         if (scores.size > 1) {
             Heading(stringResource(R.string.compare_all_languages))
             ScoreText(total, first, second)
@@ -264,16 +299,16 @@ private fun languageName(english: String?): String {
     } ?: english.orEmpty()
 }
 
-/** One recording and what each model wrote, in an order that doesn't say which is which. */
+/** One recording and its two texts, in an order that doesn't say which is which. */
 @Composable
-fun JudgeContent(state: SpeechCompare.State, note: Note, onBack: () -> Unit, onVerdict: (Verdict) -> Unit, player: @Composable () -> Unit) {
-    val swapped = state.swapped(note.id)
-    val (a, b) = state.texts(note.id).let { if (swapped) it.second to it.first else it }
+fun JudgeContent(comparison: SpeechCompare.Comparison, note: Note, onBack: () -> Unit, onVerdict: (Verdict) -> Unit, player: @Composable () -> Unit) {
+    val swapped = comparison.swapped(note.id)
+    val (a, b) = comparison.texts(note.id).let { if (swapped) it.second to it.first else it }
     val (onlyA, onlyB) = remember(a, b) { SpeechCompare.differences(a, b) }
     val scroll = rememberScrollState()
     LaunchedEffect(note.id) { scroll.scrollTo(0) }
     Scaffold(
-        topBar = { BackTopBar(stringResource(R.string.compare_judge_count, state.different.size - state.toJudge.size + 1, state.different.size), onBack) },
+        topBar = { BackTopBar(stringResource(R.string.compare_judge_count, comparison.different.size - comparison.toJudge.size + 1, comparison.different.size), onBack) },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
                 Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {

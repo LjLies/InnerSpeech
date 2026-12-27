@@ -419,7 +419,7 @@
     <string name="reminder_to_todo">Togli l\'ora: rendilo da fare</string>
     <string name="settings_compare_desc">Quale trascrive meglio le tue registrazioni</string>
     <string name="compare_title">Confronta due modelli vocali</string>
-    <string name="compare_desc">Le tue registrazioni vengono trascritte con un modello, poi con un altro. Dove le parole sono diverse, ascolti e scegli il testo migliore senza sapere quale modello l’ha scritto. Le note non cambiano.</string>
+    <string name="compare_desc">Le tue registrazioni vengono trascritte con un modello, poi con un altro; si possono confrontare anche i testi che le note hanno già. Dove le parole sono diverse, ascolti e scegli il testo migliore senza sapere di chi è. Le note non cambiano.</string>
     <string name="compare_no_engine">Prima scegli un motore vocale nelle impostazioni.</string>
     <string name="compare_no_recordings">Non ci sono registrazioni da trascrivere.</string>
     <string name="compare_first">Modello 1</string>
@@ -438,6 +438,9 @@
     <string name="compare_alike">Finora i due modelli hanno scritto esattamente le stesse cose. Hai cambiato modello nell’app vocale?</string>
     <string name="compare_redo_second">Trascrivi di nuovo con il modello 2</string>
     <string name="compare_judge_title">Qual è migliore?</string>
+    <string name="compare_original">Testi originali</string>
+    <string name="compare_pair">%1$s o %2$s</string>
+    <string name="compare_original_desc">I testi che le note hanno già. Per lo più sono stati scritti mentre parlavi, dal modello in uso allora, quindi il modello non è l’unica differenza.</string>
     <string name="compare_judge_desc">Sono in ordine casuale, quindi puoi fermarti quando vuoi: i risultati riguardano quelle che hai giudicato.</string>
     <string name="compare_judge_count">%1$d di %2$d</string>
     <string name="compare_text_1">Testo 1</string>

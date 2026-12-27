@@ -10,9 +10,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import io.github.ljlies.innerspeech.data.Note
+import io.github.ljlies.innerspeech.data.Stage
 import io.github.ljlies.innerspeech.transcribe.CompareService
 import io.github.ljlies.innerspeech.transcribe.SpeechCompare
+import io.github.ljlies.innerspeech.transcribe.SpeechCompare.Comparison
 import io.github.ljlies.innerspeech.transcribe.SpeechCompare.Heard
+import io.github.ljlies.innerspeech.transcribe.SpeechCompare.Pair
 import io.github.ljlies.innerspeech.transcribe.SpeechCompare.Run
 import io.github.ljlies.innerspeech.transcribe.SpeechCompare.State
 import io.github.ljlies.innerspeech.transcribe.SpeechCompare.Verdict
@@ -51,6 +54,10 @@ class SpeechCompareTest {
         seed = 7,
     )
 
+    private fun models(s: State) = Comparison(s, Pair.MODELS)
+
+    private fun judged(vararg v: kotlin.Pair<Long, Verdict>) = mapOf(Pair.MODELS to mapOf(*v))
+
     private fun marked(text: String, ranges: List<IntRange>) = ranges.map { text.substring(it) }
 
     @Test
@@ -72,14 +79,14 @@ class SpeechCompareTest {
 
     @Test
     fun judgesOnlyTextsWhoseWordsDiffer() {
-        assertEquals(setOf(1L, 3L, 4L), state.different.toSet())
-        val judged = state.copy(verdicts = mapOf(1L to Verdict.SECOND))
-        assertEquals(state.different - 1L, judged.toJudge)
+        assertEquals(setOf(1L, 3L, 4L), models(state).different.toSet())
+        val after = state.copy(verdicts = judged(1L to Verdict.SECOND))
+        assertEquals(models(state).different - 1L, models(after).toJudge)
     }
 
     @Test
     fun scoresByLanguage() {
-        val s = state.copy(verdicts = mapOf(1L to Verdict.SECOND, 3L to Verdict.FIRST, 4L to Verdict.NEITHER))
+        val s = models(state.copy(verdicts = judged(1L to Verdict.SECOND, 3L to Verdict.FIRST, 4L to Verdict.NEITHER)))
         val italian = s.scores().first { it.language == "Italian" }
         assertEquals(listOf(2, 0, 0, 1, 1), listOf(italian.total, italian.alike, italian.first, italian.second, italian.neither))
         val all = s.total()
@@ -99,28 +106,51 @@ class SpeechCompareTest {
     @Test
     fun noticesTheModelWasNotChanged() {
         val texts = Array(5) { "note number $it." }
-        assertTrue(State(run("a", *texts), run("b", *texts)).suspiciouslyAlike)
-        assertFalse(State(run("a", *texts), run("b", *texts.copyOf(4).requireNoNulls())).suspiciouslyAlike)
-        assertFalse(state.suspiciouslyAlike)
+        assertTrue(models(State(run("a", *texts), run("b", *texts))).suspiciouslyAlike)
+        assertFalse(models(State(run("a", *texts), run("b", *texts.copyOf(4).requireNoNulls()))).suspiciouslyAlike)
+        assertFalse(models(state).suspiciouslyAlike)
     }
 
     @Test
     fun failedRecordingsArentCompared() {
         val failed = state.copy(second = Run("Nano", mapOf(1L to Heard("", 5, "The speech service is busy"), 3L to Heard("Buy silk", 5))))
-        assertEquals(setOf(3L), failed.both)
+        assertEquals(setOf(3L), models(failed).both)
     }
 
     @Test
     fun keptInAFileAndForgetsDeletedNotes() {
         val s = state.copy(
-            verdicts = mapOf(1L to Verdict.SECOND),
-            second = state.second!!.copy(heard = state.second!!.heard + (4L to Heard("", 9, "busy"))),
+            verdicts = judged(1L to Verdict.SECOND) + (Pair.ORIGINAL_SECOND to mapOf(1L to Verdict.FIRST)),
+            original = run("", "devo comprare il pane", "", "", ""),
+            second = state.second!!.copy(heard = state.second.heard + (4L to Heard("", 9, "busy"))),
         )
         assertEquals(s, SpeechCompare.fromJson(SpeechCompare.toJson(s)))
         assertEquals(State(), SpeechCompare.fromJson(SpeechCompare.toJson(State())))
         val left = SpeechCompare.only(s, setOf(2L))
         assertFalse(SpeechCompare.toJson(left).contains("pane"))
-        assertEquals(setOf(2L), left.both)
+        assertEquals(setOf(2L), models(left).both)
+    }
+
+    @Test
+    fun readsAComparisonFromBeforeTheOriginals() {
+        val old = """{"first":{"name":"Ultra","heard":{"1":{"text":"a","took":5}}},"verdicts":{"1":"SECOND"},"languages":{},"seed":3}"""
+        assertEquals(judged(1L to Verdict.SECOND), SpeechCompare.fromJson(old).verdicts)
+    }
+
+    @Test
+    fun theOriginalTextsAreComparedAndStayAsTheyWere() {
+        fun note(id: Long, text: String, stage: Stage = Stage.DONE) = Note(id, 1000, transcript = text, stage = stage, body = "Tidied", tidied = true)
+        val notes = listOf(note(1, "Devo comprare il pane"), note(2, "Call a dentist"), note(3, "Buy", Stage.TRANSCRIBING), note(9, "Not compared"))
+        val s = SpeechCompare.withOriginals(state, notes)
+        assertEquals(mapOf(1L to "Devo comprare il pane", 2L to "Call a dentist"), s.original!!.heard.mapValues { it.value.text })
+        assertEquals(listOf(Pair.MODELS, Pair.ORIGINAL_FIRST, Pair.ORIGINAL_SECOND), s.pairs)
+        assertEquals(listOf(2L), Comparison(s, Pair.ORIGINAL_FIRST).different)
+        assertEquals(setOf(1L, 2L), Comparison(s, Pair.ORIGINAL_SECOND).different.toSet())
+        // Transcribed again since: what was compared doesn't change
+        val again = SpeechCompare.withOriginals(s, listOf(note(1, "Something else")))
+        assertEquals("Devo comprare il pane", again.original!!.heard.getValue(1).text)
+        // With one model only, the originals can already be compared with it
+        assertEquals(listOf(Pair.ORIGINAL_FIRST), s.copy(second = null).pairs)
     }
 
     @Test
@@ -136,13 +166,13 @@ class SpeechCompareTest {
     @Test
     fun picksCountForTheModelThatWroteTheText() {
         // What stands as text 1 is the second model's when swapped
-        assertEquals(setOf(true, false), (1L..40L).map { state.swapped(it) }.toSet())
+        assertEquals(setOf(true, false), (1L..40L).map { models(state).swapped(it) }.toSet())
         var picked: Verdict? = null
-        compose.setContent { InnerSpeechTheme { JudgeContent(state, Note(1, 1000), {}, { picked = it }) {} } }
+        compose.setContent { InnerSpeechTheme { JudgeContent(models(state), Note(1, 1000), {}, { picked = it }) {} } }
         compose.onNodeWithText("1 is better").performClick()
-        assertEquals(if (state.swapped(1)) Verdict.SECOND else Verdict.FIRST, picked)
+        assertEquals(if (models(state).swapped(1)) Verdict.SECOND else Verdict.FIRST, picked)
         compose.onNodeWithText("2 is better").performClick()
-        assertEquals(if (state.swapped(1)) Verdict.FIRST else Verdict.SECOND, picked)
+        assertEquals(if (models(state).swapped(1)) Verdict.FIRST else Verdict.SECOND, picked)
         // Not told which model wrote which
         compose.onNodeWithText("Ultra", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Nano", substring = true).assertDoesNotExist()

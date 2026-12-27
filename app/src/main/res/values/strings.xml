@@ -414,7 +414,7 @@
     <string name="reminder_to_todo">Remove the time: make it a to-do</string>
     <string name="settings_compare_desc">Which one writes your recordings down better</string>
     <string name="compare_title">Compare two speech models</string>
-    <string name="compare_desc">Your recordings are transcribed with one model, then with another. Where the words differ, you listen and pick the better text without being told which model wrote it. Your notes don’t change.</string>
+    <string name="compare_desc">Your recordings are transcribed with one model, then with another; the texts your notes already have can be compared too. Where the words differ, you listen and pick the better text without being told whose it is. Your notes don’t change.</string>
     <string name="compare_no_engine">Choose a speech engine in Settings first.</string>
     <string name="compare_no_recordings">There are no recordings to transcribe.</string>
     <string name="compare_first">Model 1</string>
@@ -433,6 +433,9 @@
     <string name="compare_alike">Both models wrote exactly the same so far. Was the model changed in the speech app?</string>
     <string name="compare_redo_second">Transcribe with model 2 again</string>
     <string name="compare_judge_title">Which is better?</string>
+    <string name="compare_original">Original texts</string>
+    <string name="compare_pair">%1$s or %2$s</string>
+    <string name="compare_original_desc">The texts the notes already have. Most were written while you spoke, by the model in use then, so the model isn’t the only difference.</string>
     <string name="compare_judge_desc">They come in random order, so you can stop whenever you like: the results cover those you’ve judged.</string>
     <string name="compare_judge_count">%1$d of %2$d</string>
     <string name="compare_text_1">Text 1</string>

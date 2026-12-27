@@ -421,6 +421,11 @@ start (`App.recoverInterrupted`).
   - Both runs transcribe the saved files, never the live text, so they are heard the same way.
     A note being recorded or transcribed takes the engine; the interrupted recording is done again.
     A run can be stopped and gone on with; three failures in a row stop it.
+  - The texts the notes already have can be compared with either run (LjL, 2026-12-27): "original"
+    against model 1 or 2, each pair with choices and results of its own. They are copied when the
+    comparison is made, so transcribing a note again doesn't change what was judged. Unlike the
+    runs, they were mostly written live, by whatever engine and model was in use (the app doesn't
+    record which), so that comparison says which text is better, not strictly which model.
   - There is no right text to count errors against, so the user judges, and only where the words
     differ (capitals and punctuation aside). Blind: which model's text comes first is random. In
     random order too, so stopping early leaves a fair sample.

@@ -411,6 +411,9 @@ start (`App.recoverInterrupted`).
   words and openers in `AskPrompt`.
 - **Comparing speech models** (LjL, 2026-12-27; `SpeechCompare`, `CompareService`, Settings →
   Compare two speech models): an A/B test on the user's own recordings.
+  - A developer tool: it's in the test builds, signed ones included, and not in published releases
+    (LjL, 2026-12-27; `BuildConfig.DEV_TOOLS`, `src/published`). Not in debug builds only: those
+    have another key, so they can't be installed over the copy that has the real notes.
   - An app can't tell a speech app which model to use (research.md §1), so there are two runs, and
     the user changes the model between them. So it isn't tied to Marmalade or to any model: a run
     is only a name the user gives it, and the two can also be two speech apps. A button opens the

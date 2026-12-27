@@ -37,12 +37,6 @@ Italian).
    "my appointments between tomorrow and Friday") from the notes and reminders of that time; the "Ask your notes" shortcut asks by voice.
    Notes can be exported to a zip and imported back.
 
-**Which speech model suits you?** With Settings → Compare two speech models, all your recordings
-are transcribed with one model, then with another you choose in the speech app; the texts your notes
-already have can be compared with either. Where the words
-differ, you listen and pick the better text without knowing whose it is, and see which model did
-better in each language. Your notes stay as they are.
-
 ## What it needs
 
 - A speech app that works offline and takes recordings:

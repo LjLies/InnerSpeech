@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import io.github.ljlies.innerspeech.BuildConfig
 import io.github.ljlies.innerspeech.MainActivity
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.record.RecordingService
@@ -91,7 +92,7 @@ fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -
                 Screen.TIMINGS -> TimingsScreen(onBack = { screen = Screen.SETTINGS }, onShare = { screen = Screen.TIMINGS_SHARE })
                 Screen.TIMINGS_SHARE -> TimingsShareScreen(onBack = { screen = Screen.TIMINGS })
                 Screen.ASSISTANT -> AssistantScreen(onBack = { screen = Screen.SETTINGS })
-                Screen.COMPARE_SPEECH -> CompareSpeechScreen(onBack = { screen = Screen.SETTINGS })
+                Screen.COMPARE_SPEECH -> if (BuildConfig.DEV_TOOLS) CompareSpeechScreen(onBack = { screen = Screen.SETTINGS })
             }
         }
     }

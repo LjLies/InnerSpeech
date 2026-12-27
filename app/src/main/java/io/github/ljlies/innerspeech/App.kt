@@ -36,7 +36,7 @@ class App : Application() {
         // Caches half-written when the app was killed: they only take room
         Model.entries.forEach { it.deleteIncompleteCache(this) }
         createChannels()
-        io.github.ljlies.innerspeech.transcribe.SpeechCompare.init(this, store.notes.value.map { it.id }.toSet())
+        if (BuildConfig.DEV_TOOLS) io.github.ljlies.innerspeech.transcribe.SpeechCompare.init(this, store.notes.value.map { it.id }.toSet())
         recoverInterrupted()
         Reminders.follow(this, scope)
     }

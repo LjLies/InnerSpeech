@@ -90,9 +90,14 @@ android {
 
     buildTypes {
         debug {
+            buildConfigField("boolean", "DEV_TOOLS", "true")
             if (ciRunNumber != null) versionNameSuffix = "-ci$ciRunNumber"
         }
         release {
+            // Developer tools are in every test build, the signed ones too: a debug build has another
+            // key, so it can't be installed over the copy with the real notes. In published releases
+            // this is false: R8 drops the code behind it, and src/published the manifest entries.
+            buildConfigField("boolean", "DEV_TOOLS", "$testBuild")
             if (testBuild && ciRunNumber != null) versionNameSuffix = "-ci$ciRunNumber"
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
@@ -100,6 +105,8 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+
+    if (!testBuild) sourceSets.getByName("release").manifest.srcFile("src/published/AndroidManifest.xml")
 
     buildFeatures {
         compose = true

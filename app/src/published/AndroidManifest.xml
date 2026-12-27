@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged into published releases only (app/build.gradle.kts, DEV_TOOLS): takes the developer
+     tools' components out, so that nothing keeps their code in the APK -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <service
+            android:name="io.github.ljlies.innerspeech.transcribe.CompareService"
+            tools:node="remove" />
+    </application>
+</manifest>

@@ -149,7 +149,7 @@ fun SettingsScreen(
                     testing = false
                 }
             }
-            if (engine != null) Row2(stringResource(R.string.compare_title), stringResource(R.string.settings_compare_desc), onClick = onCompareSpeech)
+            if (BuildConfig.DEV_TOOLS && engine != null) Row2(stringResource(R.string.compare_title), stringResource(R.string.settings_compare_desc), onClick = onCompareSpeech)
             Row2(stringResource(R.string.settings_note_language), noteLanguageName(language)) { dialog = "language" }
             Text(
                 stringResource(R.string.engine_suggest), style = MaterialTheme.typography.bodySmall,

@@ -36,6 +36,7 @@ class App : Application() {
         // Caches half-written when the app was killed: they only take room
         Model.entries.forEach { it.deleteIncompleteCache(this) }
         createChannels()
+        io.github.ljlies.innerspeech.transcribe.SpeechCompare.init(this, store.notes.value.map { it.id }.toSet())
         recoverInterrupted()
         Reminders.follow(this, scope)
     }
@@ -96,6 +97,7 @@ class App : Application() {
         const val NOTIFY_RECORDING = 1
         const val NOTIFY_WORK = 2
         const val NOTIFY_DOWNLOAD = 3
+        const val NOTIFY_COMPARE = 4
     }
 }
 

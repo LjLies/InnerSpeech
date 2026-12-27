@@ -385,7 +385,7 @@ private const val POSITION_MS = 100L
 /** Plays the recording, with a seek bar. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Player(playback: Playback) {
+internal fun Player(playback: Playback) {
     var dragging by remember(playback) { mutableFloatStateOf(-1f) }
     val total = (playback.durationMs ?: 1L).coerceAtLeast(1)
     val slider = remember(playback) { SliderState(0f) }

@@ -58,6 +58,13 @@ object Engines {
         return list(context).firstOrNull { it.id == id }
     }
 
+    /** The app [engine] is of; for the phone's default speech service, which one that is, if Android says. */
+    fun packageOf(context: Context, engine: EngineInfo): String? =
+        (engine.component ?: runCatching {
+            android.provider.Settings.Secure.getString(context.contentResolver, "voice_recognition_service")
+                ?.let { ComponentName.unflattenFromString(it) }
+        }.getOrNull())?.packageName
+
     fun open(context: Context, engine: EngineInfo): Transcriber = when (engine.kind) {
         EngineInfo.Kind.OPEN_TRANSCRIBE -> OpenTranscribeTranscriber(context, engine.component!!)
         EngineInfo.Kind.RECOGNIZER ->

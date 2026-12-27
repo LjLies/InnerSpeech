@@ -433,7 +433,10 @@ start (`App.recoverInterrupted`).
   - There is no right text to count errors against, so the user judges, and only where the words
     differ (capitals and punctuation aside). Blind: which model's text comes first is random. In
     random order too, so stopping early leaves a fair sample.
-  - Results by language, with a sign test (5%) for whether the split could be chance.
+  - One language can be judged on its own (LjL, 2026-12-27: the first test was mostly English), to
+    give one with few recordings more picks. It uses the same texts and choices, so nothing is
+    transcribed again. The language is the one told from the note's own transcript.
+  - Results by language, each with a sign test (5%) for whether the split could be chance.
   - If five or more texts all come out identical to the letter, it asks whether the model was
     changed.
 - **A note's language is told by a small neural identifier** (2026-12-21, after LjL found the

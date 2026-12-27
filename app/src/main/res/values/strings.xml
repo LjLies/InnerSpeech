@@ -317,6 +317,7 @@
     <string name="timings_share_file">As file</string>
     <string name="timings_share_text">As text</string>
     <string name="timings_clear_title">Clear the log?</string>
+    <string name="timings_clear_ask_averages">It can’t be brought back. The averages go with it.</string>
     <string name="timings_clear_ask">It can’t be brought back. The averages and the CPU and GPU comparisons go with it.</string>
     <plurals name="timings_share_steps">
         <item quantity="one">Share %1$d step</item>

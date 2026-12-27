@@ -70,16 +70,24 @@ object SpeechCompare {
 
         /** The pairs there are recordings to compare for. */
         val pairs: List<Pair> get() = Pair.entries.filter { Comparison(this, it).both.isNotEmpty() }
+
+        /** The languages of the recordings to compare for [pair], those with the most first. */
+        fun languagesOf(pair: Pair): List<String> = Comparison(this, pair).both.mapNotNull { languages[it] }
+            .groupingBy { it }.eachCount().entries.sortedWith(compareBy({ -it.value }, { it.key })).map { it.key }
     }
 
-    /** One [pair] of [state]'s texts: where they differ, what was picked, and the results. */
-    class Comparison(private val state: State, val pair: Pair) {
+    /**
+     * One [pair] of [state]'s texts: where they differ, what was picked, and the results. Only of
+     * the recordings in [language] (its English name) if there's one.
+     */
+    class Comparison(private val state: State, val pair: Pair, val language: String? = null) {
         private val a = state.run(pair.a)
         private val b = state.run(pair.b)
         private val verdicts = state.verdicts[pair].orEmpty()
 
         /** The recordings that have both texts. */
-        val both: Set<Long> = b?.ok?.keys.orEmpty() intersect a?.ok?.keys.orEmpty()
+        val both: Set<Long> = (b?.ok?.keys.orEmpty() intersect a?.ok?.keys.orEmpty())
+            .filterTo(mutableSetOf()) { language == null || state.languages[it] == language }
 
         fun texts(id: Long): kotlin.Pair<String, String> = a!!.heard.getValue(id).text to b!!.heard.getValue(id).text
 
@@ -126,6 +134,8 @@ object SpeechCompare {
          * at 5%, on the recordings where one was picked.
          */
         val clear: Boolean get() = signTest(first, second) < 0.05
+
+        val judged: Int get() = first + second + neither
     }
 
     /** How likely a split at least as uneven as [a] to [b] is if both models are as good. */

@@ -38,6 +38,13 @@ The app records audio and must turn it into text without shipping its own speech
   read as written. With `EXTRA_SEGMENTED_SESSION = EXTRA_AUDIO_SOURCE` the session runs until the
   stream closes (`OneShotEnd.AudioEnd`), sending `onSegmentResults` per utterance. A stream that
   delivers nothing for 10 s ends the request (`IDLE_TIMEOUT_MS`). No timestamps.
+- **Choosing the model from outside** (2026-12-27, read in the code; for comparing models). None of
+  the three takes a model with a request. Marmalade (1.3.1) reads only Android's standard extras;
+  its `LanguageRoute` changes engine only when the active one lacks the language asked for. What
+  opens the page where the model is chosen: Scrib, `MainActivity` with the string extra
+  `org.scrib.transcriber.OPEN_TAB` = `Home`; Anti-Vocale, `MainActivity` with
+  `navigate_to_model_tab` = true (read only when the app isn't already open); Marmalade, nothing:
+  its exported `SettingsActivity` opens the Settings tab, not Engines, so it is just opened.
 - Phones of interest: Pixel 7a (Android 13+ from the start) and OnePlus 8T (got OxygenOS 13,
   i.e. API 33, in November 2022), so both have the API.
 

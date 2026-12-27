@@ -409,6 +409,24 @@ start (`App.recoverInterrupted`).
   translated into fewer languages than the notes can be spoken in. Still fixed per language,
   for now: the engine test's sentence (`EngineTest`), the starter topics, and the question
   words and openers in `AskPrompt`.
+- **Comparing speech models** (LjL, 2026-12-27; `SpeechCompare`, `CompareService`, Settings →
+  Compare two speech models): an A/B test on the user's own recordings.
+  - An app can't tell a speech app which model to use (research.md §1), so there are two runs, and
+    the user changes the model between them. So it isn't tied to Marmalade or to any model: a run
+    is only a name the user gives it, and the two can also be two speech apps. A button opens the
+    speech app, on its models where it lets others do that.
+  - **Notes are never written to**: the texts live in a file of their own
+    (`noBackupFilesDir/speech-compare.json`), until started over; a deleted note's go too. Nothing
+    is tidied, searched for to-dos or indexed again.
+  - Both runs transcribe the saved files, never the live text, so they are heard the same way.
+    A note being recorded or transcribed takes the engine; the interrupted recording is done again.
+    A run can be stopped and gone on with; three failures in a row stop it.
+  - There is no right text to count errors against, so the user judges, and only where the words
+    differ (capitals and punctuation aside). Blind: which model's text comes first is random. In
+    random order too, so stopping early leaves a fair sample.
+  - Results by language, with a sign test (5%) for whether the split could be chance.
+  - If five or more texts all come out identical to the letter, it asks whether the model was
+    changed.
 - **A note's language is told by a small neural identifier** (2026-12-21, after LjL found the
   common-word list had never been decided): MediaPipe's language detector, run in Kotlin
   (`LanguageId`), each language weighed by how much the person uses it (its share of their

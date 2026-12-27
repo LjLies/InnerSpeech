@@ -92,7 +92,8 @@ start (`App.recoverInterrupted`).
   after a break or many in a row, if different processors won. On the two phones measured
   YNNPACK wins or nearly ties both ways, so it isn't built; the test keeps the parts apart, should
   a phone with two clear winners turn up.
-- **Comparing the processors** (debug mode, 2026-12-21; `Compare`, `LoadedModel`): a switch on
+- **Comparing the processors** (debug mode, 2026-12-21, only in test builds since 2026-12-27; `Compare`,
+  `LoadedModel`): a switch on
   the Timings screen, off by default. The app keeps using the answers of the processor it runs
   on; each request the writing model answers is kept (system text, request, answer; at most 20).
   When the model would be unloaded anyway (10 minutes after its last use), it is instead

@@ -35,6 +35,12 @@
     <!-- Notes list -->
     <string name="speak">Parla</string>
     <string name="all_notes">Tutte</string>
+    <string name="sort">Ordina le note</string>
+    <string name="sort_newest">Prima le più recenti</string>
+    <string name="sort_oldest">Prima le più vecchie</string>
+    <string name="sort_longest">Prima le registrazioni più lunghe</string>
+    <string name="sort_shortest">Prima le registrazioni più brevi</string>
+    <string name="sort_title">Titolo, dalla A alla Z</string>
     <string name="search_hint">Interroga le note</string>
     <string name="search_clear">Cancella la ricerca</string>
     <string name="search_voice">Cerca a voce</string>

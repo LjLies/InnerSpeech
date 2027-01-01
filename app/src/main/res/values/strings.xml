@@ -37,6 +37,12 @@
     <!-- Notes list -->
     <string name="speak">Speak</string>
     <string name="all_notes">All</string>
+    <string name="sort">Sort the notes</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_longest">Longest recording first</string>
+    <string name="sort_shortest">Shortest recording first</string>
+    <string name="sort_title">Title, A to Z</string>
     <string name="search_hint">Query your notes</string>
     <string name="search_clear">Clear the search</string>
     <string name="search_voice">Search by voice</string>

@@ -1,0 +1,52 @@
+ok [concert] Remind me about this on Thursday
+    Radiohead, Unipol Arena, Bologna, sabato 20 marzo 2027, ore 21:00, Apertura porte 18:30, Parterre in piedi 92,00 €, Tribuna numerata 115,00 €, Anello superiore 69,00 €, ESAURITO, Massimo 4 biglietti a persona
+ok [chat] Save this address
+    Address, Via dei Colli 14
+ok [recipe] Put the ingredients on my shopping list
+    Lentil soup with lemon, 300 g red lentils, 1 onion, 2 carrots, 1 lemon, 1.2 litres vegetable stock, 1 tsp cumin
+ok [train] Ricordamelo un'ora prima
+    Trenitalia, Milano Centrale - Bologna Centrale, ven 15 gennaio 2027, Frecciarossa 9527, Partenza 14:35, Arrivo 15:40, Carrozza 7, Posto 12C, PNR H7K2QP
+ok [bill] Ricordami di pagarla il 20
+    Bolletta luce gennaio, 2 gen, 84,37 €, Scadenza: 25/01/2027, Codice cliente 00718233, Consumo del periodo: 312 kWh, 274 kWh,
+ok [article] Interesting, I want to read this later
+    Why the Moon is moving away, Tessa Holm, 6 min read
+ok [product] Try this app at the weekend
+    Organic Maps, Version 2026.12.20-3, 128 MB
+ok [german] Erinnere mich morgen daran, da anzurufen
+    Bürgeramt Mitte, Montag 8:00 - 15:00, Dienstag 11:00 - 18:00, Donnerstag 11:00 - 18:00, Mittwoch und Freitag geschlossen, Telefon 030 555 0142, Karl-Marx-Allee 31
+ok [error] Remind me to do this tomorrow morning
+    System update, Error 0x1F: not enough space on the data partition. 2.1 GB needed, 1.4 GB available, Last checked 08:12
+ok [concert] Ricordami quando aprono le porte
+    Radiohead, Unipol Arena, Bologna, sabato 20 marzo 2027, ore 21:00, Apertura porte 18:30
+ok [recipe] Too much salt last time, use less stock
+    Lentil soup with lemon, 300 g red lentils, 1 onion, 2 carrots, 1 lemon, 1.2 litres vegetable stock, 1 tsp cumin, 45 minutes, Too much salt last time, use less stock
+ok [german] Notier dir die Telefonnummer
+    Telefonnummer, 030 555 0142
+ok [product] Recuérdame esto mañana
+    Organic Maps, Version 2026.12.20-3, 128 MB
+what part 0/2: 13 of 13, 5.2 s each
+ok [concert] Ricordami di comprare i biglietti per questo concerto
+    Radiohead, Unipol Arena, Bologna, sabato 20 marzo 2027, ore 21:00, Apertura porte 18:30, Parterre in piedi 92,00 €, Tribuna numerata 115,00 €, Anello superiore 69,00 €, Massimo 4 biglietti a persona
+ok [chat] Remember what I need to bring
+    Elena, photos from the hike, Sunday, 10:30, car park in Via dei Colli 14, blue tent, Luca's allergic to nuts, no brownies
+ok [recipe] Add these to the shopping list
+    Lentil soup with lemon, 300 g red lentils, 1 onion, 2 carrots, 1 lemon, 1.2 litres vegetable stock, 1 tsp cumin
+ok [train] Segnati il codice della prenotazione
+    PNR H7K2QP, 15 gennaio 2027, Milano Centrale - Bologna Centrale, Frecciarossa 9527, Partenza 14:35, Arrivo 15:40, Carrozza 7, Posto 12C
+ok [article] Summarise this for me
+    Why the Moon is moving away, Tessa Holm, 6 min read, 620 million years ago, 22 hours
+ok [error] Note the error code
+    System update, Error 0x1F, 2.1 GB needed, 1.4 GB available, Last checked 08:12
+ok [product] Ask Paolo if he knows this one
+    Organic Maps, Version 2026.12.20-3, 128 MB
+ok [german] Traduce esto
+    Bürgeramt Mitte, Montag 8:00 - 15:00, Dienstag 11:00 - 18:00, Donnerstag 11:00 - 18:00, Mittwoch und Freitag geschlossen, Termine nur nach Vereinbarung, Telefon 030 555 0142, Karl-Marx-Allee 31
+ok [concert] Metti in agenda
+    Radiohead, Unipol Arena, Bologna, sabato 20 marzo 2027, ore 21:00, Apertura porte 18:30, Parterre in piedi 92,00 €, Tribuna numerata 115,00 €, Anello superiore 69,00 €, ESAURITO, Massimo 4 biglietti a persona
+ok [bill] Segna quanto ho pagato di luce questo mese
+    Bolletta luce gennaio, 84,37 €, Scadenza: 25/01/2027, Codice cliente 00718233, Consumo del periodo: 312 kWh, contro i 274 kWh del periodo precedente
+NO [article] Send this to Giulio, remind me tonight
+    Send this to Giulio, remind me tonight
+ok [german] Rappelle-moi d'y aller jeudi
+    Bürgeramt Mitte, Donnerstag 11:00 - 18:00, Telefon 030 555 0142, Karl-Marx-Allee 31
+what part 1/2: 11 of 12, 5.8 s each

@@ -555,7 +555,7 @@ answers a request aloud. Off until the user turns it on in Settings. The steps a
 
 - **Invoked as an activity, not a voice interaction service.** Android's "Digital assistant app"
   list takes an app with an activity for `android.intent.action.ASSIST`, or one with a
-  `VoiceInteractionService`. The service also needs a `RecognitionService` and a session service
+  `VoiceInteractionService` (now used too from Android 12: "Pointing at things"). The service also needs a `RecognitionService` and a session service
   of our own: much more code, for things we don't need (hotwords, reading the screen). So an
   `AssistActivity` for `ACTION_ASSIST` (and `ACTION_VOICE_COMMAND`, a headset's long press).
   It is a disabled component until the user turns the assistant on, so the app isn't even in
@@ -610,6 +610,34 @@ answers a request aloud. Off until the user turns it on in Settings. The steps a
   for the speech (`USAGE_ASSISTANT`, ducking others) and given back. A tap anywhere, or Back,
   stops it. Setting "Read answers aloud": only when asked
   by voice (default; LjL, 2026-12-14: a typed question isn't read aloud), every answer, never.
+
+## Pointing at things (2027-01-01)
+
+Called over another app, the assistant shows the screen as it was, a little smaller, above the words.
+While speaking, the user touches what they mean by "this", or draws round it. What is pointed at stays
+bright and the rest dims. A photo taken from there works the same way for things that aren't on the
+phone. What was checked is in research.md §9.
+
+- **Why pointing.** Telling from words alone whether they are about the screen fails about once in seven,
+  and a note with the wrong thing in it is worse than none. A finger says it for sure, at the
+  same time as the voice. Words alone still work: the model then decides, and when it says no,
+  what was on the screen is thrown away.
+- **Text first, picture if there is none.** Android gives the texts on the screen with their places, so
+  names, dates and codes are copied exactly and quickly. The picture goes to the model only for a part without text, a screen
+  with hardly any, or a photo.
+- **A note** keeps the picture of the part pointed at, one line saying what it was, and the page's address. The note and its
+  to-dos are written from the words and that line. Nothing said at all keeps the
+  thing pointed at as the note.
+- **A reminder's time** comes from the words. If they have none ("remind me an hour before"), it's the
+  time in what was pointed at, read by InTime, and always waits to be checked.
+- **A question** about something pointed at is answered from it; with nothing pointed at, the model
+  chooses between the screen and the notes. A button under the answer looks in the other place.
+  The silence that ends a question counts from the last touch.
+- **Privacy.** Android gives the screen only when the assistant is called, never from the lock screen or
+  from apps that forbid screenshots. Password fields are skipped. It stays in memory, and is saved only with a note. The camera is
+  the phone's own camera app, so no permission is needed.
+- **The way in** is a `VoiceInteractionService` (`AssistService`) from Android 12, which only collects
+  the screen and opens `AssistActivity`. Older versions open the activity directly, without the screen.
 
 ## Next
 

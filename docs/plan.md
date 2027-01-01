@@ -358,6 +358,15 @@ Done (2026-12-21): a note saved from the assistant tells its to-dos, reminders a
 suggestions in a notification, since the note itself isn't shown (design.md, "One notification
 for what a note gave").
 
+Built, to be tried on the phone (2027-01-01): **seeing the screen or a photo**, and pointing at what
+is meant while speaking (design.md, "Pointing at things"). To check there: how long a picture takes and the memory
+it needs, which apps give no text, whether pointing is noticed.
+
+After it:
+- A picture shared from another app, or taken while recording an ordinary note.
+- "Translate this", "sum this up" are taken for notes unless the label is tapped.
+- One question about both the screen and the notes ("am I free then?").
+
 Open:
 - Follow-up questions without invoking it again: not in the first version.
 - Languages beyond English and Italian for the detector's word lists.

@@ -1,0 +1,20 @@
+A person looks at something on their phone and speaks. You get what is open on the screen and what they said. Did they speak about what is open on the screen?
+
+Answer YES if the words leave out what they are about, so that someone who can't see the screen would have to ask "which one?" or "what do you mean?", or if they ask about something that the open app or page shows.
+Answer NO if the words name by themselves everything that is meant, or ask what the person noted, said or planned earlier.
+
+Examples, with a shop's page for a red bicycle open:
+"Remind me about this on Friday": YES
+"Ricordamelo domani": YES
+"How much is it?": YES
+"Was kostet das?": YES
+"Ask Dad whether he likes the colour": YES
+"Write down the phone number": YES
+"Traducilo": YES
+"Buy bread tomorrow": NO
+"Devo chiamare la banca lunedì": NO
+"When is my appointment with the lawyer?": NO
+"Cosa avevo detto del viaggio?": NO
+"I think the meeting went well": NO
+
+Answer only YES or NO.

@@ -2104,6 +2104,46 @@ save the image's tokens with the rest of the context state, but nothing suggests
 faster than LiteRT-LM here. Nothing in this feature needs llama.cpp; the design above (screen
 text first, screenshot as an image part of the request) works with either engine.
 
+### Built: what was found on the way (2027-01-01)
+
+*Sources: AOSP `frameworks/base` and the Permission module (`AssistantRoleBehavior`), LiteRT-LM 0.21.0;
+trials with `tools/seen_test.py` on 4 x86 cores, output in `docs/results/seen`.*
+
+**Android.**
+- On Android 11 and older, choosing an assistant also makes its `recognitionService` the phone's speech
+  recogniser, which Inner Speech can't be. From 12 on it doesn't, and the metadata only needs a name there.
+  So the service is used from Android 12; before, the `ACTION_ASSIST` activity stays.
+- An app chosen as the assistant before it had the service isn't switched to it until it's chosen
+  again (None, then the app) or the phone restarts. `VoiceInteractionService.isActiveService` tells.
+- With "Use text from screen" off, no screenshot comes either.
+- The system keeps the chosen service bound, so the app's process stays alive all the time.
+
+**Seeing, measured.** One picture at 280 tokens: the first words of the answer after 2.1–2.5 s; at 140,
+1.1 s; at 70, 0.5 s. At 70 and 140 small text was misread (a wrong date, a wrong subject); at 280 it was
+right. 560 printed nothing. Loading the model with vision adds about 35 MB, the first picture about
+0.7 GB, which stay. So the app uses 280 tokens, loads vision only when there is a picture
+and no text, and unloads it right after. A phone is slower: still to measure.
+
+**What Gemma is asked** (`SeenPrompt`), and how often it was right:
+
+| Request | Right | Notes |
+| --- | --- | --- |
+| Are these words about the screen? (only if nothing is pointed at) | 56 of 66 | 8 misses, 2 false alarms |
+| Name what the words point at, with its date, place, price… | 24 of 25 | once it repeated the words; the page's title is used then |
+| Answer a question about the screen | 15 of 15 | |
+
+Five wordings of the first were tried: 23 to 32 of the 40 cases for tuning. Giving it the screen's text
+as well took longer, for 34. It can't be relied on, which is why pointing exists.
+
+**Writing the note.** Asking for the whole note rewritten with what was on the screen lost times and
+references. Naming the thing in one line, and giving the unchanged note and to-do instructions the words
+with that line in brackets, "Ricordamelo un'ora prima (Trenitalia, … ven 15 gennaio 2027, Partenza
+14:35)", gave good titles, notes and reminders in 6 of 6. A sentence explaining what the brackets were
+did worse. One quirk: a list of ingredients becomes one long to-do.
+
+**Pictures.** Read right: a pub's sign, a concert page, small print, a letter, a car's make. A flower's
+name was doubtful, and "how long until the concert?" was worked out wrong.
+
 ## 10. Generated tags and categories (2026-12-17)
 
 The app stores Gemma's tags on the note, includes them in backups, and displays them as plain

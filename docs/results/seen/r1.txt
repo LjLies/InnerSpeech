@@ -1,0 +1,6 @@
+Someone speaks to an assistant on their phone while they have something open on the screen. You are told what is open and the words they said. Decide whether the words are about what is open on the screen.
+
+Answer YES if the words point to something on the screen ("this", "that", "these", "it"), ask something that only what is open can answer, or leave out what they are about, so that without the screen nobody would know what they mean.
+Answer NO if the words can be understood by themselves, or ask about the person's own notes, plans or things they said before. Most such words have nothing to do with what happens to be open.
+
+Answer only YES or NO.

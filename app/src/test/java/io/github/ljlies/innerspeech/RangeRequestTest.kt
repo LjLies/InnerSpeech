@@ -174,6 +174,19 @@ class RangeRequestTest {
         assertTrue(AskPrompt.logged(question, notes.take(1), ZoneOffset.UTC, about).contains(about))
     }
 
+    /** LjL's log, 29 December at 00:28: "tomorrow" was the 30th, while in notes said that night it was the 29th. */
+    @Test
+    fun tomorrowAskedInTheNightIsTheDayAlreadyBegun() {
+        fun from(question: String, now: LocalDateTime) =
+            AskedTime.of(question, notes, reminders, now, zone = ZoneOffset.UTC)!!.readings.last().range.from!!.toLocalDate().dayOfMonth
+        val night = LocalDateTime.of(2026, 12, 29, 0, 28)
+        assertEquals(29, from("What do I have to do tomorrow?", night))
+        assertEquals(29, from("Cosa devo fare domani?", night))
+        assertEquals(29, from("What do I have to do today?", night))
+        assertEquals(31, from("What do I have to do the day after tomorrow?", night))
+        assertEquals(30, from("What do I have to do tomorrow?", night.withHour(11)))
+    }
+
     @Test
     fun rangesInWords() {
         fun span(from: LocalDateTime?, to: LocalDateTime?) = RangeRequest.span(TimeRange(from, to), now)

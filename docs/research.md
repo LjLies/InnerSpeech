@@ -2137,6 +2137,9 @@ and no text, and unloads it right after. A phone is slower: still to measure.
 
 Five wordings of the first were tried: 23 to 32 of the 40 cases for tuning. Giving it the screen's text
 as well took longer, for 34. It can't be relied on, which is why pointing exists.
+It is right when the words name the screen, in any of the languages tried ("remind me about what's on the
+screen", "fai uno screenshot…"), and isn't taken in by another screen ("my laptop's screen is cracked"):
+14 of 14, `seen_test.py … is_it named`. So no trigger words are needed.
 
 **Writing the note.** Asking for the whole note rewritten with what was on the screen lost times and
 references. Naming the thing in one line, and giving the unchanged note and to-do instructions the words

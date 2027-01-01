@@ -365,6 +365,7 @@ it needs, which apps give no text, whether pointing is noticed.
 After it:
 - A picture shared from another app, or taken while recording an ordinary note.
 - "Translate this", "sum this up" are taken for notes unless the label is tapped.
+- A phrase that ends a note when Done can't be pressed, with gloves on ("end of note", LjL).
 - One question about both the screen and the notes ("am I free then?").
 
 Open:

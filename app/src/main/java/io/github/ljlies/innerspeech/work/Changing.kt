@@ -11,10 +11,12 @@ import io.github.ljlies.innerspeech.ai.ActionPrompt.Action
 import io.github.ljlies.innerspeech.ai.ChangeItemsPrompt
 import io.github.ljlies.innerspeech.ai.ChangeItemsPrompt.Step
 import io.github.ljlies.innerspeech.ai.ChangePrompt
+import io.github.ljlies.innerspeech.ai.GlossaryPrompt
 import io.github.ljlies.innerspeech.ai.NoteModel
 import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Doable
+import io.github.ljlies.innerspeech.data.Mishearing
 import io.github.ljlies.innerspeech.data.Night
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
@@ -52,7 +54,19 @@ object Changing {
                 onRenamed(ChangePrompt.rename(note.displayTitle, it), ChangePrompt.rename(body, it))
             }
         }
-        applyText(context, store, change, ChangePrompt.result(answer, note.title, note.category, note.tags, body, change.text))
+        val result = ChangePrompt.result(answer, note.title, note.category, note.tags, body, change.text)
+        applyText(context, store, change, result)
+        // A change done again, after a new tidying, was asked about the first time
+        if (!change.seen) learn(store, model, change, result?.renames.orEmpty())
+    }
+
+    /** Which of the words corrected were misheard, and may be again: the bar offers to remember them. */
+    private suspend fun learn(store: NoteStore, model: NoteModel, change: Change, renames: List<Pair<String, String>>) {
+        val known = store.glossary.value
+        val misheard = renames.filter { (heard, right) -> known.none { it.heard.equals(heard, ignoreCase = true) && it.right == right } }.filter { (heard, right) ->
+            GlossaryPrompt.saidMisheard(model.generate(GlossaryPrompt.SYSTEM, GlossaryPrompt.user(heard, right), Timings.Kind.LEARN, maxTokens = GlossaryPrompt.MAX_TOKENS))
+        }
+        if (misheard.isNotEmpty()) store.updateChange(change.id) { c -> c.copy(learn = misheard.map { Mishearing(it.first, it.second) }) }
     }
 
     /** Puts the model's [result] in the note, and corrects the names in its items. */

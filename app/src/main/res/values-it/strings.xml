@@ -498,4 +498,23 @@
     <string name="timings_change">Modifica di una nota</string>
     <string name="timings_change_items">Modifica di cose da fare e promemoria di una nota</string>
     <string name="close">Chiudi</string>
+    <string name="timings_learn">Una parola corretta era stata capita male?</string>
+    <string name="glossary">Glossario</string>
+    <string name="glossary_none">Parole che spesso vengono capite male: ancora nessuna</string>
+    <plurals name="glossary_count">
+        <item quantity="one">%1$d parola che spesso viene capita male</item>
+        <item quantity="many">%1$d parole che spesso vengono capite male</item>
+        <item quantity="other">%1$d parole che spesso vengono capite male</item>
+    </plurals>
+    <string name="glossary_desc">Quando in una nuova nota c\'è una di queste parole capite male, l\'assistente decide quale parola intendevi. Dopo che correggi una nota, propone di ricordare qui la parola.</string>
+    <string name="glossary_heard_as">Capita come “%1$s”</string>
+    <string name="glossary_add">Aggiungi una parola</string>
+    <string name="glossary_edit">Modifica una parola</string>
+    <string name="glossary_remove">Togli dal glossario</string>
+    <string name="glossary_heard">Capita come</string>
+    <string name="glossary_right">Quello che dici</string>
+    <string name="glossary_offer">La prossima volta che si sente “%1$s”, considerare “%2$s”?</string>
+    <string name="glossary_remember">Ricorda</string>
+    <string name="glossary_remembered">Nel glossario: “%1$s” può essere “%2$s”</string>
+    <string name="glossary_replaced">Sentito “%1$s”, scritto “%2$s”</string>
 </resources>

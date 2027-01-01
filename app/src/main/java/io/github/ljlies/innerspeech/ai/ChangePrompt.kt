@@ -3,6 +3,8 @@
 
 package io.github.ljlies.innerspeech.ai
 
+import io.github.ljlies.innerspeech.data.Words
+
 /**
  * Asks the language model to work into a finished note what its author says about it later: an
  * addition, a correction, or a request about how it's written (docs/plan.md H4). It writes the whole
@@ -130,11 +132,7 @@ object ChangePrompt {
 
     private fun unspelled(s: String) = s.filter { it.isLetter() }
 
-    /** [w] as a whole word; spaces in it don't count ("TransportAmy" for "Transport Amy"). */
-    private fun word(w: String) = Regex(
-        "(?<![\\p{L}\\p{N}])" + w.filterNot { it.isWhitespace() }.map { Regex.escape(it.toString()) }.joinToString("\\s*") + "(?![\\p{L}\\p{N}])",
-        RegexOption.IGNORE_CASE,
-    )
+    private fun word(w: String) = Words.find(w)
 
     private fun kinds(line: String): Set<Kind> = Kind.entries.filter { Regex("\\b${it.name}\\b").containsMatchIn(line) }.toSet()
 

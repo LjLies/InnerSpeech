@@ -71,6 +71,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onAbout: () -> Unit,
     onInstructions: () -> Unit = {},
+    onGlossary: () -> Unit = {},
     onTimings: () -> Unit = {},
     onAssistant: () -> Unit = {},
     onCompareSpeech: () -> Unit = {},
@@ -196,6 +197,12 @@ fun SettingsScreen(
                 stringResource(R.string.settings_instructions),
                 stringResource(if (s.writingStyle == null) R.string.settings_instructions_default else R.string.settings_instructions_custom),
                 onClick = onInstructions,
+            )
+            val glossary by context.store.glossary.collectAsState()
+            Row2(
+                stringResource(R.string.glossary),
+                if (glossary.isEmpty()) stringResource(R.string.glossary_none) else pluralStringResource(R.plurals.glossary_count, glossary.size, glossary.size),
+                onClick = onGlossary,
             )
             if (writer is Model.State.Installed && tidy && untidied > 0) Row2(
                 stringResource(R.string.settings_tidy_all), pluralStringResource(R.plurals.settings_tidy_all_desc, untidied, untidied),

@@ -31,7 +31,7 @@ import io.github.ljlies.innerspeech.record.RecordingService
 import io.github.ljlies.innerspeech.record.RecordingState
 import io.github.ljlies.innerspeech.store
 
-enum class Screen { NOTES, NOTE, SETTINGS, ABOUT, INSTRUCTIONS, TIMINGS, TIMINGS_SHARE, ASSISTANT, LICENCES, COMPARE_SPEECH }
+enum class Screen { NOTES, NOTE, SETTINGS, ABOUT, INSTRUCTIONS, GLOSSARY, TIMINGS, TIMINGS_SHARE, ASSISTANT, LICENCES, COMPARE_SPEECH }
 
 @Composable
 fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -> Unit) {
@@ -61,7 +61,7 @@ fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -
         screen = when (screen) {
             Screen.LICENCES -> Screen.ABOUT
             Screen.TIMINGS_SHARE -> Screen.TIMINGS
-            Screen.ABOUT, Screen.INSTRUCTIONS, Screen.TIMINGS, Screen.ASSISTANT, Screen.COMPARE_SPEECH -> Screen.SETTINGS
+            Screen.ABOUT, Screen.INSTRUCTIONS, Screen.GLOSSARY, Screen.TIMINGS, Screen.ASSISTANT, Screen.COMPARE_SPEECH -> Screen.SETTINGS
             else -> Screen.NOTES
         }
     }
@@ -89,11 +89,13 @@ fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -
                     onBack = { screen = Screen.NOTES },
                     onAbout = { screen = Screen.ABOUT },
                     onInstructions = { screen = Screen.INSTRUCTIONS },
+                    onGlossary = { screen = Screen.GLOSSARY },
                     onTimings = { screen = Screen.TIMINGS },
                     onAssistant = { screen = Screen.ASSISTANT },
                     onCompareSpeech = { screen = Screen.COMPARE_SPEECH },
                 )
                 Screen.INSTRUCTIONS -> InstructionsScreen(onBack = { screen = Screen.SETTINGS })
+                Screen.GLOSSARY -> GlossaryScreen(onBack = { screen = Screen.SETTINGS })
                 Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.SETTINGS }, onLicences = { screen = Screen.LICENCES })
                 Screen.LICENCES -> LicencesScreen(onBack = { screen = Screen.ABOUT })
                 Screen.TIMINGS -> TimingsScreen(onBack = { screen = Screen.SETTINGS }, onShare = { screen = Screen.TIMINGS_SHARE })

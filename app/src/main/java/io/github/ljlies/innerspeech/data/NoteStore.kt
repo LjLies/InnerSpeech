@@ -41,6 +41,11 @@ class NoteStore(context: Context, name: String? = "notes.db") {
     /** What was said about notes after they were written, oldest first. */
     val changes: StateFlow<List<Change>> = _changes.asStateFlow()
 
+    private val _glossary = MutableStateFlow<List<GlossaryEntry>>(emptyList())
+
+    /** Words that the speech engine mishears, by what was said. */
+    val glossary: StateFlow<List<GlossaryEntry>> = _glossary.asStateFlow()
+
     // Suggestions stay available on the note and in backups, never in the agenda or alarms.
     private val _activeReminders = MutableStateFlow<List<Reminder>>(emptyList())
     val activeReminders = _activeReminders.asStateFlow()
@@ -252,6 +257,28 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         return id
     }
 
+    /** Remembers that [heard] stands for [right]; what it stood for before, if anything, is forgotten. */
+    fun addToGlossary(heard: String, right: String, created: Long = System.currentTimeMillis()) = write {
+        for (e in glossary.value) if (e.heard.equals(heard.trim(), ignoreCase = true)) delete("glossary", "id = ?", arrayOf(e.id.toString()))
+        insertOrThrow("glossary", null, ContentValues().apply {
+            put("heard", heard.trim())
+            put("correct", right.trim())
+            put("created", created)
+        })
+    }
+
+    fun removeFromGlossary(id: Long) = write { delete("glossary", "id = ?", arrayOf(id.toString())) }
+
+    /** The word was the one written after all: puts [r]'s back in note [id], in its text, its to-dos and its reminders. */
+    fun undoReplaced(id: Long, r: Replaced) = actionTransaction {
+        fun back(text: String) = Words.replace(text, r.right, r.heard)
+        update(id) { n ->
+            n.copy(title = back(n.title), body = back(n.body), tags = n.tags.map(::back), replaced = n.replaced.map { if (it == r) it.copy(undone = true) else it })
+        }
+        for (t in todos.value) if (t.noteId == id && back(t.text) != t.text) setTodoText(t.id, back(t.text))
+        for (m in reminders.value) if (m.noteId == id && back(m.text) != m.text) setReminderText(m.id, back(m.text))
+    }
+
     fun change(id: Long): Change? = changes.value.firstOrNull { it.id == id }
 
     /** Updates change [id] with [how]; nothing if it's gone. */
@@ -451,12 +478,15 @@ class NoteStore(context: Context, name: String? = "notes.db") {
                         id = c.getLong(0), noteId = c.getLong(1), at = c.getLong(2), text = c.getString(3), audio = c.getString(4),
                         state = runCatching { Change.State.valueOf(c.getString(5)) }.getOrDefault(Change.State.DONE),
                         before = Change.Snapshot.fromJson(c.getString(6)), after = Change.Snapshot.fromJson(c.getString(7)),
-                        seen = c.getInt(8) != 0, problem = c.getString(9),
+                        seen = c.getInt(8) != 0, problem = c.getString(9), learn = Glossary.fromJson(c.getString(10)).map { Mishearing(it.heard, it.right) },
                     ),
                 )
             }
         }
         _changes.value = changes
+        _glossary.value = helper.readableDatabase.query("glossary", null, null, null, null, null, "correct COLLATE NOCASE, heard COLLATE NOCASE").use { c ->
+            buildList { while (c.moveToNext()) add(GlossaryEntry(c.getLong(0), c.getString(1), c.getString(2), c.getLong(3))) }
+        }
         _notes.value = list
         _todos.value = todos
         _reminders.value = reminders
@@ -493,6 +523,7 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         put("after", after?.toJson())
         put("seen", if (seen) 1 else 0)
         put("problem", problem)
+        put("learn", Glossary.toJson(learn.map { Replaced(it.heard, it.right) }))
     }
 
     private fun Note.values() = ContentValues().apply {
@@ -514,6 +545,7 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         put("expected_todos", expectedTodos)
         put("understood", if (understood) 1 else 0)
         put("choices", Note.tagsToJson(choices))
+        put("replaced", Glossary.toJson(replaced))
     }
 
     private fun Cursor.toNote(): Note {
@@ -539,10 +571,11 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             expectedTodos = l("expected_todos").toInt(),
             understood = l("understood") != 0L,
             choices = Note.tagsFromJson(s("choices")),
+            replaced = Glossary.fromJson(s("replaced")),
         )
     }
 
-    private class Helper(context: Context, name: String?) : SQLiteOpenHelper(context, name, null, 5) {
+    private class Helper(context: Context, name: String?) : SQLiteOpenHelper(context, name, null, 6) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 """CREATE TABLE notes (
@@ -576,6 +609,20 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             createActions(db)
             addCardColumns(db)
             createChanges(db)
+            createGlossary(db)
+        }
+
+        private fun createGlossary(db: SQLiteDatabase) {
+            db.execSQL(
+                """CREATE TABLE glossary (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    heard TEXT NOT NULL,
+                    correct TEXT NOT NULL,
+                    created INTEGER NOT NULL
+                )""",
+            )
+            db.execSQL("ALTER TABLE notes ADD COLUMN replaced TEXT")
+            db.execSQL("ALTER TABLE changes ADD COLUMN learn TEXT")
         }
 
         private fun createChanges(db: SQLiteDatabase) {
@@ -613,6 +660,7 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             }
             if (oldVersion < 4) addCardColumns(db)
             if (oldVersion < 5) createChanges(db)
+            if (oldVersion < 6) createGlossary(db)
         }
 
         private fun createActions(db: SQLiteDatabase) {

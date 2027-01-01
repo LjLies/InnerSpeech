@@ -83,6 +83,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
+import io.github.ljlies.innerspeech.data.Replaced
 import io.github.ljlies.innerspeech.data.Stage
 import io.github.ljlies.innerspeech.data.TextDiff
 import io.github.ljlies.innerspeech.record.RecordingService
@@ -122,6 +123,7 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
         }
     }
     val speak = rememberSpeakChange(note.id)
+    val glossary by store.glossary.collectAsState()
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     if (editing != null && idle) {
         NoteEditor(note, focusTitle = editing == "title", onSave = { title, body -> saveEdit(context, note, title, body) }) { editing = null }
@@ -160,7 +162,9 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
                     speak = speak, undo = undo,
                     addAsText = { Changing.addAsText(store, it); ProcessingService.start(context) },
                     close = { c -> store.updateChange(c.id) { it.copy(seen = true) } },
+                    remember = { store.addToGlossary(it.heard, it.right) },
                 ),
+                glossary = glossary,
             )
         },
         snackbarHost = { SnackbarHost(snackbars) },
@@ -266,6 +270,7 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
                     NoteText(marked, Modifier.padding(vertical = 4.dp))
                 }
             }
+            if (idle) ReplacedWords(note.replaced) { store.undoReplaced(note.id, it); ProcessingService.start(context) }
             if (note.tidied && note.transcript.isNotBlank()) Transcript(note.transcript, pieces, playback, transcriptOpen) { transcriptOpen = it }
             val said = changes.filter { it.state == Change.State.DONE || it.state == Change.State.ITEMS }
             if (said.isNotEmpty() && (transcriptOpen || !note.tidied)) ChangeList(said, store::audioFile, undoable, undo)
@@ -286,6 +291,18 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
             dialog = null
             if (new != null) store.update(note.id) { it.copy(category = new.trim()) }
         }
+    }
+}
+
+/** The words of the glossary put right in a note, each with Undo: the word may have been meant as it was written. */
+@Composable
+fun ReplacedWords(replaced: List<Replaced>, onUndo: (Replaced) -> Unit) {
+    for (r in replaced) if (!r.undone) Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.glossary_replaced, r.heard, r.right), Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = { onUndo(r) }) { Text(stringResource(R.string.undo)) }
     }
 }
 

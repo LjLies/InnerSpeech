@@ -36,6 +36,9 @@ object Backup {
             .put("todos", JSONArray().apply { store.todos.value.filter { it.noteId in ids }.forEach { put(todoJson(it)) } })
             .put("reminders", JSONArray().apply { store.reminders.value.filter { it.noteId in ids }.forEach { put(reminderJson(it)) } })
             .put("changes", JSONArray().apply { store.changes.value.filter { it.noteId in ids }.forEach { put(changeJson(it)) } })
+            .put("glossary", JSONArray().apply {
+                store.glossary.value.forEach { put(JSONObject().put("heard", it.heard).put("right", it.right).put("created", it.created)) }
+            })
         ZipOutputStream(out.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry(JSON))
             zip.write(json.toString(1).toByteArray())
@@ -120,6 +123,12 @@ object Backup {
                 store.addChange(c.copy(noteId = note, audio = c.audio?.let { audio[it] }?.let { copyIn(store, it) }))
             }
         }
+        root.optJSONArray("glossary")?.let { a ->
+            val known = store.glossary.value.map { it.heard.lowercase() }.toSet()
+            for (i in 0 until a.length()) a.getJSONObject(i).let { o ->
+                if (o.getString("heard").lowercase() !in known) store.addToGlossary(o.getString("heard"), o.getString("right"), o.optLong("created"))
+            }
+        }
         return Result(added, skipped)
     }
 
@@ -147,6 +156,7 @@ object Backup {
         .put("title", n.title).put("body", n.body).put("category", n.category).put("tags", JSONArray(n.tags))
         .put("stage", n.stage.name).put("tidied", n.tidied).put("kind", n.kind.name).put("understood", n.understood)
         .put("pinned", n.pinned).put("expectedReminders", n.expectedReminders).put("expectedTodos", n.expectedTodos)
+        .put("replaced", JSONArray(Glossary.toJson(n.replaced)))
 
     private fun noteFrom(o: JSONObject) = Note(
         id = o.getLong("id"), created = o.getLong("created"), durationMs = o.optLong("duration"),
@@ -160,6 +170,7 @@ object Backup {
         understood = true,
         pinned = o.optBoolean("pinned", true),
         expectedReminders = o.optInt("expectedReminders", -1), expectedTodos = o.optInt("expectedTodos", -1),
+        replaced = Glossary.fromJson(o.optJSONArray("replaced")?.toString()),
     )
 
     internal fun todoJson(t: Todo) = JSONObject().put("note", t.noteId).put("text", t.text).put("created", t.created)

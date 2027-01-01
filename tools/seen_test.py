@@ -6,7 +6,7 @@ Tries what Gemma 4 E2B is asked about what the speaker was looking at (docs/rese
 LiteRT-LM Python package (pip install litert-lm==0.21.0). The prompts are read from SeenPrompt.kt, so
 they are the app's own.
 
-    python tools/seen_test.py MODEL.litertlm is_it|what|answer [dev|held|all] [-v] [--part I/N]
+    python tools/seen_test.py MODEL.litertlm is_it|what|answer [dev|held|all|named] [-v] [--part I/N]
 
 is_it: whether words said with nothing pointed at are about the screen. what: naming what the words
 point at; it passes if the line has the details the note needs. answer: a question about the screen;
@@ -193,6 +193,24 @@ HELD = [
     ("Recuérdame esto mañana", "product", "SCREEN", "Organic Maps"),
     ("The meeting with the lawyer went well, he says to wait until March", "error", "OWN"),
 ]
+# The screen named in words, and words about another screen; only for is_it
+NAMED = [
+    ("Remind me about what's on the screen on Thursday", "concert", "SCREEN"),
+    ("Take a screenshot and remind me tomorrow", "error", "SCREEN"),
+    ("Save a screenshot of this", "chat", "SCREEN"),
+    ("Ricordami domani quello che c'è sullo schermo", "train", "SCREEN"),
+    ("Fai uno screenshot e mettilo nelle note", "bill", "SCREEN"),
+    ("What's on the screen?", "article", "SCREEN"),
+    ("Cosa c'è scritto sullo schermo?", "german", "SCREEN"),
+    ("Merk dir, was auf dem Bildschirm steht", "recipe", "SCREEN"),
+    ("Note what's on the screen", "product", "SCREEN"),
+    ("Ricordami questa schermata giovedì", "concert", "SCREEN"),
+    ("The screen of my laptop is cracked, call the repair shop", "concert", "OWN"),
+    ("Devo comprare uno schermo nuovo per il computer", "train", "OWN"),
+    ("Send Anna the screenshots of the holiday flat tomorrow", "recipe", "OWN"),
+    ("When did I say the TV screen would be delivered?", "bill", "OWN"),
+]
+
 
 KOTLIN = pathlib.Path(__file__).parent.parent / "app/src/main/java/io/github/ljlies/innerspeech/ai/SeenPrompt.kt"
 
@@ -217,7 +235,7 @@ def main():
     verbose = "-v" in args
     args = [a for a in args if a != "-v"]
     model, way = args[0], args[1]
-    cases = {"dev": DEV, "held": HELD, "all": DEV + HELD}[args[2] if len(args) > 2 else "all"]
+    cases = {"dev": DEV, "held": HELD, "all": DEV + HELD, "named": NAMED}[args[2] if len(args) > 2 else "all"]
     if way != "is_it":
         cases = [c for c in cases if c[2] == "SCREEN" and c[0].endswith("?") == (way == "answer")]
     system = prompt(way.upper())

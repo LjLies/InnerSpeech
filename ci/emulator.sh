@@ -34,13 +34,13 @@ adb shell dumpsys activity activities | grep -i -E 'resumed' | head
 adb shell input keyevent KEYCODE_CAMERA; sleep 5; shot taken
 tap Done; sleep 5; shot after-photo
 tap Done; sleep 4; shot done
-adb shell am start -W -n $P/io.github.ljlies.innerspeech.ui.MainActivity; sleep 5; shot app
+adb shell am start -W -n $P/io.github.ljlies.innerspeech.MainActivity; sleep 5; shot app
 adb shell run-as $P ls -l files/seen databases
 adb shell am start -W -a android.settings.SETTINGS; sleep 2
 adb shell input keyevent KEYCODE_ASSIST; sleep 4; adb shell input tap 540 700; sleep 1; shot second
 tap Done; sleep 4; shot second-done
 adb shell run-as $P ls -l files/seen
-adb shell am start -W -n $P/io.github.ljlies.innerspeech.ui.MainActivity; sleep 4
+adb shell am start -W -n $P/io.github.ljlies.innerspeech.MainActivity; sleep 4
 tap Untitled; sleep 3; shot note
 adb logcat -d > $O/logcat.txt
 grep -E "AssistSession|AssistScreen|FATAL|AndroidRuntime|BackgroundActivity|Background activity|VoiceInteraction|Seeing" $O/logcat.txt | head -60

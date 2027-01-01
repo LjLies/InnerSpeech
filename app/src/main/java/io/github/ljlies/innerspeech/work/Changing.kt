@@ -47,13 +47,19 @@ object Changing {
         val language = Understand.languageOf(context, store, note.copy(transcript = body))
         var told = false
         val glossary = store.glossary.value.map { Mishearing(it.heard, it.right) }
-        val answer = model.generate(
+        var answer = model.generate(
             ChangePrompt.SYSTEM, ChangePrompt.user(note.displayTitle, note.category, body, change.text, language), Timings.Kind.CHANGE,
         ) { text ->
             if (!told) ChangePrompt.renames(text, note.displayTitle, body, change.text, glossary).takeIf { it.isNotEmpty() }?.let {
                 told = true
                 onRenamed(ChangePrompt.rename(note.displayTitle, it), ChangePrompt.rename(body, it))
             }
+        }
+        if (ChangePrompt.sameList(answer, body)) {
+            val again = model.generate(
+                ChangePrompt.SYSTEM, ChangePrompt.userOfList(note.displayTitle, note.category, body, change.text, language), Timings.Kind.CHANGE,
+            ) {}
+            if (ChangePrompt.unlisted(again, body)) answer = again
         }
         val result = ChangePrompt.result(answer, note.title, note.category, note.tags, body, change.text, glossary)
         Timings.record(Timings.Kind.APPLIED, System.currentTimeMillis(), answer = result?.report ?: "the answer had no note in it")

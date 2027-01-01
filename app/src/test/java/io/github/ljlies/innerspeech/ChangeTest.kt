@@ -91,6 +91,25 @@ class ChangeTest {
     }
 
     @Test
+    fun aListThatCameBackTheSameIsAskedAboutAgain() {
+        val body = "- Test the old engine against the new one.\n- Also understand why it is being replaced."
+        fun same(text: String, kind: String = "REWRITE", of: String = body) = ChangePrompt.sameList("CHANGE: $kind\nTITLE: A\nNOTE:\n$text", of)
+        assertTrue(same("- Test the old engine against the new one.\n- Understand why it is being replaced."))
+        // Done: unlisted, translated, in capitals, shorter; or something else was asked
+        assertFalse(same("Test the old engine against the new one. Also understand why it is being replaced."))
+        assertFalse(same("- Prova il vecchio motore con quello nuovo.\n- Capire perché viene sostituito."))
+        assertFalse(same(body.uppercase()))
+        assertFalse(same("- Test the old engine"))
+        assertFalse(same(body, kind = "ADD"))
+        assertFalse(same("- Milk\n- Eggs", of = "Milk and eggs"))
+
+        fun unlisted(text: String) = ChangePrompt.unlisted("CHANGE: REWRITE\nTITLE: A\nNOTE:\n$text", body)
+        assertTrue(unlisted("Test the old engine against the new one. Also understand why it is being replaced."))
+        assertFalse(unlisted(body))
+        assertFalse(unlisted("Test the old engine."))
+    }
+
+    @Test
     fun theWrongWordMayBeMisheardAgain() {
         fun renames(line: String, note: String, change: String) = ChangePrompt.renames("CHANGE: CORRECT: $line\n", "", note, change)
         assertEquals(listOf("Jemma" to "Gemma"), renames("Jamma => Gemma", "the Jemma model", "It's not Jamma, it's G-E-M-M-A"))

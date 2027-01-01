@@ -73,6 +73,8 @@ fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -
         RecordScreen(
             rec, onDone = { RecordingService.stop(context) }, onDiscard = { RecordingService.discard(context) },
             top = changing?.let { n -> { Text(stringResource(R.string.change_recording, n.displayTitle), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) } },
+            // Short, as a question is: no need to press Done (LjL)
+            autoDoneMs = if (changing != null) RecordingState.REQUEST_END_MS else null,
         )
     } else {
         AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { s ->

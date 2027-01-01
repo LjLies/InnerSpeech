@@ -422,7 +422,8 @@ start (`App.recoverInterrupted`).
     unless the author now says another. If the wrong word isn't in the note, the one that is nearly
     the same is meant, if there is only one: spoken corrections are misheard too. When an answer was
     only to correct and a correction can't be trusted, or the author's sentence got into the note,
-    the model's text isn't used, only the corrections that can. Title and tags stay unless the request was about the writing; the category
+    the model's text isn't used, only the corrections that can. A list that comes back the same
+    after a request about the writing is asked about once more, saying that it may be unwanted. Title and tags stay unless the request was about the writing; the category
     changes only to one that was named. An answer that was to add or correct but lost much of a
     line isn't used: the app corrects the word, or puts the addition at the end as it was said.
   - **Times.** "Tomorrow" counts from when the change was said, not from the note's day. What
@@ -588,7 +589,8 @@ answers a request aloud. Off until the user turns it on in Settings. The steps a
 - **When a request ends.** Once a request's words stop for ~1.5 s (quiet room, as Done's glow
   measures it), it ends by itself; a ring fills round Done during that time, and speaking again
   resets it. A note isn't ended: Done glows as now. (This is also plan.md H3's "Done presses
-  itself in Ask".) As soon as the words look like a request, the language model starts loading,
+  itself in Ask".) What's said to change a note ends the same way (LjL, 2027-01-01): it's short too, and
+  one cut off too early can be undone, which puts its words back in the box. As soon as the words look like a request, the language model starts loading,
   so the answer comes sooner.
 - **What a request gets.** The text goes to search as if typed. A question is answered by
   `Asker` as in the search bar, shown with the notes it cites, and read aloud; a search shows

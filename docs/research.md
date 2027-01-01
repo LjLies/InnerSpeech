@@ -1760,6 +1760,15 @@ above, counted with the app's corrections: **36** right, 33 before. Telling Gemm
 misheard too made it worse, both in the opening (p6, **31**) and in the rule on CORRECT (p7, **32**):
 it forgot list items and requests that had nothing to do with it. Not adopted.
 
+"This shouldn't be a bulleted list" got the same list back (the instructions only name the opposite).
+Nine notes that are lists, to be written without one: **5** right. With "or no longer as a list (remove
+every "- " and write sentences)" in the instructions (p8) **8**, but the 42 notes fell from 36 to **33**.
+A sentence about lists in the request, for every note that is a list, lost a removal from one. Adopted:
+the same request first, and only if the same list comes back, again with that sentence: **8** of 9, with
+nothing else changed. The second time costs as much as the first.
+
+Asked to put badly transcribed verses of Dante as in the original, in two wordings, it copied them unchanged.
+
 ### CPU against GPU on LjL's phone (2026-12-21, ci542, compare mode)
 
 LjL's Timings log with the comparison debug mode (design.md, "Comparing the processors"); the

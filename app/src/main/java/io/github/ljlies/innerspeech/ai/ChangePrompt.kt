@@ -83,6 +83,37 @@ object ChangePrompt {
     fun user(title: String, category: String, body: String, change: String, language: String): String =
         "The note, in $language:\nTITLE: $title\nCATEGORY: $category\nNOTE:\n${body.trim()}\n\nWhat the author says now:\n${change.trim()}"
 
+    // LLM PROMPT: changing a note: added to the request the second time ([sameList])
+    private const val LIST = "\n\nThe note is a list. If the author doesn't want a list, write it as sentences, without \"- \"."
+
+    /** [user], for a note that is a list and came back as the same one ([sameList]). */
+    fun userOfList(title: String, category: String, body: String, change: String, language: String): String =
+        user(title, category, body.trim() + LIST, change, language)
+
+    /**
+     * Whether the author asked about the writing of a note that is a list ([body]), and [answer] has the same
+     * list again. "This shouldn't be a list" often gets that: the instructions only name the
+     * opposite, and naming both made other changes worse (docs/research.md §6).
+     */
+    fun sameList(answer: String, body: String): Boolean {
+        if (kinds(CHANGE.find(answer)?.groupValues?.get(1).orEmpty()) != setOf(Kind.REWRITE)) return false
+        val new = noteOf(answer)
+        if (!isList(body) || !isList(new) || items(new).size != items(body).size) return false
+        val there = Regex("[\\p{L}\\p{N}]+").findAll(body).map { it.value }.toSet()
+        val written = Regex("[\\p{L}\\p{N}]+").findAll(new).map { it.value }.toList()
+        return written.count { it in there } >= KEPT * written.size // not translated, nor in capitals
+    }
+
+    /** Whether [answer], to [userOfList], has all of [body] and no list any more. */
+    fun unlisted(answer: String, body: String): Boolean =
+        noteOf(answer).let { new -> new.isNotBlank() && items(new).none { it.startsWith("- ") } && !loses(body, new) }
+
+    private fun noteOf(answer: String) = NotePrompt.parse(answer.replace(CHANGE, ""), emptyList()).body
+
+    private fun items(text: String) = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun isList(text: String) = items(text).let { l -> l.isNotEmpty() && l.all { it.startsWith("- ") } }
+
     /**
      * Longer notes can't be written again: the instructions, the note and its new version share the
      * model's 4096 tokens, and answers are cut at about 4096 characters.

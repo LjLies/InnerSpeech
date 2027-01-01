@@ -24,6 +24,7 @@ import io.github.ljlies.innerspeech.Settings
 import io.github.ljlies.innerspeech.ai.LoadedModel
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
+import io.github.ljlies.innerspeech.data.Recordings
 import io.github.ljlies.innerspeech.data.Stage
 import io.github.ljlies.innerspeech.record.RecordingService
 import io.github.ljlies.innerspeech.record.RecordingState
@@ -119,7 +120,15 @@ class CompareService : Service() {
             // It may have been deleted meanwhile
             val file = store.get(note.id)?.let { store.audioFile(it) }?.takeIf { it.exists() }
             if (file != null) {
-                val heard = transcribe(transcriber, file, note.durationMs, settings.noteLanguage.ifBlank { null })
+                // Made WAV again outside of the time taken, which is the speech model's
+                val heard = try {
+                    Recordings.asWav(this, file) { transcribe(transcriber, it, note.durationMs, settings.noteLanguage.ifBlank { null }) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Couldn't read a recording", e)
+                    SpeechCompare.Heard("", 0, e.message ?: e.toString())
+                }
                 // Told from the note's own transcript, so it's the same for both models
                 val language = if (second) null else Understand.languageOf(this, store, note)
                 if (store.get(note.id) != null) SpeechCompare.update { s ->

@@ -68,12 +68,16 @@ object Pcm {
         val b = Wav.read(copy) ?: return "the copy can't be read"
         if (a.sampleRate != b.sampleRate || a.channels != 1 || b.channels != 1) return "the copy has another format"
         if (abs(a.durationMs - b.durationMs) > MAX_LENGTH_MS) return "the copy lasts ${b.durationMs} ms, not ${a.durationMs}"
-        val likeness = likeness(original, a, copy, b)
-        return if (likeness >= MIN_LIKENESS) null else "the copy sounds different (%.2f)".format(java.util.Locale.ROOT, likeness)
+        val (likeness, loud) = likeness(original, a, copy, b)
+        return if (likeness >= (if (loud) MIN_LIKENESS else MIN_LIKENESS_QUIET)) null
+        else "the copy sounds different (%.2f)".format(java.util.Locale.ROOT, likeness)
     }
 
-    /** The correlation of two recordings, 1 for the same waveform; silence is like anything as quiet. */
-    private fun likeness(original: File, a: Wav.Info, copy: File, b: Wav.Info): Double {
+    /**
+     * The correlation of two recordings, 1 for the same waveform (silence is like anything as
+     * quiet), and whether the original is loud enough for it to say much.
+     */
+    private fun likeness(original: File, a: Wav.Info, copy: File, b: Wav.Info): Pair<Double, Boolean> {
         var n = 0L
         var x = 0.0; var y = 0.0; var xx = 0.0; var yy = 0.0; var xy = 0.0
         samples(original, a).use { one ->
@@ -94,12 +98,13 @@ object Pcm {
                 }
             }
         }
-        if (n == 0L) return 0.0
+        if (n == 0L) return 0.0 to true
         // Without the mean: Opus takes away a constant offset, which can't be heard
         val varX = xx / n - (x / n) * (x / n)
         val varY = yy / n - (y / n) * (y / n)
-        if (varX < QUIET && varY < QUIET) return 1.0
-        return if (varX <= 0 || varY <= 0) 0.0 else (xy / n - (x / n) * (y / n)) / sqrt(varX * varY)
+        if (varX < SILENT && varY < SILENT) return 1.0 to false
+        val likeness = if (varX <= 0 || varY <= 0) 0.0 else (xy / n - (x / n) * (y / n)) / sqrt(varX * varY)
+        return likeness to (varX >= QUIET)
     }
 
     /** The samples of [file], up to the end that its header gives. */
@@ -146,6 +151,10 @@ object Pcm {
     /** Speech in Opus at our bitrate gives 0.97 and more, even with noise (docs/research.md §1). */
     private const val MIN_LIKENESS = 0.9
 
+    /** For a very quiet recording, where rounding to whole steps weighs: 0.68 was the least seen. */
+    private const val MIN_LIKENESS_QUIET = 0.5
+    private const val QUIET = 50.0 * 50
+
     /** The mean square of a recording of next to nothing: two or three steps out of 32,768. */
-    private const val QUIET = 9.0
+    private const val SILENT = 9.0
 }

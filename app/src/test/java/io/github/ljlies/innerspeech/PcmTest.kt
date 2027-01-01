@@ -80,6 +80,10 @@ class PcmTest {
 
     @Test
     fun silenceIsLikeSilence() {
+        // A faint voice, where rounding weighs, is still told from nothing at all
+        val faint = wav("faint.wav", tone(300, 16_000, 16_000, loud = 28.0))
+        assertNull(Pcm.difference(faint, wav("rounded.wav", tone(300, 16_000, 16_000, loud = 28.0).let { s -> ShortArray(s.size) { (s[it] + Random(it).nextInt(-20, 21)).toShort() } })))
+        assertNotNull(Pcm.difference(faint, wav("gone.wav", ShortArray(16_000))))
         assertNull(Pcm.difference(wav("quiet.wav", ShortArray(16_000) { (it % 2).toShort() }), wav("silence.wav", ShortArray(16_000))))
     }
 }

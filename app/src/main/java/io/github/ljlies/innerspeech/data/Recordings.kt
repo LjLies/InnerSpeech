@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The notes' recordings as files: WAV while they're made and until they're transcribed (nothing
- * is lost if the app is killed), then Opus, a fifth of the size (docs/design.md).
+ * is lost if the app is killed), then Opus, a quarter of the size (docs/design.md).
  */
 object Recordings {
     /** How a recording is compressed, and brought back to WAV; replaced in tests, which have no codecs. */

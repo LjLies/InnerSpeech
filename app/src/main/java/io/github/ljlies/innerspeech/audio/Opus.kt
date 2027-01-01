@@ -22,10 +22,10 @@ object Opus {
     val canEncode: Boolean get() = Build.VERSION.SDK_INT >= 29
 
     /**
-     * Transcribing from it gives the same as from the WAV (docs/research.md §1), at a fifth of
-     * the size.
+     * Transcribing from it is as good as from the WAV, in noise too, where 48,000 may not be
+     * (docs/research.md §1); a quarter of the size.
      */
-    const val BIT_RATE = 48_000
+    const val BIT_RATE = 64_000
 
     private const val TIMEOUT_US = 10_000L
 

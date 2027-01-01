@@ -338,10 +338,10 @@ class ProcessingService : Service() {
                     }
                     _work.value = Work(note.id, Work.Step.TIDYING, d.title, d.body)
                 }
-                val replaced = GlossaryPrompt.decided(answer, misheard)
+                val parsed = NotePrompt.parse(if (misheard.isEmpty()) answer else GlossaryPrompt.withoutDecisions(answer), categories)
+                val replaced = GlossaryPrompt.replaced(answer, parsed.title + "\n" + parsed.body, parts.first(), misheard)
                 fun right(text: String) = replaced.fold(text) { t, r -> Words.replace(t, r.heard, r.right) }
-                val first = NotePrompt.parse(if (misheard.isEmpty()) answer else GlossaryPrompt.withoutDecisions(answer), categories)
-                    .let { p -> p.copy(title = right(p.title), body = right(p.body), tags = p.tags.map(::right)) }
+                val first = parsed.let { p -> p.copy(title = right(p.title), body = right(p.body), tags = p.tags.map(::right)) }
                 val body = StringBuilder(first.body)
                 for (part in parts.drop(1)) {
                     val text = model.generate(NotePrompt.systemContinuation(style), NotePrompt.userContinuation(right(part), language), Timings.Kind.TIDY_PART) { text ->

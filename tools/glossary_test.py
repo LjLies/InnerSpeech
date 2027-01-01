@@ -204,7 +204,8 @@ def main():
                 if way == "line":
                     for a, b in pairs:
                         m = re.search(r"(?mi)^HEARD " + re.escape(a) + r"\s*:(.*)$", out)
-                        if m and has(b, m.group(1)) and not has(a, m.group(1)):
+                        # As the app does: only if the right word is in the note too (GlossaryPrompt.replaced)
+                        if m and b.lower() in new.lower() and (has(b, m.group(1)) and not has(a, m.group(1)) or b.lower() not in text.lower()):
                             new = put(a, b, new)
             secs += s
             if misheard:

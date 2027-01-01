@@ -25,8 +25,21 @@ object GlossaryPrompt {
 
     private const val HEARD = "HEARD"
 
-    /** Which of [pairs] the [answer] says were misheard. Without a clear answer, the word stays as it was written. */
-    fun decided(answer: String, pairs: List<Mishearing>): List<Mishearing> = pairs.filter { p ->
+    /**
+     * Which of [pairs] the model put right in the note it wrote of [transcript], whose title and text
+     * are [written]. Its line alone isn't enough: it sometimes names the other word and then, rightly,
+     * writes the note with the one that was there ("I lose habits quickly"). The line decides only
+     * when the right word was also said, so that finding it in the note says nothing.
+     */
+    fun replaced(answer: String, written: String, transcript: String, pairs: List<Mishearing>): List<Mishearing> {
+        val said = decided(answer, pairs)
+        // "aiutami" and "AiutaMi" differ only in how they're written; otherwise "kiwis" will do for "kiwi"
+        fun Mishearing.isRightIn(text: String) = text.contains(right, ignoreCase = !heard.equals(right, ignoreCase = true))
+        return pairs.filter { it.isRightIn(written) && (it in said || !it.isRightIn(transcript)) }
+    }
+
+    /** Which of [pairs] the [answer] says were misheard. */
+    internal fun decided(answer: String, pairs: List<Mishearing>): List<Mishearing> = pairs.filter { p ->
         val said = Regex("(?mi)^[\\s*]*$HEARD\\s+[\"“]?${Regex.escape(p.heard)}[\"”]?[\\s*]*:(.*)$").find(answer)?.groupValues?.get(1) ?: return@filter false
         // As it's spelled: "aiutami" and "AiutaMi" are two answers
         val right = Words.find(p.right).findAll(said).any { it.value == p.right }

@@ -68,6 +68,22 @@ class GlossaryTest {
     }
 
     @Test
+    fun aWordIsPutRightOnlyIfTheModelWroteItSo() {
+        fun replaced(line: String, written: String, transcript: String, pair: Mishearing) =
+            GlossaryPrompt.replaced("$line\nTITLE: x", written, transcript, listOf(pair)).isNotEmpty()
+        val habits = Mishearing("lose habits", "Loop Habits")
+        // Gemma's own answers: the line says one thing, the note another
+        assertTrue(!replaced("HEARD lose habits: Loop Habits", "I lose habits quickly when I travel.", "I lose habits quickly when I travel", habits))
+        assertTrue(replaced("HEARD Gianni Cola: Gianni Cola", "Vediamoci al Gianicolo.", "Vediamoci al Gianni Cola", Mishearing("Gianni Cola", "Gianicolo")))
+        // Changed in one place only: the app does the rest
+        assertTrue(replaced("HEARD parrot: Parakeet", "Parakeet model\nThe parrot model is wrong", "the parrot model is wrong", Mishearing("parrot", "Parakeet")))
+        assertTrue(replaced("HEARD key wee: kiwi", "- Kiwis", "some key wee", Mishearing("key wee", "kiwi")))
+        // Both words were said: only the line can tell
+        assertTrue(!replaced("HEARD cloud: cloud", "Claude saves to the cloud", "Claude saves to the cloud", cloud))
+        assertTrue(!replaced("HEARD aiutami: aiutami", "Aiutami prima", "aiutami prima", Mishearing("aiutami", "AiutaMi")))
+    }
+
+    @Test
     fun theDecisionsAreNotPartOfTheNote() {
         val answer = "HEARD cloud: Claude\nTITLE: Bug for Claude\nCATEGORY: Work\nTAGS: bug\nREMINDERS: 0\nTODOS: 1\nNOTE:\nAsk Claude to fix the bug."
         val parsed = NotePrompt.parse(GlossaryPrompt.withoutDecisions(answer), emptyList())

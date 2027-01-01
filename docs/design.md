@@ -62,8 +62,8 @@ start (`App.recoverInterrupted`).
   Once the words are written down and no note is waiting, `ProcessingService` turns the WAV files
   into Opus at 64 kbit/s, 0.5 MB a minute (`Recordings.compress`): those of new notes, of changes
   to notes, and of older notes too, newest first.
-  - Right away, without waiting for the charger: a second or so of work for a minute of speech,
-    next to the writing model's many.
+  - Right away, without waiting for the charger: some 5 seconds of work for a minute of speech
+    on a phone, which no note waits for.
   - The WAV is deleted only after the Opus file, decoded again, turned out as long as it and with
     the same waveform (`Pcm.difference`); if not, the WAV stays and Timings says why.
   - It gives way to a new recording, a waiting note and the speech model comparison, and leaves a

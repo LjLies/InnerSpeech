@@ -123,9 +123,9 @@ object TimingsShare {
         )
     }
 
-    /** [e] without words from notes. Loading, dictating and speed tests answer with figures of the app's own. */
+    /** [e] without words from notes. Loading, dictating, compressing and speed tests answer with figures of the app's own. */
     fun numbersOnly(e: Entry): Entry = e.copy(
-        sent = null, answer = e.answer.takeIf { e.kind == Kind.LOAD || e.kind == Kind.BENCH || e.kind == Kind.DICTATE },
+        sent = null, answer = e.answer.takeIf { e.kind == Kind.LOAD || e.kind == Kind.BENCH || e.kind == Kind.DICTATE || e.kind == Kind.COMPRESS },
         chars = e.chars ?: e.answer?.length, sentChars = e.sent?.length,
     )
 }

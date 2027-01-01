@@ -281,8 +281,8 @@ Then the things that need a design first:
      - Never train on outputs of Gemma 2 or 3 models: their terms cover models trained on their
        outputs.
 2. **~~Compress recordings~~ — built** (design.md "Recorded as WAV, kept as Opus"; research.md §1
-   for the comparison), to AAC on Android 8 and 9. Left: a look at how long it takes on the phone
-   (Timings, "Compressing recordings"), and trying the AAC one on Android 8 or 9, not done yet.
+   for the comparison), to AAC on Android 8 and 9. Tried on a phone with Opus. Left: trying the AAC
+   one on Android 8 or 9.
 3. **~~The Done button glows~~ — built (alpha6).** Once something was said and then nothing more
    for 2.5 s, Done breathes: a glow swelling every 2 s with a wave going out, and the first time
    a short buzz (made stronger and earlier on 2026-12-13: the first version was too subtle). Next

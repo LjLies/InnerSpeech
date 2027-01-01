@@ -91,6 +91,9 @@ class TimingsShareTest {
         assertTrue(text, "cache made" in text)
         assertTrue(text, "ACTIONS  1000 ms  sent 7 characters  got 6 characters" in text)
         assertTrue("secret2" in TimingsShare.text(all, notes, Choice(words = true)))
+        // What compressing did is about no note's words
+        val compressed = Entry(9, Kind.COMPRESS, 2000, answer = "3 recordings")
+        assertTrue("3 recordings" in TimingsShare.text(listOf(compressed), notes, Choice(words = false)))
     }
 
     @Test

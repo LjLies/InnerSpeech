@@ -242,8 +242,11 @@ difference from WAV (bootstrap over recordings):
 - Android 9's `MPEG4Writer` writes no edit list and its decoder doesn't drop the encoder's delay, so
   an AAC copy comes back late, and its encoder isn't drained at the end: the app adds silence there.
 - Not covered: the phone's own encoder (for Opus, the same library), Cohere Nano, a real phone microphone.
-- Time: 5 minutes of sound took 4.4 s to encode and 0.9 s to decode on one desktop core. On the
-  phone, Settings → Timings tells ("Compressing recordings").
+- Time: 5 minutes of sound took 4.4 s to encode and 0.9 s to decode on one desktop core.
+- On a phone (LjL, 2027-01-01): every recording of an export was converted, 62 MB in all, so about
+  two hours; the encoder kept to 64 kbit/s (16.9 MB for 35 minutes). It took 632.9 s, some 5 s a
+  minute of sound, with the decoding and comparing. The export went from 97 to 62 MB: less than on
+  the phone itself, since a zip already makes WAV smaller.
 - Android's `MediaMuxer` writes Ogg from Android 10, but puts each 20 ms packet in a page of its
   own (11 kbit/s of headers), doesn't mark the last page and gives the start of each packet as its
   position ([OggWriter.cpp](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/android10-release/media/libstagefright/OggWriter.cpp)).

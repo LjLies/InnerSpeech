@@ -227,6 +227,7 @@ difference from WAV (bootstrap over recordings):
 | WAV, inaudible noise added | | | 3.78% (−0.34 to +0.30) | 7.06% (−0.36 to +0.07) |
 | Opus 64 kbit/s | 3.28% (−0.36 to +0.36) | 5.09% (−0.22 to +0.13) | 3.74% (−0.40 to +0.32) | 7.36% (−0.16 to +0.49) |
 | Opus 48 kbit/s | 3.32% (−0.33 to +0.42) | 5.09% (−0.35 to +0.26) | 3.74% (−0.40 to +0.35) | 7.74% (−0.04 to +1.16) |
+| AAC 64 kbit/s | 3.39% (−0.18 to +0.40) | 4.88% (−0.66 to +0.09) | 4.06% (−0.15 to +0.74) | 7.56% (−0.18 to +0.92) |
 | Opus 32 kbit/s | 3.42% (−0.26 to +0.58) | 4.79% (−0.72 to 0.00) | 3.88% (−0.32 to +0.58) | not run on all |
 | Opus 24 kbit/s | 3.14% (−0.41 to +0.11) | 5.09% (−0.44 to +0.34) | | |
 
@@ -236,7 +237,11 @@ difference from WAV (bootstrap over recordings):
 - Single words do change, in roughly one recording in six, for better as often as for worse. They
   also change when inaudible noise is added to the WAV, though in fewer recordings (21 of the 207
   noisy English ones had more or fewer errors then, 30 with Opus at 64).
-- Not covered: the phone's own encoder (same library), Cohere Nano, a real phone microphone.
+- AAC, for Android 8 and 9, shows no significant difference either, but leans worse in noise. Done
+  with ffmpeg's encoder, not Android's (Fraunhofer's).
+- Android 9's `MPEG4Writer` writes no edit list and its decoder doesn't drop the encoder's delay, so
+  an AAC copy comes back late, and its encoder isn't drained at the end: the app adds silence there.
+- Not covered: the phone's own encoder (for Opus, the same library), Cohere Nano, a real phone microphone.
 - Time: 5 minutes of sound took 4.4 s to encode and 0.9 s to decode on one desktop core. On the
   phone, Settings → Timings tells ("Compressing recordings").
 - Android's `MediaMuxer` writes Ogg from Android 10, but puts each 20 ms packet in a page of its

@@ -68,8 +68,8 @@ readable note you can search for later. Everything runs on the phone.
 - **What is sent where:** recordings and notes stay on the phone. The only network use is
   downloading the models from Hugging Face, when you ask for it, which shows Hugging Face your IP
   address.
-- **Space:** a recording takes about 0.5 MB a minute, compressed (Opus) once it's transcribed;
-  on Android 8 and 9 it stays uncompressed, 2 MB a minute.
+- **Space:** a recording takes about 0.5 MB a minute, compressed once it's transcribed
+  (to Opus, or AAC on Android 8 and 9).
 - The titles, tidy text, to-dos, reminders and answers come from a small model and can be wrong:
   the transcript and the recording stay next to them, and every reminder shows the words its
   time was worked out from.

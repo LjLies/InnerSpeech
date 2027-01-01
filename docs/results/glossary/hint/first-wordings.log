@@ -1,0 +1,163 @@
+X  none Later today I need to ask cloud to fix the bug in the search and then check what it wrote. 
+      TITLE: Fix search bug later today
+      CATEGORY: Work
+      TAGS: bug fix, search, coding
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      Later today I need to ask Cloud to fix the bug in the search and then check what it wrote.
+X  none Chiedi a cloud di aggiornare la pagina del progetto e di scrivere i test. 
+      TITLE: Aggiornare pagina progetto e test
+      CATEGORY: Coding projects
+      TAGS: aggiornamento, test, progetto
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      - Chiedi a Cloud di aggiornare la pagina del progetto.
+      - Scrivi i test.
+X  none Meeting with Sara went well, she will send the contract by Friday. 
+      TITLE: Meeting with Sara update
+      CATEGORY: Work
+      TAGS: meeting, contract, Sara
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Meeting with Sara went well. She will send the contract by Friday.
+X  none The new version of valid dude is out, I want to put it on the robot vacuum this weekend. 
+      TITLE: New Valid Dude for Robot Vacuum
+      CATEGORY: Home
+      TAGS: robot vacuum, gadget, weekend plans
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      The new version of valid dude is out. I want to put it on the robot vacuum this weekend.
+X  none I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes. 
+      TITLE: Jamma Battery Drain Issue
+      CATEGORY: Technology
+      TAGS: battery, phone, note-taking, issue
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes.
+X  none Export the data from lose habits and put it in a spreadsheet. 
+      TITLE: Export lose habits data to spreadsheet
+      CATEGORY: Work
+      TAGS: data, spreadsheet, export
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Export the data from lose habits and put it in a spreadsheet.
+X  none Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      TITLE: Aggiungere allergie alla scheda paziente
+      CATEGORY: Work
+      TAGS: paziente, versione, allergie
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Dobbiamo aggiungere le allergie alla scheda del paziente prima della prossima versione.
+X  none The voice sounds strange, maybe the DTS engine needs another voice for Italian. 
+      TITLE: Voice Note Quality Feedback
+      CATEGORY: Work
+      TAGS: feedback, audio, voice, engine
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      The voice sounds strange. Maybe the DTS engine needs another voice for Italian.
+none: misheard 0 of 8 put right, meant 6 of 6 kept, 5.4 s each
+X  before The new version of valid dude is out, I want to put it on the robot vacuum this weekend. 
+      TITLE: New Valid Dude Update
+      CATEGORY: Home
+      TAGS: robot vacuum, update, weekend
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      The new version of Valid Dude is out. I want to put it on the robot vacuum this weekend.
+X  before I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes. 
+      TITLE: Jamma Battery Drain Issue
+      CATEGORY: Technology
+      TAGS: Jamma, Battery, Phone, Notes
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes.
+X  before Se puoi aiutami a portare la spesa perché le borse sono pesanti. 
+      TITLE: Aiuto per la spesa pesante
+      CATEGORY: Shopping
+      TAGS: spesa, aiuto, borse pesanti
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Se puoi aiutami a portare la spesa perché le borse sono pesanti.
+X  before Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      TITLE: Aggiungere allergie alla scheda paziente
+      CATEGORY: Health
+      TAGS: allergie, paziente, versione
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione.
+X  before The voice sounds strange, maybe the DTS engine needs another voice for Italian. 
+      TITLE: Voice Engine Suggestion
+      CATEGORY: Work
+      TAGS: TTS, Engine, Voice, Italian
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      The voice sounds strange. Maybe the DTS engine needs another voice for Italian.
+before: misheard 4 of 8 put right, meant 5 of 6 kept, 4.4 s each
+X  after Meeting with Sara went well, she will send the contract by Friday. 
+      TITLE: Meeting with Sarah and Contract
+      CATEGORY: Work
+      TAGS: meeting, contract, Sara
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Meeting with Sarah went well. She will send the contract by Friday.
+X  after Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      TITLE: Aggiornare scheda paziente allergie
+      CATEGORY: Work
+      TAGS: paziente, allergie, versione
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Dobbiamo aggiungere le allergie alla scheda del paziente. Aiutami prima della prossima versione.
+X  after The voice sounds strange, maybe the DTS engine needs another voice for Italian. 
+      TITLE: Voice Recognition Issue Feedback
+      CATEGORY: Work
+      TAGS: TTS, Speech Recognition, Feedback, Technical
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      The voice sounds strange, maybe the DTS engine needs another voice for Italian.
+      Speech recognition wrote "DTS" before when the speaker said "TTS". If that's what was said here, write "TTS"; if "DTS" makes sense as it is, keep it.
+X  after I saw a parrot in the garden this morning, it must have escaped from someone. 
+      TITLE: Parrot in the Garden
+      CATEGORY: Home
+      TAGS: bird, garden, observation
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I saw a parakeet in the garden this morning. It must have escaped from someone.
+after: misheard 5 of 8 put right, meant 5 of 6 kept, 4.5 s each
+X  apart Later today I need to ask cloud to fix the bug in the search and then check what it wrote. 
+      Later today I need to ask Claude to fix the bug in the search and then check what it wrote.
+X  apart Chiedi a cloud di aggiornare la pagina del progetto e di scrivere i test. 
+      Chiedi a Claude di aggiornare la pagina del progetto e di scrivere i test.
+X  apart Meeting with Sara went well, she will send the contract by Friday. 
+      Meeting with Sarah went well, she will send the contract by Friday.
+X  apart The new version of valid dude is out, I want to put it on the robot vacuum this weekend. 
+      Valetudo the new version is out, I want to put it on the robot vacuum this weekend.
+X  apart I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes. 
+      Gemma I keep forgetting that Gemma runs on the phone, so the battery drains when it writes the notes.
+X  apart I lose habits quickly when I travel, so I want to keep walking every morning. 
+      lose habits => Loop Habits
+      I Loop Habits quickly when I travel, so I want to keep walking every morning.
+X  apart Export the data from lose habits and put it in a spreadsheet. 
+      Loop Habits => Export the data from Loop Habits and put it in a spreadsheet.
+X  apart Se puoi aiutami a portare la spesa perché le borse sono pesanti. 
+      aiutami => aiutami
+X  apart Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      aiutami => aiutami
+X  apart The doctor said I should take the cortisone for five days and then see him again. 
+      doctor said => Doxycycline
+apart: misheard 1 of 8 put right, meant 3 of 6 kept, 1.3 s each

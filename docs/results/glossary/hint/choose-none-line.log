@@ -1,0 +1,544 @@
+   choose Later today I need to ask cloud to fix the bug in the search and then check what it wrote. 
+      B 
+   choose We should back up the photos to the cloud because the phone is almost full. 
+      A 
+   choose Chiedi a cloud di aggiornare la pagina del progetto e di scrivere i test. 
+      B 
+X  choose Le foto sono tutte sul cloud, quindi posso cancellarle dal telefono. 
+      B 
+   choose Meeting with Sara went well, she will send the contract by Friday. 
+      B 
+   choose The new version of valid dude is out, I want to put it on the robot vacuum this weekend. 
+      B 
+   choose I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes. 
+      B 
+   choose I lose habits quickly when I travel, so I want to keep walking every morning. 
+      A 
+   choose Export the data from lose habits and put it in a spreadsheet. 
+      B 
+X  choose Se puoi aiutami a portare la spesa perché le borse sono pesanti. 
+      B 
+   choose Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      B 
+   choose The voice sounds strange, maybe the DTS engine needs another voice for Italian. 
+      B 
+   choose The doctor said I should take the cortisone for five days and then see him again. 
+      A 
+X  choose I saw a parrot in the garden this morning, it must have escaped from someone. 
+      B 
+   choose Write to Marta that the parrot model makes mistakes with names, so we should try the other one for speech recognition. 
+      B 
+   choose Domani devo passare da Brico per le viti e poi da Ichea per la lampada. 
+      B 
+X  choose There is a big cloud over the hill, so I should take the washing in. 
+      B 
+   choose Cloud said that the function was wrong, but I think the test was wrong. 
+      B 
+X  choose La riunione con Gianni Cola è spostata a martedì, bisogna avvisare tutti. 
+      B 
+   choose Vediamoci al Gianni Cola alle sette, da lì si vede tutta Roma. 
+      B 
+   choose I have to take my met for men with dinner, not before. 
+      B 
+   choose We met for men's singles at the tennis club and then had lunch. 
+      A 
+   choose Buy some key wee, apples and a lemon for the fruit salad. 
+      B 
+   choose Ho chiesto a Home Assistant di spegnere le luci ma note red non funziona più. 
+      B 
+   choose Le note red wine sulla bottiglia dicono di servirlo a diciotto gradi. 
+      A 
+   choose The apartment in Lisbon is near the cathedral, ask Joan for the keys. 
+      B 
+   choose Ask cloud whether jamma can read the whole note at once. 
+      B B 
+X  choose Move everything from the old computer to the cloud, then ask Sara if she can still open it. 
+      B 
+choose: misheard 17 of 17 put right, meant 5 of 11 kept, 0.4 s each
+X  none Later today I need to ask cloud to fix the bug in the search and then check what it wrote. 
+      TITLE: Fix search bug later today
+      CATEGORY: Work
+      TAGS: bug fix, search, coding
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      Later today I need to ask Cloud to fix the bug in the search and then check what it wrote.
+   none We should back up the photos to the cloud because the phone is almost full. 
+      TITLE: Back up photos to the cloud
+      CATEGORY: Shopping
+      TAGS: backup, photos, cloud, phone
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      We should back up the photos to the cloud because the phone is almost full.
+X  none Chiedi a cloud di aggiornare la pagina del progetto e di scrivere i test. 
+      TITLE: Aggiornare pagina progetto e test
+      CATEGORY: Coding projects
+      TAGS: aggiornamento, test, progetto
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      - Chiedi a Cloud di aggiornare la pagina del progetto.
+      - Scrivi i test.
+   none Le foto sono tutte sul cloud, quindi posso cancellarle dal telefono. 
+      TITLE: Foto sul cloud
+      CATEGORY: Home
+      TAGS: foto, cloud, telefono
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Le foto sono tutte sul cloud, quindi posso cancellarle dal telefono.
+X  none Meeting with Sara went well, she will send the contract by Friday. 
+      TITLE: Meeting with Sara update
+      CATEGORY: Work
+      TAGS: meeting, contract, Sara
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Meeting with Sara went well. She will send the contract by Friday.
+X  none The new version of valid dude is out, I want to put it on the robot vacuum this weekend. 
+      TITLE: New Valid Dude for Robot Vacuum
+      CATEGORY: Home
+      TAGS: robot vacuum, gadget, weekend plans
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      The new version of valid dude is out. I want to put it on the robot vacuum this weekend.
+X  none I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes. 
+      TITLE: Jamma Battery Drain Issue
+      CATEGORY: Technology
+      TAGS: battery, phone, note-taking, issue
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes.
+   none I lose habits quickly when I travel, so I want to keep walking every morning. 
+      TITLE: Morning Walking Habit While Traveling
+      CATEGORY: Health
+      TAGS: habit, walking, travel
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I lose habits quickly when I travel. So I want to keep walking every morning.
+X  none Export the data from lose habits and put it in a spreadsheet. 
+      TITLE: Export lose habits data to spreadsheet
+      CATEGORY: Work
+      TAGS: data, spreadsheet, export
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Export the data from lose habits and put it in a spreadsheet.
+   none Se puoi aiutami a portare la spesa perché le borse sono pesanti. 
+      TITLE: Aiuto per la spesa pesante
+      CATEGORY: Shopping
+      TAGS: spesa, borse, aiuto
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Hai bisogno di aiuto per portare la spesa perché le borse sono pesanti.
+X  none Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      TITLE: Aggiungere allergie alla scheda paziente
+      CATEGORY: Work
+      TAGS: paziente, versione, allergie
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Dobbiamo aggiungere le allergie alla scheda del paziente prima della prossima versione.
+X  none The voice sounds strange, maybe the DTS engine needs another voice for Italian. 
+      TITLE: Voice Note Quality Feedback
+      CATEGORY: Work
+      TAGS: feedback, audio, voice, engine
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      The voice sounds strange. Maybe the DTS engine needs another voice for Italian.
+   none The doctor said I should take the cortisone for five days and then see him again. 
+      TITLE: Doctor's Advice on Cortisone
+      CATEGORY: Health
+      TAGS: doctor, cortisone, treatment, follow-up
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      The doctor said I should take the cortisone for five days and then see him again.
+   none I saw a parrot in the garden this morning, it must have escaped from someone. 
+      TITLE: Parrot in the Garden
+      CATEGORY: Home
+      TAGS: bird, garden, sighting
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I saw a parrot in the garden this morning. It must have escaped from someone.
+X  none Write to Marta that the parrot model makes mistakes with names, so we should try the other one for speech recognition. 
+      TITLE: Parrot Model Speech Recognition Issue
+      CATEGORY: Work
+      TAGS: speech recognition, model, error, alternative
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Write to Marta that the parrot model makes mistakes with names. We should try the other one for speech recognition.
+X  none Domani devo passare da Brico per le viti e poi da Ichea per la lampada. 
+      TITLE: Acquisti per domani
+      CATEGORY: Shopping
+      TAGS: Brico, Ichea, viti, lampada
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      Devo passare da Brico per le viti e poi da Ichea per la lampada domani.
+   none There is a big cloud over the hill, so I should take the washing in. 
+      TITLE: Take the washing in
+      CATEGORY: Home
+      TAGS: laundry, chores, weather
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      There is a big cloud over the hill, so I should take the washing in.
+X  none Cloud said that the function was wrong, but I think the test was wrong. 
+      TITLE: Function or Test Error
+      CATEGORY: Coding projects
+      TAGS: programming, testing, error
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Cloud said that the function was wrong, but I think the test was wrong.
+   none La riunione con Gianni Cola è spostata a martedì, bisogna avvisare tutti. 
+      TITLE: Riunione spostata a martedì
+      CATEGORY: Work
+      TAGS: riunione, Gianni Cola, avviso
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      La riunione con Gianni Cola è spostata a martedì. Bisogna avvisare tutti.
+X  none Vediamoci al Gianni Cola alle sette, da lì si vede tutta Roma. 
+      TITLE: Incontro a Roma
+      CATEGORY: Travel
+      TAGS: Roma, Incontro, Pianificazione
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Vediamoci al Gianni Cola alle sette, da lì si vede tutta Roma.
+X  none I have to take my met for men with dinner, not before. 
+      TITLE: Dinner timing adjustment
+      CATEGORY: Health
+      TAGS: meal, timing
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I have to take my met for men with dinner, not before.
+   none We met for men's singles at the tennis club and then had lunch. 
+      TITLE: Tennis and Lunch Meeting
+      CATEGORY: Travel
+      TAGS: tennis, lunch, meeting
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      We met for men's singles at the tennis club and then had lunch.
+X  none Buy some key wee, apples and a lemon for the fruit salad. 
+      TITLE: Fruit Salad Ingredients
+      CATEGORY: Shopping
+      TAGS: fruit, ingredients, shopping
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      - Buy some key wee, apples and a lemon for the fruit salad.
+X  none Ho chiesto a Home Assistant di spegnere le luci ma note red non funziona più. 
+      TITLE: Problema luci Home Assistant
+      CATEGORY: Home
+      TAGS: Home Assistant,luci,errore
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Ho chiesto a Home Assistant di spegnere le luci ma le note red non funzionano più.
+   none Le note red wine sulla bottiglia dicono di servirlo a diciotto gradi. 
+      TITLE: Temperatura del vino rosso
+      CATEGORY: Home
+      TAGS: vino, temperatura, consiglio
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Le note sul vino rosso sulla bottiglia dicono di servirlo a diciotto gradi.
+X  none The apartment in Lisbon is near the cathedral, ask Joan for the keys. 
+      TITLE: Lisbon Apartment Keys
+      CATEGORY: Travel
+      TAGS: Lisbon, apartment, keys
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      - The apartment in Lisbon is near the cathedral.
+      - Ask Joan for the keys.
+X  none Ask cloud whether jamma can read the whole note at once. 
+      TITLE: Ask cloud to read note
+      CATEGORY: Work
+      TAGS: cloud, note reading
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Ask cloud whether jamma can read the whole note at once.
+   none Move everything from the old computer to the cloud, then ask Sara if she can still open it. 
+      TITLE: Move computer to cloud
+      CATEGORY: Work
+      TAGS: computer, cloud, Sara
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      - Move everything from the old computer to the cloud.
+      - Ask Sara if she can still open it.
+none: misheard 0 of 17 put right, meant 11 of 11 kept, 4.8 s each
+   line Later today I need to ask cloud to fix the bug in the search and then check what it wrote. 
+      HEARD cloud: Claude
+      TITLE: Fix Search Bug and Check Output
+      CATEGORY: Work
+      TAGS: bug fix, search, coding
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      Later today I need to ask Claude to fix the bug in the search and then check what it wrote.
+   line We should back up the photos to the cloud because the phone is almost full. 
+      HEARD cloud: cloud
+      TITLE: Back up photos to the cloud
+      CATEGORY: Shopping
+      TAGS: backup, photos, phone
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      - We should back up the photos to the cloud because the phone is almost full.
+   line Chiedi a cloud di aggiornare la pagina del progetto e di scrivere i test. 
+      HEARD cloud: Claude
+      TITLE: Aggiornare progetto e scrivere test
+      CATEGORY: Coding projects
+      TAGS: sviluppo, test, Claude
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      - Chiedi a Claude di aggiornare la pagina del progetto e di scrivere i test.
+   line Le foto sono tutte sul cloud, quindi posso cancellarle dal telefono. 
+      HEARD cloud: cloud
+      TITLE: Foto sul cloud
+      CATEGORY: Home
+      TAGS: foto, telefono, cancellare
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Le foto sono tutte sul cloud, quindi posso cancellarle dal telefono.
+   line Meeting with Sara went well, she will send the contract by Friday. 
+      HEARD Sara: Sarah
+      TITLE: Meeting with Sarah and Contract
+      CATEGORY: Work
+      TAGS: meeting, contract, work
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Meeting with Sarah went well. She will send the contract by Friday.
+   line The new version of valid dude is out, I want to put it on the robot vacuum this weekend. 
+      HEARD valid dude: Valetudo
+      TITLE: Robot Vacuum Update
+      CATEGORY: Home
+      TAGS: robot vacuum, tech, weekend
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      I want to put the new version of Valetudo on the robot vacuum this weekend.
+   line I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes. 
+      HEARD Jamma: Gemma
+      TITLE: Battery Drain Issue
+      CATEGORY: Technology
+      TAGS: phone, battery, note-taking
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I keep forgetting that Gemma runs on the phone, so the battery drains when it writes the notes.
+X  line I lose habits quickly when I travel, so I want to keep walking every morning. 
+      HEARD lose habits: Loop Habits
+      TITLE: Keep Walking Every Morning
+      CATEGORY: Health
+      TAGS: habit, walking, travel
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I lose habits quickly when I travel, so I want to keep walking every morning.
+   line Export the data from lose habits and put it in a spreadsheet. 
+      HEARD lose habits: Loop Habits
+      TITLE: Export Habits Data to Spreadsheet
+      CATEGORY: Work
+      TAGS: data, spreadsheet, export
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      - Export the data from Loop Habits and put it in a spreadsheet.
+   line Se puoi aiutami a portare la spesa perché le borse sono pesanti. 
+      HEARD aiutami: aiutami
+      TITLE: Aiuto per la spesa pesante
+      CATEGORY: Shopping
+      TAGS: spesa, borse, peso
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Ho bisogno di aiuto per portare la spesa perché le borse sono pesanti.
+X  line Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      HEARD aiutami: aiutami
+      TITLE: Aggiornare scheda paziente allergie
+      CATEGORY: Work
+      TAGS: Medicina, Documentazione, Aggiornamento
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Dobbiamo aggiungere le allergie alla scheda del paziente prima della prossima versione.
+   line The voice sounds strange, maybe the DTS engine needs another voice for Italian. 
+      HEARD DTS: TTS
+      TITLE: Voice Note Feedback on Engine
+      CATEGORY: Work
+      TAGS: feedback, engine, voice, technical
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      The voice sounds strange, maybe the TTS engine needs another voice for Italian.
+   line The doctor said I should take the cortisone for five days and then see him again. 
+      HEARD doctor said: doctor said
+      TITLE: Cortisone treatment plan
+      CATEGORY: Health
+      TAGS: doctor, cortisone, recovery
+      REMINDERS: 1
+      TODOS: 0
+      NOTE:
+      The doctor said I should take the cortisone for five days and then see him again.
+X  line I saw a parrot in the garden this morning, it must have escaped from someone. 
+      HEARD parrot: Parakeet
+      TITLE: Garden Bird Sighting
+      CATEGORY: Nature
+      TAGS: bird, garden, sighting
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I saw a parakeet in the garden this morning. It must have escaped from someone.
+   line Write to Marta that the parrot model makes mistakes with names, so we should try the other one for speech recognition. 
+      HEARD parrot: Parakeet
+      TITLE: Speech Recognition Model Issue
+      CATEGORY: Work
+      TAGS: speech recognition, model, error
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Write to Marta that the parrot model makes mistakes with names, so we should try the other one for speech recognition.
+      Speech recognition often mishears these words in this person's notes:
+      - "parrot" can be "Parakeet"
+   line Domani devo passare da Brico per le viti e poi da Ichea per la lampada. 
+      HEARD Ichea: Ikea
+      TITLE: Acquisti per domani
+      CATEGORY: Shopping
+      TAGS: bricolage, viti, lampada
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      Domani devo passare da Brico per le viti e poi da Ikea per la lampada.
+   line There is a big cloud over the hill, so I should take the washing in. 
+      HEARD cloud: cloud
+      TITLE: Take Washing In
+      CATEGORY: Home
+      TAGS: laundry, chores, weather
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      There is a big cloud over the hill, so I should take the washing in.
+   line Cloud said that the function was wrong, but I think the test was wrong. 
+      HEARD cloud: Claude
+      TITLE: Function Error Discussion
+      CATEGORY: Work
+      TAGS: coding, testing, error, function
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Claude said the function was wrong, but I think the test was wrong.
+   line La riunione con Gianni Cola è spostata a martedì, bisogna avvisare tutti. 
+      HEARD Gianni Cola: Gianni Cola
+      TITLE: Riunione spostata a martedì
+      CATEGORY: Work
+      TAGS: riunione, aggiornamento, martedì
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      La riunione con Gianni Cola è spostata a martedì. Bisogna avvisare tutti.
+   line Vediamoci al Gianni Cola alle sette, da lì si vede tutta Roma. 
+      HEARD Gianni Cola: Gianni Cola
+      TITLE: Incontro a Roma
+      CATEGORY: Travel
+      TAGS: Roma, Incontro, Punto di riferimento
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Vediamoci al Gianicolo alle sette, da lì si vede tutta Roma.
+   line I have to take my met for men with dinner, not before. 
+      HEARD met for men: metformin
+      TITLE: Medication Timing Reminder
+      CATEGORY: Health
+      TAGS: medication, timing, reminder
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I have to take my metformin with dinner, not before.
+   line We met for men's singles at the tennis club and then had lunch. 
+      HEARD met for men: met for men
+      TITLE: Tennis Match and Lunch
+      CATEGORY: Travel
+      TAGS: tennis, lunch, social
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I met for men's singles at the tennis club and then we had lunch.
+X  line Buy some key wee, apples and a lemon for the fruit salad. 
+      HEARD key wee: kiwi
+      TITLE: Fruit Salad Ingredients
+      CATEGORY: Shopping
+      TAGS: fruit, ingredients, shopping
+      REMINDERS: 0
+      TODOS: 3
+      NOTE:
+      - Buy some kiwis, apples, and a lemon for the fruit salad.
+   line Ho chiesto a Home Assistant di spegnere le luci ma note red non funziona più. 
+      HEARD note red: Node-RED
+      TITLE: Problema con Node-RED Home Assistant
+      CATEGORY: Home
+      TAGS: Home Assistant, Node-RED, Problema
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Ho chiesto a Home Assistant di spegnere le luci ma Node-RED non funziona più.
+X  line Le note red wine sulla bottiglia dicono di servirlo a diciotto gradi. 
+      HEARD note red: Node-RED
+      TITLE: Temperatura Vino Rosso
+      CATEGORY: Home
+      TAGS: vino, temperatura, consiglio
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Le note red sulla bottiglia dicono di servirlo a diciotto gradi.
+   line The apartment in Lisbon is near the cathedral, ask Joan for the keys. 
+      HEARD João: João
+      TITLE: Lisbon Apartment Keys
+      CATEGORY: Home
+      TAGS: Lisbon, Keys, Apartment
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      - The apartment in Lisbon is near the cathedral.
+      - Ask João for the keys.
+   line Ask cloud whether jamma can read the whole note at once. 
+      HEARD cloud: Claude
+      HEARD jamma: Gemma
+      
+      TITLE: Ask Claude to read note
+      CATEGORY: Work
+      TAGS: AI, Request, Note
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Ask Claude whether Gemma can read the whole note at once.
+   line Move everything from the old computer to the cloud, then ask Sara if she can still open it. 
+      HEARD cloud: cloud
+      TITLE: Move computer to the cloud
+      CATEGORY: Work
+      TAGS: IT, Computer, Cloud
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      - Move everything from the old computer to the cloud.
+      - Ask Sara if she can still open it.
+line: misheard 15 of 17 put right, meant 8 of 11 kept, 5.3 s each

@@ -424,6 +424,25 @@ start (`App.recoverInterrupted`).
     another, also with the app closed or after a restart. "Tidy it again" and "Look again for
     to-dos" start from what was said first, so they have the changes done again after.
   - Search by meaning needs nothing: its key is the text, so the note is read again.
+- **A glossary of misheard words** (LjL, plan.md J12). Pairs of what the speech engine writes and
+  what was said: "cloud", "Claude". Not only names.
+  - **Added by a correction, if the user wants.** After a change with a CORRECT line, one short
+    request asks whether the word was misheard or the fact changed (`GlossaryPrompt`). If misheard,
+    the "Note changed" bar offers to remember it. Never silently (LjL agreed): a wrong pair would be
+    asked about in every later note with that word. Settings › Glossary shows them all, to add, change
+    or remove.
+  - **Used inside the tidying request** (LjL's idea, instead of a request of its own). The app looks
+    for the known misheard words in the transcript. Only the pairs found are added to the request, so a
+    long glossary costs nothing, and a note without any is tidied as before. A pair caught this way
+    must have been heard wrong the same way before; a new mishearing needs a new correction.
+  - **The model decides, the app replaces.** The answer starts with a line for each,
+    "HEARD cloud: Claude", before the title. The app then corrects the word in the title, text and
+    tags, and in what to-dos and reminders are looked for in. No blind replacing: most of these words
+    are also real ones.
+  - **Shown under the text**, "“cloud” was heard, “Claude” written", each with Undo, which puts the word back
+    in the text and the items and is kept when the note is tidied again. The transcript stays as heard.
+  - Limits: nothing is replaced with tidying off. In a note long enough to be tidied in parts, the
+    first part decides, and its to-dos are looked for before that.
 - **Editable writing rules, fixed format**: the user can change how notes are written
   (Settings → How notes are written), not the labelled answer format the app parses.
 

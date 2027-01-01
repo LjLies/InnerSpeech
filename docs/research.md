@@ -291,6 +291,31 @@ of E and F was chosen on the same 20 notes it is scored on.
 engine and did better than safe hint words. Its corrections must be visible and easy to undo. Hint words
 in the engine are a small extra (plan.md J12).
 
+#### Known mishearings, inside the tidying request (2027-01-01)
+
+LjL's idea: look for the glossary's misheard words in the transcript, and only if one is there ask about
+it, in the tidying request itself. 28 invented notes in English and Italian: 17 where the word was
+misheard, 11 where it was meant as written ("the clouds", "aiutami a portare la spesa"). Gemma 4 E2B,
+LiteRT-LM 0.21.0, desktop CPU. `tools/glossary_test.py`; output in `docs/results/glossary/hint/`.
+
+| Way | Misheard, put right | Meant, kept | Time |
+|---|---:|---:|---:|
+| no hint | 0 of 17 | 11 of 11 | 4.8 s, tidying |
+| a request of its own, "A or B?" | 17 | 5 | +0.4 s |
+| the same asked both ways round, both must agree | 4 | 11 | +0.8 s |
+| in the request: "is probably…, unless" | 12 | 8 | about the same |
+| **in the request, the answer starts with "HEARD cloud: Claude"** (adopted) | **15** | **8** | +0.5 s |
+
+- One of the adopted way's two misses is "kiwis" for "kiwi", right in fact: 16 of 17.
+- Unlike December's whole list in the instructions, this isn't ignored: it's about a word that is there.
+- The request of its own nearly always answers B, whichever that is, so it decides little.
+- The rest of the answer hardly changes: the counts of reminders and to-dos were the same in 26 of 28.
+- The wordings were chosen on the first 14 notes; the other 14 were written before any run.
+
+**Is a correction worth remembering?** One word, MISHEARD or FACT, for the two words: 36 of 40, 14 of 16 on
+those written after the wording. Wrong: "martedì/mercoledì" and "giugno/luglio" as misheard,
+"met for men/metformin" and "Dario/Mario" as facts. The first wording got 18 of 24.
+
 ## 2. Tidying, titling and classifying: the language model
 
 Task: turn a stream-of-consciousness transcript into a written note (fillers and false starts

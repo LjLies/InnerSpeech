@@ -322,8 +322,6 @@ Then the things that need a design first:
      the tidying ones are, so the first change after loading also pays for reading them.
    - **Long notes** (over 3,200 characters): only added to as text. A way to change one part: find
      the paragraph meant, and send only that.
-   - **The glossary** (J12): a corrected name could be offered to it. The CORRECT lines already
-     have both sides.
    - Still weak with Gemma 4 E2B: a request and an addition in one breath, and taking out a
      detail inside a sentence.
 5. **Categories by topic, tags for word search.** The writer picks one topic in the background
@@ -427,18 +425,12 @@ The review of Codex's PRs (research.md §6 "Codex's PRs on the wide battery") le
 11. **Reminders on an event, not a time** ("remind me when the filter arrives"): Gemma wrote
     `{"in": {"minutes": 0}}`, which the app reads as no time, so the reminder waits for a time to
     be checked. Consider saying so on the card ("when the filter arrives") and offering a time.
-12. **A glossary of the speaker's words** (LjL): when a word is corrected (Gemma, heard as
-    "Jamma", "Jem"), keep it with its spelling, and use it to correct notes through Gemma's
-    instructions, or as hint words for the speech recogniser if it accepts any. **Researched
-    2026-12-22** (research.md §1, "Names the recogniser mishears"): in the tidying instructions Gemma
-    ignores it; as a short request of its own it works. Proposed:
-    - a list in the settings: the name, optionally what it is, and how it was misheard before;
-    - after transcribing, if the list isn't empty, one request answering "heard => name" lines; the app
-      checks both sides, replaces, and tidying and to-dos then get the corrected transcript;
-    - the note shows what was replaced, with undo; the original transcript is kept;
-    - correcting a name in a note (H4, now built) offers to add it to the list.
-    To settle first: the time it adds on the phone, and whether to ask Gemma a second time about each
-    correction (fewer wrong names, 1–2 s each on the desktop).
+12. **~~A glossary of the speaker's words~~ — built** (2027-01-01; design.md, "A glossary of misheard
+    words"; research.md §1). Left:
+    - a known word misheard in a new way isn't noticed until it's corrected. The first design, a
+      request with the whole list for every note, would find some, for 2 to 3 s more each (desktop);
+    - what each word is ("Claude, an AI assistant") helped a little in December; not asked for;
+    - the right-hand words as hint words, for an engine of our own.
 13. **An advance reminder whose appointment has no time in the note** ("an hour before the
     dentist tomorrow"): today it waits to be checked, proposed at 9:00 of that day (the app
     can't count back from an unknown time). Idea (LjL, 2026-12-20): look for the appointment in

@@ -1,0 +1,87 @@
+--- [0] No need to make this a bulleted list. ok (7.1 s)
+    CHANGE: REMOVE
+    TITLE: Engine comparison
+    CATEGORY: Work
+    NOTE:
+    Remind me to test the old engine against the new one.
+    Also understand why it is being replaced.
+--- [1] This shouldn't be a bulleted list. ok (7.0 s)
+    CHANGE: REWRITE
+    TITLE: Engine comparison
+    CATEGORY: Work
+    TAGS: engine, replacement
+    NOTE:
+    Remind me to test the old engine against the new one. Also understand why it is being replaced.
+--- [2] Toglimi i punti elenco, scrivilo come testo normale. ok (3.7 s)
+    CHANGE: REWRITE
+    TITLE: Cose per il trasloco
+    CATEGORY: Casa
+    TAGS: trasloco, casa
+    NOTE:
+    Chiamare la ditta dei traslochi. Disdire il contratto della luce. Comprare scatole robuste.
+--- [3] Write it as a paragraph. ok (3.4 s)
+    CHANGE: REWRITE
+    TITLE: Trip ideas
+    CATEGORY: Travel
+    TAGS: travel, Vienna, museum
+    NOTE:
+    We could take the night train to Vienna. The museum is closed on Tuesdays. Paul wants to see the market.
+--- [4] Non voglio una lista. ok (3.2 s)
+    CHANGE: REMOVE
+    TITLE: Idee per la cena
+    CATEGORY: Cucina
+    TAGS: cena, ricette
+    NOTE:
+    Risotto con la zucca
+    Insalata di finocchi
+    Torta di mele
+--- [5] I don't want bullets here. ok (3.3 s)
+    CHANGE: REWRITE
+    TITLE: Landlord Update
+    CATEGORY: Home
+    TAGS: landlord, maintenance
+    NOTE:
+    The boiler gets replaced in March.
+    He will also pay for the ceiling.
+    I should send him the photos.
+--- [6] Togli i pallini. WRONG: has (?m)^\s*[-*•]  (3.2 s)
+    CHANGE: REMOVE
+    TITLE: Appunti sul corso
+    CATEGORY: Studio
+    TAGS: lezione, libro
+    NOTE:
+    - La lezione di martedì è spostata a giovedì.
+    - Il libro non serve più.
+--- [7] Turn the list back into normal text. ok (7.4 s)
+    CHANGE: REWRITE
+    TITLE: Bug in the player
+    CATEGORY: Work
+    TAGS: bug, android, service
+    NOTE:
+    The player stops when the screen turns off. It only happens on Android 14. Maybe the service gets killed.
+--- [8] Non farne un elenco, scrivilo in una frase. ok (3.0 s)
+    CHANGE: REWRITE
+    TITLE: Regali
+    CATEGORY: Famiglia
+    TAGS: regali, idee
+    NOTE:
+    Scrivi una frase con i regali per Anna e Paolo.
+--- [9] A shorter title please. ok (6.1 s)
+    CHANGE: REWRITE
+    TITLE: Move Checklist
+    CATEGORY: Home
+    TAGS: move, tasks
+    NOTE:
+    - Call the movers
+    - Cancel the electricity contract
+    - Buy strong boxes
+--- [10] Traducila in inglese. ok (3.0 s)
+    CHANGE: REWRITE
+    TITLE: Saturday Shopping List
+    CATEGORY: Groceries
+    TAGS: shopping, food
+    NOTE:
+    - Milk
+    - Fresh eggs from the farmer
+    - Whole wheat bread
+10 of 11 right

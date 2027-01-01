@@ -14,6 +14,8 @@ Python package, x86 CPU, greedy. The cases are in `tools/change_test.py` and
   only the cases that failed.
 - `p5.rules.log`: `p5` again, with what the app does since the first phone log (`renamed()` in the
   tool). `p6`, `p7`: `p5` and a sentence on corrections being misheard too, scored the same way.
+- `p8.txt`, `p8.all.log`: `p5` and "no longer as a list". `p5.lists.log`: `p5` on the lists (`lists` in
+  the tool), asking twice as the app does.
 - `i1.txt`…`i3.txt`: instructions for the reminders and to-dos. `i3` is the app's
   (`ChangeItemsPrompt`); `i3.all.log` is its output.
 - `long.py`: the two long notes, with three changes each. Run it beside the model (`g.litertlm`) and

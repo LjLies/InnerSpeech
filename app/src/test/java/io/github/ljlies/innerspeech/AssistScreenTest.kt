@@ -84,4 +84,56 @@ class AssistScreenTest {
         service.onStartCommand(Intent(app, RecordingService::class.java).setAction("discard"), 0, 2)
         io.github.ljlies.innerspeech.assist.Look.set(null)
     }
+
+    /** A note whose last words are the phrase that ends it is ended; if more is said in time, it isn't. */
+    @Test
+    fun sayingThePhraseEndsANote() {
+        var ended = 0
+        val state = androidx.compose.runtime.mutableStateOf(
+            RecordingState(RecordingState.Phase.RECORDING, startedAt = android.os.SystemClock.elapsedRealtime(), transcribing = true),
+        )
+        compose.mainClock.autoAdvance = false
+        compose.setContent { InnerSpeechTheme { io.github.ljlies.innerspeech.ui.RecordScreen(state.value, onDone = { ended++ }, onDiscard = {}) } }
+        fun hear(text: String, ms: Long) {
+            compose.runOnUiThread { state.value = state.value.copy(text = text) }
+            repeat((ms / 200).toInt()) {
+                ShadowSystemClock.advanceBy(Duration.ofMillis(200))
+                compose.mainClock.advanceTimeBy(200)
+            }
+        }
+        hear("Buy milk", 5000)
+        hear("Buy milk end of note", 1000)
+        hear("Buy milk end of note is what I say", 5000)
+        assertEquals(0, ended)
+        hear("Buy milk end of note is what I say. End of note.", 3000)
+        assertEquals(1, ended)
+    }
+
+    /** Both of the app's phrases work, and the one to tell of is in the language spoken. */
+    @Test
+    fun thePhraseToldIsInTheNotesLanguage() {
+        val settings = Settings(RuntimeEnvironment.getApplication())
+        assertEquals(listOf("end of note", "fine nota"), settings.endPhrases)
+        assertEquals("fine nota", settings.endPhraseFor("Italian"))
+        assertEquals("end of note", settings.endPhraseFor("English"))
+        assertEquals("end of note", settings.endPhraseFor("German"))
+        settings.endPhrase = "over and out, fine nota"
+        assertEquals("fine nota", settings.endPhraseFor("Italian"))
+        assertEquals("over and out", settings.endPhraseFor("English"))
+        settings.endPhrase = ""
+        assertEquals(null, settings.endPhraseFor("English"))
+    }
+
+    @Test
+    fun theHintFollowsTheLanguageSpoken() {
+        compose.setContent {
+            InnerSpeechTheme {
+                io.github.ljlies.innerspeech.ui.RecordScreen(
+                    RecordingState(RecordingState.Phase.RECORDING, transcribing = true, text = "Domani devo ricordarmi di portare la macchina dal meccanico e di comprare il pane"),
+                    onDone = {}, onDiscard = {},
+                )
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasText("fine nota", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
 }

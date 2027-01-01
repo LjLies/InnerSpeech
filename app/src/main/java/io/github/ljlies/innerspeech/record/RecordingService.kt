@@ -34,6 +34,7 @@ import io.github.ljlies.innerspeech.transcribe.Engines
 import io.github.ljlies.innerspeech.transcribe.LiveListener
 import io.github.ljlies.innerspeech.transcribe.LiveSession
 import io.github.ljlies.innerspeech.transcribe.TranscriptResult
+import io.github.ljlies.innerspeech.voice.EndPhrase
 import io.github.ljlies.innerspeech.work.ProcessingService
 import io.github.ljlies.innerspeech.work.Warmup
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -111,6 +112,17 @@ class RecordingService : Service(), LiveListener {
     private var lastLevelAt = 0L
     private var lastSyncAt = 0L
     private val timeout = Runnable { live?.cancel(); live = null; save(null, complete = false, problem = null) }
+    private var endPhrases = emptyList<String>()
+    private var assistant = false
+    private var lastVoiceAt = 0L
+
+    /** Done by voice with the screen off; on, the screen shows it coming and does it sooner. */
+    private val endBySaying = object : Runnable {
+        override fun run() {
+            if (_state.value.phase != RecordingState.Phase.RECORDING) return
+            if (SystemClock.elapsedRealtime() - lastVoiceAt < EndPhrase.PAUSE_MS) main.postDelayed(this, 500) else stop()
+        }
+    }
     private val warmUp = Runnable { Warmup.start(this) }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -140,6 +152,9 @@ class RecordingService : Service(), LiveListener {
         }
         promote()
         val settings = Settings(this)
+        endPhrases = settings.endPhrases
+        this.assistant = assistant
+        lastVoiceAt = 0
         val created = System.currentTimeMillis()
         val file = File(store.audioDir, "note-$created.wav")
         val writer = try {
@@ -191,6 +206,7 @@ class RecordingService : Service(), LiveListener {
         writer.write(buf, len)
         session?.write(buf, len)
         val now = SystemClock.elapsedRealtime()
+        if (level > VOICE_DB) lastVoiceAt = now
         if (now - lastSyncAt > 2000) {
             lastSyncAt = now
             runCatching { writer.sync() }
@@ -250,6 +266,11 @@ class RecordingService : Service(), LiveListener {
     override fun onText(text: String) {
         listening?.text(SystemClock.elapsedRealtime())
         _state.value = _state.value.copy(text = text)
+        main.removeCallbacks(endBySaying)
+        // The assistant's own screen ends its recordings: it knows whether it's a note or a question
+        if (!assistant && _state.value.phase == RecordingState.Phase.RECORDING && EndPhrase.endsWith(text, endPhrases)) {
+            main.postDelayed(endBySaying, EndPhrase.PAUSE_MS + 1000)
+        }
     }
 
     override fun onEnd(result: TranscriptResult, complete: Boolean) {
@@ -281,10 +302,12 @@ class RecordingService : Service(), LiveListener {
      * Saves what the engine heard. If it heard the whole recording, the note goes on to be
      * tidied; if not, the recording is transcribed again from its file.
      */
-    private fun save(result: TranscriptResult?, complete: Boolean, problem: String?) {
+    private fun save(heardBy: TranscriptResult?, complete: Boolean, problem: String?) {
         main.removeCallbacks(timeout)
         if (_state.value.phase != RecordingState.Phase.FINISHING) return
-        val heard = result?.text?.ifBlank { null } ?: _state.value.text
+        main.removeCallbacks(endBySaying)
+        val result = heardBy?.let { EndPhrase.strip(it, endPhrases) }
+        val heard = if (heardBy?.text.isNullOrBlank()) EndPhrase.strip(_state.value.text, endPhrases) else result!!.text
         _state.value.changing?.let { target ->
             change(target, heard, whole = result != null && complete)
             return
@@ -394,6 +417,8 @@ class RecordingService : Service(), LiveListener {
     }
 
     companion object {
+        /** Louder than this is likely a voice. */
+        private const val VOICE_DB = -40f
         private const val TAG = "RecordingService"
         private const val ACTION_START = "start"
         private const val ACTION_STOP = "stop"

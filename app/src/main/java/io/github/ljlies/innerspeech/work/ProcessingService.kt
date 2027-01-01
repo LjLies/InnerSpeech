@@ -45,6 +45,7 @@ import io.github.ljlies.innerspeech.record.RecordingState
 import io.github.ljlies.innerspeech.store
 import io.github.ljlies.innerspeech.transcribe.CompareService
 import io.github.ljlies.innerspeech.transcribe.Engines
+import io.github.ljlies.innerspeech.voice.EndPhrase
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -219,15 +220,17 @@ class ProcessingService : Service() {
         _work.value = Work(note.id, Work.Step.TRANSCRIBING)
         return try {
             val startedAt = System.currentTimeMillis()
-            val result = Recordings.asWav(this, file) { wav ->
+            val heard = Recordings.asWav(this, file) { wav ->
                 Engines.open(this, engine).transcribeFile(wav, settings.noteLanguage.ifBlank { null }) { text ->
                     _work.value = Work(note.id, Work.Step.TRANSCRIBING, body = text)
                 }
             }
+            // The recording still has it
+            val result = EndPhrase.strip(heard, settings.endPhrases)
             Timings.record(Timings.Kind.TRANSCRIBE, startedAt, chars = result.text.length)
             store.update(note.id) {
                 it.copy(
-                    transcript = result.text.ifBlank { it.transcript },
+                    transcript = if (heard.text.isBlank()) it.transcript else result.text,
                     segments = result.segments,
                     stage = Stage.TIDYING,
                     problem = null,
@@ -253,6 +256,7 @@ class ProcessingService : Service() {
             val text = try {
                 if (engine == null || file == null) "" else Recordings.asWav(this, file) { wav ->
                     Engines.open(this, engine).transcribeFile(wav, Settings(this).noteLanguage.ifBlank { null }) {}.text
+                        .let { EndPhrase.strip(it, Settings(this).endPhrases) }
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

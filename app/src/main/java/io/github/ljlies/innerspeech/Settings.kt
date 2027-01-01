@@ -5,11 +5,15 @@ package io.github.ljlies.innerspeech
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import androidx.core.content.edit
 import io.github.ljlies.innerspeech.ai.TimingsShare
+import io.github.ljlies.innerspeech.data.Language
+import io.github.ljlies.innerspeech.voice.EndPhrase
+import java.util.Locale
 
 /** User settings, in SharedPreferences. */
-class Settings(context: Context) {
+class Settings(private val context: Context) {
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -27,6 +31,33 @@ class Settings(context: Context) {
     var recordOnOpen: Boolean
         get() = prefs.getBoolean("record_on_open", false)
         set(v) = prefs.edit { putBoolean("record_on_open", v) }
+
+    /** What ends a recording when it's the last thing said, several with commas between them; empty: nothing does. */
+    var endPhrase: String
+        get() = prefs.getString("end_phrase", null) ?: ownEndPhrases().values.distinct().joinToString(", ")
+        set(v) = prefs.edit { putString("end_phrase", v) }
+
+    val endPhrases: List<String> get() = EndPhrase.parse(endPhrase)
+
+    /** The app's own phrase in each of its languages, this phone's first: all work until the user writes another. */
+    private fun ownEndPhrases(): Map<String, String> {
+        val here = context.resources.configuration.locales[0].language
+        return BuildConfig.APP_LANGUAGES.map { Locale.forLanguageTag(it).language }.sortedBy { it != here }.associateWith { language ->
+            val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
+            context.createConfigurationContext(config).getString(R.string.end_phrase)
+        }
+    }
+
+    /**
+     * The phrase to tell someone speaking [language] (its name in English, as [Language] gives it; null if
+     * not known yet): the app's own in that language, or what the user wrote. Null if nothing ends a recording.
+     */
+    fun endPhraseFor(language: String?): String? {
+        val phrases = endPhrases.ifEmpty { return null }
+        val own = ownEndPhrases()
+        return own.entries.firstOrNull { Language.name(it.key) == language }?.value?.takeIf { it in phrases }
+            ?: own.values.first().takeIf { it in phrases } ?: phrases.first()
+    }
 
     /** New notes are tidied by the language model, when it's installed. */
     var tidy: Boolean

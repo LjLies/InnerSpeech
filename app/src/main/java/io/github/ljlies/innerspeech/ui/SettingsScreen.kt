@@ -4,6 +4,8 @@
 package io.github.ljlies.innerspeech.ui
 
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,6 +84,7 @@ fun SettingsScreen(
     var engines by remember { mutableStateOf(Engines.list(context)) }
     var engineId by remember { mutableStateOf(s.engine) }
     var language by remember { mutableStateOf(s.noteLanguage) }
+    var endPhrase by remember { mutableStateOf(s.endPhrase) }
     var recordOnOpen by remember { mutableStateOf(s.recordOnOpen) }
     var tidy by remember { mutableStateOf(s.tidy) }
     var actions by remember { mutableStateOf(s.actions) }
@@ -252,6 +255,7 @@ fun SettingsScreen(
                 recordOnOpen = it
                 s.recordOnOpen = it
             }
+            Row2(stringResource(R.string.settings_end_phrase), endPhrase.ifBlank { stringResource(R.string.settings_end_phrase_none) }) { dialog = "end_phrase" }
             Row2(stringResource(R.string.settings_language), languageLabel()) { dialog = "app_language" }
             Row2(stringResource(R.string.timings_title), stringResource(R.string.settings_timings_desc), onClick = onTimings)
             Row2(stringResource(R.string.about_title), stringResource(R.string.settings_about_desc), onClick = onAbout)
@@ -276,6 +280,10 @@ fun SettingsScreen(
                 // Notes waiting for an engine can now be transcribed
                 ProcessingService.start(context)
             }
+        }
+        "end_phrase" -> EndPhraseDialog(endPhrase) {
+            if (it != null && it != endPhrase) { endPhrase = it; s.endPhrase = it }
+            dialog = null
         }
         "processor" -> ProcessorDialog(processor, onChoice = { processor = it; s.processor = it }, onDismiss = { dialog = null })
         "language" -> {
@@ -441,6 +449,23 @@ private fun ModelRow(which: Model, model: Model.State, onDownload: () -> Unit, o
             }
         }
     }
+}
+
+@Composable
+private fun EndPhraseDialog(now: String, onDone: (String?) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(now) }
+    AlertDialog(
+        onDismissRequest = { onDone(null) },
+        title = { Text(stringResource(R.string.settings_end_phrase)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.settings_end_phrase_desc))
+                OutlinedTextField(text, { text = it.replace('\n', ' ') }, singleLine = true)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onDone(text.trim()) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = { onDone(null) }) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

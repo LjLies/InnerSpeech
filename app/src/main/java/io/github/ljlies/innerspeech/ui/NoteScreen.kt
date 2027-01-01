@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import io.github.ljlies.innerspeech.MainActivity
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.Settings
+import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.ai.Model
 import io.github.ljlies.innerspeech.data.Reminder
 import io.github.ljlies.innerspeech.data.Timing
@@ -83,6 +84,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
+import io.github.ljlies.innerspeech.data.Replaced
 import io.github.ljlies.innerspeech.data.Stage
 import io.github.ljlies.innerspeech.data.TextDiff
 import io.github.ljlies.innerspeech.record.RecordingService
@@ -112,16 +114,20 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
     val current = changes.firstOrNull { it.waiting } ?: changes.firstOrNull { it.stuck } ?: changes.lastOrNull()?.takeIf { !it.seen && it.before != null }
     var draft by rememberSaveable(note.id) { mutableStateOf("") }
     val undoable = { c: Change -> store.canUndo(c) }
+    // What was made of the answers is logged; so is what the user thought of it
+    val log = { what: String -> Timings.record(Timings.Kind.APPLIED, System.currentTimeMillis(), answer = what, about = Timings.About(listOf(note.id))) }
     val undo = { c: Change ->
         // Nothing said is lost: the words go back to the box, to say them another way
         if (c.state == Change.State.DONE && !store.undoChange(c)) Unit
         else {
+            log("the user undid: ${c.text}")
             if (c.state != Change.State.DONE) store.cancelChange(c.id)
             if (draft.isBlank()) draft = c.text
             ProcessingService.start(context) // search by meaning
         }
     }
     val speak = rememberSpeakChange(note.id)
+    val glossary by store.glossary.collectAsState()
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     if (editing != null && idle) {
         NoteEditor(note, focusTitle = editing == "title", onSave = { title, body -> saveEdit(context, note, title, body) }) { editing = null }
@@ -160,7 +166,9 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
                     speak = speak, undo = undo,
                     addAsText = { Changing.addAsText(store, it); ProcessingService.start(context) },
                     close = { c -> store.updateChange(c.id) { it.copy(seen = true) } },
+                    remember = { store.addToGlossary(it.heard, it.right); log("the user had this remembered: ${it.heard} => ${it.right}") },
                 ),
+                glossary = glossary,
             )
         },
         snackbarHost = { SnackbarHost(snackbars) },
@@ -266,6 +274,7 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
                     NoteText(marked, Modifier.padding(vertical = 4.dp))
                 }
             }
+            if (idle) ReplacedWords(note.replaced) { store.undoReplaced(note.id, it); log("the user undid: ${it.heard} => ${it.right}"); ProcessingService.start(context) }
             if (note.tidied && note.transcript.isNotBlank()) Transcript(note.transcript, pieces, playback, transcriptOpen) { transcriptOpen = it }
             val said = changes.filter { it.state == Change.State.DONE || it.state == Change.State.ITEMS }
             if (said.isNotEmpty() && (transcriptOpen || !note.tidied)) ChangeList(said, store::audioFile, undoable, undo)
@@ -286,6 +295,18 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
             dialog = null
             if (new != null) store.update(note.id) { it.copy(category = new.trim()) }
         }
+    }
+}
+
+/** The words of the glossary put right in a note, each with Undo: the word may have been meant as it was written. */
+@Composable
+fun ReplacedWords(replaced: List<Replaced>, onUndo: (Replaced) -> Unit) {
+    for (r in replaced) if (!r.undone) Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.glossary_replaced, r.heard, r.right), Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = { onUndo(r) }) { Text(stringResource(R.string.undo)) }
     }
 }
 

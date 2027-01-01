@@ -226,6 +226,10 @@ Gemma correcting the transcript from a glossary. Both tried. Data: `docs/results
 | Marmalade 1.2.3 | No; a "Replacement dictionary" (exact text in, text out), applied to what it returns to other apps | No |
 | Scrib 0.40 | No; its library (transcribe.cpp) takes a vocabulary for Whisper, Qwen3-ASR and others, not Parakeet, and Scrib doesn't use it | No |
 
+- **Cohere Transcribe 2 and 2 Nano take no hint words** (checked 2027-01-01): "The models don't support
+  keyword prompting or custom vocabulary lists" ([Cohere docs](https://docs.cohere.com/docs/transcribe)).
+  With Nano in Marmalade, names can only be put right after transcription. Parakeet does take some, with
+  the limits below.
 - Android has `EXTRA_BIASING_STRINGS` (API 33) for passing hint words, but none of the three reads it.
   Open Transcribe v5 has no field for them; its rules allow appending one in a new version.
 - "Question mark" written as "?": **not Parakeet**. Plain Parakeet v3 kept the words "question mark"
@@ -290,6 +294,38 @@ of E and F was chosen on the same 20 notes it is scored on.
 **Conclusion:** the glossary belongs in our app, as a request to Gemma before tidying: it works with any
 engine and did better than safe hint words. Its corrections must be visible and easy to undo. Hint words
 in the engine are a small extra (plan.md J12).
+
+#### Known mishearings, inside the tidying request (2027-01-01)
+
+LjL's idea: look for the glossary's misheard words in the transcript, and only if one is there ask about
+it, in the tidying request itself. 28 invented notes in English and Italian: 17 where the word was
+misheard, 11 where it was meant as written ("the clouds", "aiutami a portare la spesa"). Gemma 4 E2B,
+LiteRT-LM 0.21.0, desktop CPU. `tools/glossary_test.py`; output in `docs/results/glossary/hint/`.
+
+| Way | Misheard, put right | Meant, kept | Time |
+|---|---:|---:|---:|
+| no hint | 0 of 17 | 11 of 11 | 4.8 s, tidying |
+| a request of its own, "A or B?" | 17 | 5 | +0.4 s |
+| the same asked both ways round, both must agree | 4 | 11 | +0.8 s |
+| in the request: "is probably…, unless" | 12 | 8 | about the same |
+| in the request, the answer starts with "HEARD cloud: Claude", and the app goes by that line | 15 | 8 | +0.5 s |
+| **the same, but the app replaces only if the note has the right word too** (adopted) | **15** | **10** | +0.5 s |
+
+- The line and the note can disagree: "HEARD lose habits: Loop Habits", and then a note that rightly kept
+  "lose habits" (also "note red wine"). Going by the line put those two mistakes in. What the app adds
+  is small: in one note the word was changed in one place and not in another.
+- "shaking" for a one-word name that sounds like it, added to the glossary by hand (5 notes): the two
+  that really shook were kept, but only 1 of 3 put right. The sentence has to make the real word
+  impossible ("the shaking code base"); "to use with shaking" wasn't enough.
+- One of the adopted way's two misses is "kiwis" for "kiwi", right in fact: 16 of 17.
+- Unlike December's whole list in the instructions, this isn't ignored: it's about a word that is there.
+- The request of its own nearly always answers B, whichever that is, so it decides little.
+- The rest of the answer hardly changes: the counts of reminders and to-dos were the same in 26 of 28.
+- The wordings were chosen on the first 14 notes; the other 14 were written before any run.
+
+**Is a correction worth remembering?** One word, MISHEARD or FACT, for the two words: 36 of 40, 14 of 16 on
+those written after the wording. Wrong: "martedì/mercoledì" and "giugno/luglio" as misheard,
+"met for men/metformin" and "Dario/Mario" as facts. The first wording got 18 of 24.
 
 ## 2. Tidying, titling and classifying: the language model
 
@@ -1668,7 +1704,31 @@ right when everything that must be in the title and text is there, and nothing t
 - InTime read "it's at 4 pm" as saying what time it is now, and found nothing. Fixed there: only
   "it's 4 pm", with no "at", is the time now. Its answers on all its batteries stayed the same.
 
-Not measured: the phone's speed, and its answers, which may differ (ci499 above).
+**On a phone** (ci740, 2027-01-01, CPU, 15 spoken corrections of short notes): 3.5 to 6 s for the
+text and 0.7 to 2.8 s for the items; 18 to 20 s for a note of 1,000 characters. All but a few of the
+corrections were of names, and many failed, often after Gemma had it right or nearly:
+
+- "F Droid is written with a hyphen": Gemma wrote F-Droid, but the app didn't find it among the words
+  said, so the title and the to-do kept the old form. Likewise for a change of capitals only.
+- "I didn't say jam, I said jamma. G-E-M-M-A", of a note with "Jem": Gemma took "Jam". The next try gave
+  "GEMMA". The corrections are spoken too, so the word is often misheard again, in another way.
+- Asked to correct a word "the proper way", it made one up. Nobody had told it the glossary's.
+- Told that a name is a single word, it joined two others ("code base") and added the sentence to the note.
+- "LJL has a lowercase j": LJL => LJL, each time.
+
+What the app now does about these, without a word more to the model, is in design.md. On the 42 notes
+above, counted with the app's corrections: **36** right, 33 before. Telling Gemma that corrections are
+misheard too made it worse, both in the opening (p6, **31**) and in the rule on CORRECT (p7, **32**):
+it forgot list items and requests that had nothing to do with it. Not adopted.
+
+"This shouldn't be a bulleted list" got the same list back (the instructions only name the opposite).
+Nine notes that are lists, to be written without one: **5** right. With "or no longer as a list (remove
+every "- " and write sentences)" in the instructions (p8) **8**, but the 42 notes fell from 36 to **33**.
+A sentence about lists in the request, for every note that is a list, lost a removal from one. Adopted:
+the same request first, and only if the same list comes back, again with that sentence: **8** of 9, with
+nothing else changed. The second time costs as much as the first.
+
+Asked to put badly transcribed verses of Dante as in the original, in two wordings, it copied them unchanged.
 
 ### CPU against GPU on LjL's phone (2026-12-21, ci542, compare mode)
 

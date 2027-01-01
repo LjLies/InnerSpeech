@@ -38,6 +38,8 @@ readable note you can search for later. Everything runs on the phone.
 5. **Corrected by saying so.** Under a note, say or type what to add or change ("the dentist is on
    Thursday", "it's Sarah, with an h", "make it a list"): the model works it into the note and its
    reminders and to-dos, and shows what changed, with Undo. The pencil edits the text by hand.
+   A word that was misheard can be remembered in the glossary (Settings), and is then put right in
+   new notes where it makes sense.
 6. **Found again.** By words (full-text, accents ignored) and by meaning (EmbeddingGemma 2 on
    the phone: "pet injections" finds the note about the cat's vaccination, across Italian and
    English too), typed or spoken; filters by category. A question ("when is the dentist?") is

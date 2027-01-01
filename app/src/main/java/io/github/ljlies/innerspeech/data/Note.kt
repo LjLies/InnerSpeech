@@ -72,7 +72,13 @@ data class Note(
     /** Counts from tidying, or -1 when the answer didn't include a count. */
     val expectedReminders: Int = -1,
     val expectedTodos: Int = -1,
+    /** Words of the glossary put right in it. [transcript] stays as it was heard. */
+    val replaced: List<Replaced> = emptyList(),
 ) {
+    /** What was said, with the words of the glossary put right: what to-dos and reminders are looked for in. */
+    val corrected: String
+        get() = replaced.filter { !it.undone }.fold(transcript) { t, r -> Words.replace(t, r.heard, r.right) }
+
     val expectedItems: Int get() = expectedReminders.coerceAtLeast(0) + expectedTodos.coerceAtLeast(0)
 
     fun counted(reminders: Int?, todos: Int?) = copy(

@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.data.Change
+import io.github.ljlies.innerspeech.data.GlossaryEntry
+import io.github.ljlies.innerspeech.data.Mishearing
 import io.github.ljlies.innerspeech.data.Reminder
 import io.github.ljlies.innerspeech.record.RecordingService
 import io.github.ljlies.innerspeech.remind.Reminders
@@ -62,6 +64,8 @@ class ChangeBarActions(
     val undo: (Change) -> Unit,
     val addAsText: (Change) -> Unit,
     val close: (Change) -> Unit,
+    /** Adds a misheard word to the glossary. */
+    val remember: (Mishearing) -> Unit = {},
 )
 
 /**
@@ -69,7 +73,7 @@ class ChangeBarActions(
  * change is being made, its words, and afterwards what it did, with Undo (LjL's mockup A).
  */
 @Composable
-fun ChangeBar(change: Change?, draft: String, onDraft: (String) -> Unit, enabled: Boolean, undoable: Boolean, actions: ChangeBarActions) {
+fun ChangeBar(change: Change?, draft: String, onDraft: (String) -> Unit, enabled: Boolean, undoable: Boolean, actions: ChangeBarActions, glossary: List<GlossaryEntry> = emptyList()) {
     Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
             when {
@@ -87,6 +91,15 @@ fun ChangeBar(change: Change?, draft: String, onDraft: (String) -> Unit, enabled
                 }
                 else -> BarRow(change, onClose = { actions.close(change) }, close = R.string.close, message = stringResource(R.string.change_done), lines = itemLines(change)) {
                     if (undoable) TextButton(onClick = { actions.undo(change) }) { Text(stringResource(R.string.undo)) }
+                }
+            }
+            if (change?.state == Change.State.DONE) change.learn.forEach { m ->
+                if (glossary.any { it.heard.equals(m.heard, ignoreCase = true) && it.right == m.right }) Text(
+                    stringResource(R.string.glossary_remembered, m.heard, m.right), Modifier.padding(vertical = 12.dp),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                ) else Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.glossary_offer, m.heard, m.right), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { actions.remember(m) }) { Text(stringResource(R.string.glossary_remember)) }
                 }
             }
         }

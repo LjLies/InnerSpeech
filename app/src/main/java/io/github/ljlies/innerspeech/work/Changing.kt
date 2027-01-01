@@ -11,10 +11,12 @@ import io.github.ljlies.innerspeech.ai.ActionPrompt.Action
 import io.github.ljlies.innerspeech.ai.ChangeItemsPrompt
 import io.github.ljlies.innerspeech.ai.ChangeItemsPrompt.Step
 import io.github.ljlies.innerspeech.ai.ChangePrompt
+import io.github.ljlies.innerspeech.ai.GlossaryPrompt
 import io.github.ljlies.innerspeech.ai.NoteModel
 import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Doable
+import io.github.ljlies.innerspeech.data.Mishearing
 import io.github.ljlies.innerspeech.data.Night
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
@@ -44,15 +46,37 @@ object Changing {
         }
         val language = Understand.languageOf(context, store, note.copy(transcript = body))
         var told = false
-        val answer = model.generate(
+        val glossary = store.glossary.value.map { Mishearing(it.heard, it.right) }
+        var answer = model.generate(
             ChangePrompt.SYSTEM, ChangePrompt.user(note.displayTitle, note.category, body, change.text, language), Timings.Kind.CHANGE,
         ) { text ->
-            if (!told) ChangePrompt.renames(text, note.displayTitle, body, change.text).takeIf { it.isNotEmpty() }?.let {
+            if (!told) ChangePrompt.renames(text, note.displayTitle, body, change.text, glossary).takeIf { it.isNotEmpty() }?.let {
                 told = true
                 onRenamed(ChangePrompt.rename(note.displayTitle, it), ChangePrompt.rename(body, it))
             }
         }
-        applyText(context, store, change, ChangePrompt.result(answer, note.title, note.category, note.tags, body, change.text))
+        if (ChangePrompt.sameList(answer, body)) {
+            val again = model.generate(
+                ChangePrompt.SYSTEM, ChangePrompt.userOfList(note.displayTitle, note.category, body, change.text, language), Timings.Kind.CHANGE,
+            ) {}
+            if (ChangePrompt.unlisted(again, body)) answer = again
+        }
+        val result = ChangePrompt.result(answer, note.title, note.category, note.tags, body, change.text, glossary)
+        Timings.record(Timings.Kind.APPLIED, System.currentTimeMillis(), answer = result?.report ?: "the answer had no note in it")
+        applyText(context, store, change, result)
+        // A change done again, after a new tidying, was asked about the first time
+        if (!change.seen) learn(store, model, change, result)
+    }
+
+    /** Which of the words corrected were misheard, and may be again: the bar offers to remember them. */
+    private suspend fun learn(store: NoteStore, model: NoteModel, change: Change, result: ChangePrompt.Result?) {
+        result ?: return
+        val known = store.glossary.value
+        val misheard = result.renames.filter { (heard, right) -> known.none { it.heard.equals(heard, ignoreCase = true) && it.right == right } }.filter { (heard, right) ->
+            (heard to right) in result.spellings ||
+                GlossaryPrompt.saidMisheard(model.generate(GlossaryPrompt.SYSTEM, GlossaryPrompt.user(heard, right), Timings.Kind.LEARN, maxTokens = GlossaryPrompt.MAX_TOKENS))
+        }
+        if (misheard.isNotEmpty()) store.updateChange(change.id) { c -> c.copy(learn = misheard.map { Mishearing(it.first, it.second) }) }
     }
 
     /** Puts the model's [result] in the note, and corrects the names in its items. */

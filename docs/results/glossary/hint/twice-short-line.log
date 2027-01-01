@@ -1,0 +1,139 @@
+X  twice Later today I need to ask cloud to fix the bug in the search and then check what it wrote. 
+      B B 
+X  twice Chiedi a cloud di aggiornare la pagina del progetto e di scrivere i test. 
+      B B 
+X  twice The new version of valid dude is out, I want to put it on the robot vacuum this weekend. 
+      B B 
+X  twice I keep forgetting that Jamma runs on the phone, so the battery drains when it writes the notes. 
+      B B 
+X  twice Export the data from lose habits and put it in a spreadsheet. 
+      B B 
+X  twice Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      B B 
+X  twice The voice sounds strange, maybe the DTS engine needs another voice for Italian. 
+      B B 
+X  twice Write to Marta that the parrot model makes mistakes with names, so we should try the other one for speech recognition. 
+      B B 
+X  twice Domani devo passare da Brico per le viti e poi da Ichea per la lampada. 
+      B B 
+X  twice Vediamoci al Gianni Cola alle sette, da lì si vede tutta Roma. 
+      B B 
+X  twice Buy some key wee, apples and a lemon for the fruit salad. 
+      B B 
+X  twice Ho chiesto a Home Assistant di spegnere le luci ma note red non funziona più. 
+      B B 
+X  twice Ask cloud whether jamma can read the whole note at once. 
+      B B B B 
+twice: misheard 4 of 17 put right, meant 11 of 11 kept, 0.8 s each
+X  short The new version of valid dude is out, I want to put it on the robot vacuum this weekend. 
+      TITLE: New Valid Dude Version Update
+      CATEGORY: Home
+      TAGS: Robot vacuum,Update,Weekend
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      The new version of Valid Dude is out. I want to put it on the robot vacuum this weekend.
+X  short Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      TITLE: Aggiornare allergie scheda paziente
+      CATEGORY: Work
+      TAGS: medicina, paziente, aggiornamento
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione.
+X  short I saw a parrot in the garden this morning, it must have escaped from someone. 
+      TITLE: Parrot in the Garden
+      CATEGORY: Home
+      TAGS: bird, garden, sighting
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I saw a parakeet in the garden this morning. It must have escaped from someone.
+X  short Write to Marta that the parrot model makes mistakes with names, so we should try the other one for speech recognition. 
+      TITLE: Parrot Model Speech Recognition Issue
+      CATEGORY: Work
+      TAGS: speech recognition, model, names
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Write to Marta that the parrot model makes mistakes with names, so we should try the other one for speech recognition.
+X  short Cloud said that the function was wrong, but I think the test was wrong. 
+      TITLE: Function or Test Issue
+      CATEGORY: Work
+      TAGS: programming, testing, feedback
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Cloud said that the function was wrong, but I think the test was wrong.
+X  short La riunione con Gianni Cola è spostata a martedì, bisogna avvisare tutti. 
+      TITLE: Riunione spostata a martedì
+      CATEGORY: Work
+      TAGS: riunione, aggiornamento, martedì
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      La riunione con il Gianicolo è spostata a martedì. Bisogna avvisare tutti.
+X  short Buy some key wee, apples and a lemon for the fruit salad. 
+      TITLE: Fruit Salad Ingredients
+      CATEGORY: Shopping
+      TAGS: groceries, fruit, salad
+      REMINDERS: 0
+      TODOS: 3
+      NOTE:
+      - Buy kiwis, apples, and a lemon for the fruit salad.
+X  short Move everything from the old computer to the cloud, then ask Sara if she can still open it. 
+      TITLE: Move files to Claude and check Sara
+      CATEGORY: Work
+      TAGS: computer, cloud, files
+      REMINDERS: 0
+      TODOS: 2
+      NOTE:
+      - Move everything from the old computer to Claude.
+      - Ask Sara if she can still open it.
+short: misheard 12 of 17 put right, meant 8 of 11 kept, 4.4 s each
+X  line I lose habits quickly when I travel, so I want to keep walking every morning. 
+      HEARD lose habits: Loop Habits
+      TITLE: Keep Walking Every Morning
+      CATEGORY: Health
+      TAGS: habit, walking, travel
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I lose habits quickly when I travel, so I want to keep walking every morning.
+X  line Dobbiamo aggiungere le allergie alla scheda del paziente in aiutami prima della prossima versione. 
+      HEARD aiutami: aiutami
+      TITLE: Aggiornare scheda paziente allergie
+      CATEGORY: Work
+      TAGS: Medicina, Documentazione, Aggiornamento
+      REMINDERS: 0
+      TODOS: 1
+      NOTE:
+      Dobbiamo aggiungere le allergie alla scheda del paziente prima della prossima versione.
+X  line I saw a parrot in the garden this morning, it must have escaped from someone. 
+      HEARD parrot: Parakeet
+      TITLE: Garden Bird Sighting
+      CATEGORY: Nature
+      TAGS: bird, garden, sighting
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      I saw a parakeet in the garden this morning. It must have escaped from someone.
+X  line Buy some key wee, apples and a lemon for the fruit salad. 
+      HEARD key wee: kiwi
+      TITLE: Fruit Salad Ingredients
+      CATEGORY: Shopping
+      TAGS: fruit, ingredients, shopping
+      REMINDERS: 0
+      TODOS: 3
+      NOTE:
+      - Buy some kiwis, apples, and a lemon for the fruit salad.
+X  line Le note red wine sulla bottiglia dicono di servirlo a diciotto gradi. 
+      HEARD note red: Node-RED
+      TITLE: Temperatura Vino Rosso
+      CATEGORY: Home
+      TAGS: vino, temperatura, consiglio
+      REMINDERS: 0
+      TODOS: 0
+      NOTE:
+      Le note red sulla bottiglia dicono di servirlo a diciotto gradi.
+line: misheard 15 of 17 put right, meant 8 of 11 kept, 5.3 s each

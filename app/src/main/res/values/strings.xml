@@ -488,4 +488,23 @@
     <string name="timings_change">Changing a note</string>
     <string name="timings_change_items">Changing a note\'s to-dos and reminders</string>
     <string name="close">Close</string>
+    <string name="timings_learn">Was a corrected word misheard?</string>
+    <string name="timings_applied">What became of a correction</string>
+    <string name="glossary">Glossary</string>
+    <string name="glossary_none">Words that are often misheard: none yet</string>
+    <plurals name="glossary_count">
+        <item quantity="one">%1$d word that is often misheard</item>
+        <item quantity="other">%1$d words that are often misheard</item>
+    </plurals>
+    <string name="glossary_desc">When one of these misheard words is in a new note, the assistant decides which word you meant. After you correct a note, it offers to remember the word here.</string>
+    <string name="glossary_heard_as">Heard as “%1$s”</string>
+    <string name="glossary_add">Add a word</string>
+    <string name="glossary_edit">Change a word</string>
+    <string name="glossary_remove">Remove from the glossary</string>
+    <string name="glossary_heard">Heard as</string>
+    <string name="glossary_right">What you say</string>
+    <string name="glossary_offer">Next time “%1$s” is heard, consider “%2$s”?</string>
+    <string name="glossary_remember">Remember</string>
+    <string name="glossary_remembered">In the glossary: “%1$s” can be “%2$s”</string>
+    <string name="glossary_replaced">“%1$s” was heard, “%2$s” written</string>
 </resources>

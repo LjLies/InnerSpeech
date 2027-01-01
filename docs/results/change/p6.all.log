@@ -1,0 +1,310 @@
+--- [0] Mettimi tutto in forma di lista puntata. ok (4.3 s)
+    CHANGE: REWRITE
+    TITLE: Test dei pennarelli sul legno
+    CATEGORY: Idee
+    TAGS: test, legno, colori
+    NOTE:
+    - palissandro a sinistra
+    - mogano scuro al centro, che è quello rossiccio
+    - noce scuro a destra
+--- [1] The button is called Done, D-O-N-E, not down or dump. WRONG: missing flashing the Done button; missing pressing of the Done button (4.9 s)
+    CHANGE: CORRECT: down => done, dump => done
+    TITLE: Utterance End Detection
+    CATEGORY: Work
+    TAGS: utterance, detection, question
+    NOTE:
+    While we are looking at whether an utterance seems to be ending and flashing the done button, we should also assess whether it is a question. If it is, we should hasten the automatic pressing of the done button.
+--- [2] Her name is spelled Sarah, with an h. ok (3.9 s)
+    CHANGE: CORRECT: Sara => Sarah
+    TITLE: Meeting Notes with Sarah
+    CATEGORY: Work
+    TAGS: launch, press release, website
+    NOTE:
+    We agreed to move the launch to March. Sarah will handle the press release, and I will do the website.
+--- [3] Metti un titolo più breve, tipo Commercialista. ok (4.6 s)
+    CHANGE: REWRITE
+    TITLE: Commercialista
+    CATEGORY: Lavoro
+    TAGS: commercialista, fattura, IVA
+    NOTE:
+    Le cose da dire al commercialista:
+    - La fattura di novembre è arrivata in ritardo.
+    - Il rimborso dell'IVA non è ancora arrivato.
+--- [4] Also, the hotel is booked for three nights, from the 14th. ok (4.8 s)
+    CHANGE: ADD
+    TITLE: Lisbon trip in March
+    CATEGORY: Travel
+    TAGS: flight, hotel, booking
+    NOTE:
+    - Check flight prices from Milan: last time €120 with the bag.
+    - Ask Marco for the name of the hotel near Alfama.
+    - The hotel is booked for three nights, from the 14th.
+--- [5] Translate it into Italian, it's for Dr Bianchi. ok (4.0 s)
+    CHANGE: REWRITE
+    TITLE: Note for Dr. Bianchi
+    CATEGORY: Health
+    TAGS: pain, ibuprofen, translation
+    NOTE:
+    Il dolore è iniziato lunedì, è peggiore al mattino, e l'ibuprofene aiuta un po'.
+--- [6] No, Dune ce l'ho già, toglilo. Aggiungi Piranesi. ok (4.2 s)
+    CHANGE: REMOVE, for Dune
+      ADD, for Piranesi
+    TITLE: Libri da comprare
+    CATEGORY: Spesa
+    TAGS: libri, lettura
+    NOTE:
+    - Il nome della rosa
+    - Piranesi
+    - Il nuovo libro di Zadie Smith
+--- [7] TransportAmi, one word, it's the app's name. ok (3.7 s)
+    CHANGE: CORRECT: Transport Amy => TransportAmi
+    TITLE: Reminder for the TransportAmi session
+    CATEGORY: Work
+    TAGS: TransportAmi, session
+    NOTE:
+    Give the TransportAmi session information on the missing emoji.
+--- [8] Actually the dentist is on Thursday, not Wednesday. WRONG: missing X-rays (4.0 s)
+    CHANGE: CORRECT: Wednesday => Thursday
+    TITLE: Dentist appointment
+    CATEGORY: Health
+    TAGS: dentist, appointment
+    NOTE:
+    I have a dentist appointment on Thursday at 15:00, in Via Roma. I should bring the old x-rays.
+--- [9] Il dolce lo porta Giulia, io solo il vino. ok (3.6 s)
+    CHANGE: REWRITE
+    TITLE: Cena da Paolo
+    CATEGORY: Amici
+    TAGS: cena, vino, dolce
+    NOTE:
+    Cena da Paolo sabato sera. Io porto il vino. Giulia porta il dolce.
+--- [10] It's Marmalade, like the jam. ok (4.7 s)
+    CHANGE: CORRECT: Marmalid => Marmalade
+    TITLE: Marmalade STT Version History
+    CATEGORY: Technical Discussion
+    TAGS: Marmalade, STT, Version History
+    NOTE:
+    Remember that 1.2.3 was the last version of Marmalade STT that had Parakeet TDT as opposed to Parakeet Ultra.
+--- [11] Aggiungi che per due persone ci vogliono tre tuorli. ok (5.5 s)
+    CHANGE: ADD
+    TITLE: Ricetta della carbonara
+    CATEGORY: Cucina
+    TAGS: carbonara, ricetta, pasta
+    NOTE:
+    Per la carbonara servono guanciale, pecorino, uova e pepe. Per due persone ci vogliono tre tuorli. Si cuoce il guanciale senza olio, poi si mescola la pasta con le uova e il pecorino a fuoco spento.
+--- [12] Delete the part about the rent. ok (3.7 s)
+    CHANGE: REMOVE
+    TITLE: Landlord meeting
+    CATEGORY: Home
+    TAGS: boiler, rent, repair
+    NOTE:
+    The boiler will be replaced next week, probably Wednesday. He'll pay for the ceiling repair too.
+--- [13] Make it shorter. ok (5.5 s)
+    CHANGE: REWRITE
+    TITLE: Sourdough Troubleshooting
+    CATEGORY: Cooking
+    TAGS: sourdough, baking, starter
+    NOTE:
+    The sourdough didn't rise because the kitchen was colder (sixteen degrees instead of twenty). The starter might be old; I fed it two days before instead of the night before. Next time, I should feed it the night before and leave the dough near the radiator.
+--- [14] Il budget è cinquemila, non quattromila. WRONG: missing 5\.?000|cinquemila; missing febbraio; has quattromila (4.6 s)
+    CHANGE: CORRECT: 4.000 => 5.000
+    TITLE: Riunione con Federica
+    CATEGORY: Lavoro
+    TAGS: budget, consegna, preventivo
+    NOTE:
+    Federica ha detto che il budget è di cinque mila, non quattromila. Devo mandarle il preventivo.
+--- [15] And The Dispossessed by Le Guin. WRONG: has (?m)^[-*] And  (3.6 s)
+    CHANGE: ADD
+    TITLE: Books to read
+    CATEGORY: Ideas
+    TAGS: books, literature
+    NOTE:
+    - The Remains of the Day
+    - Piranesi
+    - Middlemarch
+    - And The Dispossessed by Le Guin
+--- [16] Anzi, viene di pomeriggio. WRONG: missing pomeriggio; has mattina (4.5 s)
+    CHANGE: CORRECT: martedì => mercoledì
+    TITLE: Appuntamento con l'idraulico
+    NOTE:
+    L'idraulico viene martedì mattina per la perdita in bagno. Costa circa 80 euro.
+--- [17] I meant Claude, the AI, every time it says cloud. ok (3.9 s)
+    CHANGE: CORRECT: cloud => Claude
+    TITLE: App ideas for Claude
+    CATEGORY: App coding
+    TAGS: app ideas, coding, ai
+    NOTE:
+    Ask Claude to check whether the Claude session can build the app. Claude said that the tests pass.
+--- [18] Potrebbe essere ambientato in Sardegna, vicino a Capo Caccia. ok (5.5 s)
+    CHANGE: ADD
+    TITLE: Idea per il racconto in Sardegna
+    CATEGORY: Idee
+    TAGS: racconto, Sardegna, faro
+    NOTE:
+    Il protagonista è un guardiano del faro che riceve lettere da qualcuno che non esiste. Alla fine si scopre che le scrive lui stesso nel sonno. Potrebbe essere ambientato in Sardegna, vicino a Capo Caccia.
+--- [19] Put it in the category Passwords. ok (3.8 s)
+    CHANGE: REWRITE
+    TITLE: Grandma's wifi password
+    CATEGORY: Passwords
+    TAGS: wifi, password
+    NOTE:
+    The wifi password at grandma's is Bobby1978, with a capital B.
+--- [20] Scrivilo come passi numerati. WRONG: missing (?m)^(- Passo )?1[.):]; missing (?m)^(- Passo )?3[.):]; has numerati (5.3 s)
+    CHANGE: REWRITE
+    TITLE: Montare la mensola - Passi numerati
+    CATEGORY: Casa
+    TAGS: montaggio, mensola
+    NOTE:
+    - Prima si fanno i buchi con la punta da sei
+    - Poi si mettono i tasselli
+    - Si avvitano le staffe
+    - Alla fine si fissa la mensola con le viti piccole
+--- [21] It was Mrs Kerrigan. ok (4.3 s)
+    CHANGE: CORRECT: Mr Kerrigan => Mrs Kerrigan
+    TITLE: Call with the bank
+    CATEGORY: Finance
+    TAGS: bank, transfer, cost
+    NOTE:
+    The bank says the transfer takes three days and costs 12 euros. I spoke with Mrs Kerrigan.
+--- [22] Le uova le ho prese. E invece del pane integrale, pane normale. WRONG: has [Uu]ova (3.9 s)
+    CHANGE: CORRECT: Pane integrale => pane normale
+    TITLE: Spesa
+    CATEGORY: Spesa
+    TAGS: alimenti, spesa
+    NOTE:
+    - Latte
+    - Uova
+    - Pane normale
+    - Detersivo per i piatti
+--- [23] What else could I plant there? ok (3.9 s)
+    CHANGE: ADD
+    TITLE: Garden plan
+    CATEGORY: Home
+    TAGS: gardening, plants
+    NOTE:
+    I want to plant tomatoes along the south wall and herbs by the door. The soil needs compost first. What else could I plant there?
+--- [24] Alla fine ho preso il libro di cucina, 25 euro. ok (4.4 s)
+    CHANGE: ADD
+    TITLE: Regalo per Anna
+    CATEGORY: Famiglia
+    TAGS: compleanno, libro, sciarpa
+    NOTE:
+    Per il compleanno di Anna pensavo a una sciarpa o a un libro di cucina. Alla fine ho preso il libro di cucina, 25 euro.
+--- [25] Translate this to German. WRONG: missing Brems; missing Öl (3.8 s)
+    CHANGE: REWRITE
+    TITLE: Auto-Service
+    CATEGORY: Auto
+    TAGS: car, service
+    NOTE:
+    Das auto benötigt neue bremsteinfachbleche und einen oil change. Die garage ist bis 18 uhr geöffnet.
+--- [26] J-O-H-N. ok (3.5 s)
+    CHANGE: CORRECT: Jon => John
+    TITLE: Meeting with John
+    CATEGORY: Work
+    TAGS: report, server costs
+    NOTE:
+    John wants the report by Friday. John also asked about the server costs.
+--- [27] Titolo più corto. ok (4.0 s)
+    CHANGE: REWRITE
+    TITLE: Breve titolo per la gita in montagna
+    CATEGORY: Viaggi
+    TAGS: gita, montagna, partenza
+    NOTE:
+    Partenza alle 7 dal parcheggio, pranzo al sacco, portare la giacca.
+--- [28] Erano cinque etti, non tre. ok (4.5 s)
+    CHANGE: CORRECT: tre => cinque
+    TITLE: Visita dal veterinario
+    CATEGORY: Animali
+    TAGS: gatto, visita, crocchette
+    NOTE:
+    Il gatto ha perso cinque etti dall'ultima visita. Il veterinario consiglia le crocchette per reni e un controllo tra un mese.
+--- [29] It's Loop Habits. WRONG: missing CSV (3.7 s)
+    CHANGE: CORRECT: Loose habits => Loop Habits
+    TITLE: Loop Habits app
+    CATEGORY: Apps
+    TAGS: app, tracking, walks
+    NOTE:
+    Try the app Loop Habits to track walks. It can export its data to csv.
+--- [30] Il museo del cinema l'ho già visto, togli quella parte. ok (3.7 s)
+    CHANGE: REMOVE
+    TITLE: Viaggio a Torino
+    CATEGORY: Viaggi
+    TAGS: treno, museo
+    NOTE:
+    Treno alle 8:15 da Milano Centrale, arrivo alle 9:20.
+--- [31] Torch batteries as well, and we don't need the sleeping bags. ok (3.3 s)
+    CHANGE: REMOVE, for something to take out of it
+    TITLE: Packing for the cabin
+    CATEGORY: Travel
+    TAGS: packing, cabin
+    NOTE:
+    - Matches
+    - Torch batteries
+--- [32] Mettilo sotto forma di elenco. ok (4.7 s)
+    CHANGE: REWRITE
+    TITLE: Idee per il giardino
+    CATEGORY: Casa
+    TAGS: giardino, alloro, pergolato
+    NOTE:
+    - Mettere una siepe di alloro sul lato nord
+    - Mettere un pergolato vicino alla cucina
+    - Chiedere al vicino di prestarmi una motosega
+--- [33] Catherine with a C. ok (3.8 s)
+    CHANGE: CORRECT: Katherine => Catherine
+    TITLE: Interview with Catherine
+    CATEGORY: Work
+    TAGS: interview, museum
+    NOTE:
+    Catherine has worked at the museum for twelve years. Catherine prefers to be recorded, not filmed.
+--- [34] Alla fine abbiamo deciso maggio. ok (4.3 s)
+    CHANGE: CORRECT: maggio => aprile
+    TITLE: Chiamata con Giorgio
+    NOTE:
+    Giorgio propone di rimandare il lancio a maggio. Io preferirei aprile. Ne riparliamo lunedì.
+--- [35] It was 250 grams, and add a pinch of salt. ok (5.9 s)
+    CHANGE: CORRECT: 200 grams => 250 grams, CORRECT: eggs => eggs, CORRECT: 300 ml => 300 ml, ADD: a pinch of salt
+    TITLE: Recipe for pancakes
+    CATEGORY: Cooking
+    TAGS: pancakes, recipe
+    NOTE:
+    Mix 250 grams of flour, two eggs and 300 ml of milk. Add a pinch of salt. Rest for half an hour. Fry in butter.
+--- [36] Il toner è arrivato. WRONG: has arriva giovedì (4.1 s)
+    CHANGE: CORRECT: Il toner nuovo => Il toner è arrivato
+    TITLE: Password della stampante
+    NOTE:
+    La password della stampante è nel cassetto di Marta. Il toner è arrivato arriva giovedì.
+--- [37] Traducilo in italiano. ok (4.3 s)
+    CHANGE: REWRITE
+    TITLE: New Job Thoughts
+    CATEGORY: Work
+    TAGS: job, commute, work-life balance
+    NOTE:
+    Il team è amichevole, ma il tragitto dura un'ora e dieci a tratta. Potrei chiedere due giorni a casa.
+--- [38] Nicht um 10, um 11 Uhr. ok (4.5 s)
+    CHANGE: CORRECT: 10 Uhr => 11 Uhr
+    TITLE: Termin beim Zahnarzt
+    CATEGORY: Gesundheit
+    TAGS: zahnarzt, termin
+    NOTE:
+    Am Montag um 11 Uhr habe ich einen Termin beim Zahnarzt. Ich soll die Versicherungskarte mitbringen.
+--- [39] Añade tomates y quita el pan. ok (3.6 s)
+    CHANGE: ADD, CORRECT: pan => pan
+    TITLE: Lista de la compra
+    CATEGORY: Compras
+    TAGS: compra, alimentos
+    NOTE:
+    - Leche
+    - Huevos
+    - Tomates
+--- [40] Valetudo, V-A-L-E-T-U-D-O. ok (4.4 s)
+    CHANGE: CORRECT: Valitudo => Valitudo
+    TITLE: Valetudo on the vacuum
+    NOTE:
+    Valetudo runs on the robot vacuum without the cloud. I need a UART cable to install Valetudo.
+--- [41] Titolo: film consigliati da Marco. WRONG: missing Perfect Days; missing Past Lives; missing Tokyo (4.4 s)
+    CHANGE: REWRITE
+    TITLE: Film consigliati da Marco
+    CATEGORY: Tempo libero
+    TAGS: film, consigliati
+    NOTE:
+    Marco mi ha consigliato perfect days e past lives. il primo è su un uomo che pulisce i bagni a tokyo.
+31 of 42 right

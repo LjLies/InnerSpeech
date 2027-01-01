@@ -27,6 +27,8 @@ data class Change(
     val seen: Boolean = false,
     /** What went wrong, when [state] is FAILED. */
     val problem: String? = null,
+    /** Corrections in it that look like mishearings, which the user may have remembered (the glossary). */
+    val learn: List<Mishearing> = emptyList(),
 ) {
     enum class State {
         /** Its recording waits to be transcribed. */

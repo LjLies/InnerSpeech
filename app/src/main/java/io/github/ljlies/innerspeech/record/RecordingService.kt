@@ -65,6 +65,11 @@ data class RecordingState(
     val changing: Long? = null,
 ) {
     enum class Phase { IDLE, RECORDING, FINISHING }
+
+    companion object {
+        /** A question, or a change to a note, ends by itself once its words stop for this long; a new note never does. */
+        const val REQUEST_END_MS = 1500L
+    }
 }
 
 /**

@@ -5,7 +5,7 @@
 Tries the prompt that changes a finished note with what its author says later (docs/plan.md H4) on
 Gemma 4 E2B with the LiteRT-LM Python package (pip install litert-lm==0.21.0).
 
-    python tools/change_test.py MODEL.litertlm PROMPT.txt [dev|held|new|all] [-v]
+    python tools/change_test.py MODEL.litertlm PROMPT.txt [dev|held|new|all|lists] [-v]
 
 Each case is a note, what is said later, and what the new note must and must not contain (regular
 expressions, over the title and the text). The wording was settled on "dev" and then "held"; "new" came after it.
@@ -69,6 +69,23 @@ NEW = [
 ]
 
 
+# Lists that shouldn't be: the first five to choose how to ask, the rest written afterwards
+NO = [r"(?m)^\s*[-*•] "]
+LISTS = [
+    ("English", "Engine comparison", "Work", "- Remind me to test the old engine against the new one.\n- Also understand why it is being replaced.", "No need to make this a bulleted list.", ["old engine", "replaced"], NO),
+    ("English", "Engine comparison", "Work", "- Remind me to test the old engine against the new one.\n- Also understand why it is being replaced.", "This shouldn't be a bulleted list.", ["old engine", "replaced"], NO),
+    ("Italian", "Cose per il trasloco", "Casa", "- Chiamare la ditta dei traslochi.\n- Disdire il contratto della luce.\n- Comprare scatole robuste.", "Toglimi i punti elenco, scrivilo come testo normale.", ["ditta", "luce", "scatole"], NO),
+    ("English", "Trip ideas", "Travel", "- We could take the night train to Vienna.\n- The museum is closed on Tuesdays.\n- Paul wants to see the market.", "Write it as a paragraph.", ["Vienna", "Tuesdays", "market"], NO),
+    ("Italian", "Idee per la cena", "Cucina", "- Risotto con la zucca\n- Insalata di finocchi\n- Torta di mele", "Non voglio una lista.", ["zucca", "finocchi", "mele"], NO),
+    ("English", "Call with the landlord", "Home", "- The boiler gets replaced in March.\n- He will also pay for the ceiling.\n- I should send him the photos.", "I don't want bullets here.", ["boiler", "ceiling", "photos"], NO),
+    ("Italian", "Appunti sul corso", "Studio", "- La lezione di martedì è spostata a giovedì.\n- Inoltre il libro non serve più.", "Togli i pallini.", ["giovedì", "libro"], NO),
+    ("English", "Bug in the player", "Work", "- The player stops when the screen turns off.\n- It only happens on Android 14.\n- Maybe the service gets killed.", "Turn the list back into normal text.", ["screen", "Android 14", "killed"], NO),
+    ("Italian", "Regali", "Famiglia", "- Un libro per Anna\n- Una sciarpa per Paolo", "Non farne un elenco, scrivilo in una frase.", ["Anna", "Paolo"], NO),
+    ("English", "Things to do for the move", "Home", "- Call the movers\n- Cancel the electricity contract\n- Buy strong boxes", "A shorter title please.", ["(?m)^- .*movers", "boxes"], []),
+    ("Italian", "Lista della spesa di sabato", "Spesa", "- Latte\n- Uova fresche dal contadino\n- Pane integrale", "Traducila in inglese.", ["(?m)^- .*[Ee]ggs", "[Bb]read"], []),
+]
+
+
 def check(answer, must, mustnot):
     """What's wrong with the answer, if anything."""
     get = lambda label: (re.search(rf"(?m)^(?:CHANGE: *)?{label}:\s*(.*)$", answer) or [None, ""])[1].strip()
@@ -78,32 +95,74 @@ def check(answer, must, mustnot):
     return wrong + [f"has {m}" for m in mustnot if re.search(m, text)]
 
 
+def near(a, b):
+    """How many letters to add, drop or change to make b of a."""
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a):
+        new = [i + 1]
+        for j, y in enumerate(b):
+            new.append(min(new[j] + 1, row[j + 1] + 1, row[j] + (x != y)))
+        row = new
+    return row[-1]
+
+
 def renamed(answer, title, text, change):
     """
-    Applies the answer's RENAME line wherever the model forgot to, as the app does
-    (ChangePrompt.parse): only words that are in the note, to words the author said or spelled out.
+    What the app makes of the answer's corrections (ChangePrompt.pairs and result), without a
+    glossary: applies those it trusts wherever the model forgot to, and if it was only to correct
+    but announced one that can't be trusted, keeps the old text but for them.
     """
-    line = re.search(r"(?m)^(?:RENAME|CHANGE: *CORRECT):(.*)$", answer)
-    if not line:
+    line = re.search(r"(?m)^CHANGE:(.*)$", answer)
+    if not line or "CORRECT" not in line[1]:
         return answer
     head, rest = answer[:line.end()], answer[line.end():]
+    note = title + "\n" + text
+    bare = lambda w: "".join(c for c in w if c.isalnum()).lower()
     # "TransportAmy" for the note's "Transport Amy": spaces don't count
     word = lambda w: r"(?<!\w)" + r"\s*".join(re.escape(c) for c in re.sub(r"\s", "", w)) + r"(?!\w)"
-    joined = re.sub(r"(?<=\b\w)[-. ]+(?=\w\b)", "", change)
-    for pair in line[1].split(","):
-        if "=>" not in pair:
-            continue
-        # Spelled out, "J-O-H-N": written as a word, with the case of the one it replaces
-        old, new = (w.strip().strip("\"'").strip() for w in pair.split("=>", 1))
-        if re.fullmatch(r"\w(?:[-. ]+\w)+", new):
-            spelled, new = new, re.sub(r"[-. ]+", "", new)
-            new = new.upper() if old.isupper() else new[0].upper() + new[1:].lower() if old[:1].isupper() else new.lower()
-            rest = rest.replace(spelled, new)
-        if not old or not new or old.lower() == new.lower():
-            continue
-        if re.search(word(old), title + "\n" + text, re.I) and re.search(word(new), change + "\n" + joined, re.I):
-            rest = re.sub(word(old), lambda _: new, rest, flags=re.I)
-    return head + rest
+    loose = lambda w: r"(?<!\w)" + r"[\W_]*".join(bare(w)) + r"(?!\w)"
+    letters = r"(?<![\w'’])(?:[A-Z](?:[-. ]+[A-Z]){2,}|[a-z](?:[-. ]+[a-z]){2,})(?!\w)"
+    spelled = list({bare(m): re.sub(r"[-. ]+", "", m) for m in re.findall(letters, change)}.values())
+    said = change + "\n" + re.sub(letters, lambda m: re.sub(r"[-. ]+", "", m[0]), change)
+    correct = re.sub(r"\bCORRECT\b\s*:", "", line[1])
+    sides = [x.strip() for x in correct.split("=>")]
+    if len(sides) == 2 and sides[0].count(" ") >= 4 and sides[0] in note:
+        old, new = (x.split() for x in sides)
+        while len(old) > 1 and len(new) > 1 and old[0] == new[0]:
+            old, new = old[1:], new[1:]
+        while len(old) > 1 and len(new) > 1 and old[-1] == new[-1]:
+            old, new = old[:-1], new[:-1]
+        found = [(" ".join(old), " ".join(new))]
+    else:
+        found = re.findall(r"([^,]+?)\s*=>\s*([^,]+)", correct)
+    pairs, guessed = [], False
+    for old, model in ([w.strip().strip("\"'“”").strip() for w in p] for p in found):
+        if old and not re.search(word(old), note, re.I):
+            n, tokens = len(re.split(r"\W+", old)), list(re.finditer(r"\w+", note))
+            close = {bare(w): w for k in range(max(1, n - 1), n + 2) for i in range(len(tokens) - k + 1)
+                     for w in [note[tokens[i].start():tokens[i + k - 1].end()]]
+                     if "\n" not in w and len(bare(old)) >= 4 and near(bare(w), bare(old)) <= len(bare(old)) / 4}
+            old = next(iter(close.values())) if len(close) == 1 and bare(model) not in close else ""
+        new = None
+        if old:
+            s = next((w for w in spelled if bare(w) == bare(model)), None) or (
+                spelled[0] if len(spelled) == 1 and len(found) == 1 and bare(spelled[0]) != bare(old) and not re.search(word(spelled[0]), note, re.I) else None)
+            if s and (model == model.upper() or bare(s) != bare(model)):
+                new = s.upper() if len(old) > 1 and old.isupper() else s[0].upper() + s[1:].lower() if old[0].isupper() else s.lower()
+            elif s or bare(model) and re.search(loose(model), said, re.I):
+                new = model
+            new = None if new == old else new
+        guessed |= new != model and not re.search(r"\d", model)
+        if new:
+            pairs.append((old, new))
+
+    def fix(t):
+        for old, new in pairs:
+            t = re.sub(loose(new) if bare(old) == bare(new) else word(old), lambda _: new, t, flags=re.I)
+        return t
+    if not re.search(r"\b(ADD|REMOVE|REWRITE)\b", line[1]) and (guessed or change.strip() in rest and change.strip() not in text):
+        return f"{head}\nTITLE: {fix(title)}\nNOTE:\n{fix(text)}"
+    return head + fix(rest)
 
 
 def request(language, title, category, text, change):
@@ -111,19 +170,42 @@ def request(language, title, category, text, change):
     return f"The note, in {language}:\nTITLE: {title}\nCATEGORY: {category}\nNOTE:\n{text}\n\nWhat the author says now:\n{change}"
 
 
+# LLM PROMPT: added to a list's request the second time (ChangePrompt.LIST)
+LIST = "\n\nThe note is a list. If the author doesn't want a list, write it as sentences, without \"- \"."
+
+
+def unlist(ask, answer, case):
+    """A list that came back as it was, for a request about the writing: asks again (ChangePrompt.sameList)."""
+    items = lambda t: [x.strip() for x in t.splitlines() if x.strip()]
+    listed = lambda t: bool(items(t)) and all(x.startswith("- ") for x in items(t))
+    note = lambda a: re.split(r"(?m)^NOTE:\s*", a, maxsplit=1)[-1]
+    language, title, category, text, change = case
+    kinds = re.findall(r"\b(?:ADD|REMOVE|CORRECT|REWRITE)\b", (re.search(r"(?m)^CHANGE:(.*)$", answer) or ["", ""])[1])
+    new, old = re.findall(r"\w+", note(answer)), set(re.findall(r"\w+", text))
+    if kinds != ["REWRITE"] or not listed(text) or not listed(note(answer)) or len(items(text)) != len(items(note(answer))) or sum(w in old for w in new) < 0.6 * len(new):
+        return answer
+    again = ask(request(language, title, category, text + LIST, change))
+    there = set(re.findall(r"\w+", note(again).lower()))
+    lost = any(sum(w in there for w in ws) < 0.6 * len(ws) for ws in (re.findall(r"\w+", x.lower()) for x in items(text)) if ws)
+    return answer if lost or any(x.startswith("- ") for x in items(note(again))) else again
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "-v"]
     which = args[2] if len(args) > 2 else "dev"
-    cases = {"dev": DEV, "held": HELD, "new": NEW, "all": DEV + HELD + NEW}[which]
+    cases = {"dev": DEV, "held": HELD, "new": NEW, "lists": LISTS, "all": DEV + HELD + NEW}[which]
     system = open(args[1]).read().strip()
     engine = litert_lm.Engine(args[0], backend=litert_lm.Backend.CPU(), max_num_tokens=4096)
     right = 0
     for i, (language, title, category, text, change, must, mustnot) in enumerate(cases):
-        conv = engine.create_conversation(
-            system_message=system, sampler_config=litert_lm.SamplerConfig(top_k=1, top_p=1.0, temperature=0.0), max_output_tokens=800)
+        def ask(user):
+            conv = engine.create_conversation(
+                system_message=system, sampler_config=litert_lm.SamplerConfig(top_k=1, top_p=1.0, temperature=0.0), max_output_tokens=800)
+            out = "".join(c.get("text", "") for c in conv.send_message(user)["content"]).strip()
+            conv.close()
+            return out
         start = time.time()
-        answer = "".join(c.get("text", "") for c in conv.send_message(request(language, title, category, text, change))["content"]).strip()
-        conv.close()
+        answer = unlist(ask, ask(request(language, title, category, text, change)), (language, title, category, text, change))
         answer = renamed(answer, title, text, change)
         wrong = check(answer, must, mustnot)
         right += not wrong

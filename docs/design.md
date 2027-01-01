@@ -402,7 +402,14 @@ start (`App.recoverInterrupted`).
     about the writing skips it.
   - **The app checks the answer**, which the CHANGE line makes possible. A correction is applied
     everywhere (title, text, tags, to-dos, reminders), if the wrong word is in the note and the
-    right one was said. Title and tags stay unless the request was about the writing; the category
+    right one was said, whatever its hyphens, spaces and capitals. What the author said settles
+    what the model got wrong: letters said one by one win over the word it chose, and are
+    written with the capitals of the word they replace; a word of the glossary is written as there,
+    unless the author now says another. If the wrong word isn't in the note, the one that is nearly
+    the same is meant, if there is only one: spoken corrections are misheard too. When an answer was
+    only to correct and a correction can't be trusted, or the author's sentence got into the note,
+    the model's text isn't used, only the corrections that can. A list that comes back the same
+    after a request about the writing is asked about once more, saying that it may be unwanted. Title and tags stay unless the request was about the writing; the category
     changes only to one that was named. An answer that was to add or correct but lost much of a
     line isn't used: the app corrects the word, or puts the addition at the end as it was said.
   - **Times.** "Tomorrow" counts from when the change was said, not from the note's day. What
@@ -424,6 +431,34 @@ start (`App.recoverInterrupted`).
     another, also with the app closed or after a restart. "Tidy it again" and "Look again for
     to-dos" start from what was said first, so they have the changes done again after.
   - Search by meaning needs nothing: its key is the text, so the note is read again.
+- **Prompts: the decision first, then the work** (LjL's summary, 2027-01-01). When something in the
+  text needs attention, have the model state what it decided on a line of its own before it writes
+  the result: REMINDERS and TODOS before the note, CHANGE before a changed note, HEARD for a
+  misheard word. It attends to it better (research.md §1, §6), and the app can read the line, to check the
+  answer and finish what was done by half. Two cautions: the line can be wrong when the result is
+  right, so act on it only if the two agree; and its form matters (RENAME lines made lists lose
+  items), so try it on the batteries.
+- **A glossary of misheard words** (LjL, plan.md J12). Pairs of what the speech engine writes and
+  what was said: "cloud", "Claude". Not only names.
+  - **Added by a correction, if the user wants.** After a change with a CORRECT line, one short
+    request asks whether the word was misheard or the fact changed (`GlossaryPrompt`). If misheard,
+    the "Note changed" bar offers to remember it. Never silently (LjL agreed): a wrong pair would be
+    asked about in every later note with that word. Settings › Glossary shows them all, to add, change
+    or remove.
+    Words spelled out, or only written another way (a hyphen, capitals), are offered without asking.
+  - **Used inside the tidying request** (LjL's idea, instead of a request of its own). The app looks
+    for the known misheard words in the transcript. Only the pairs found are added to the request, so a
+    long glossary costs nothing, and a note without any is tidied as before. A pair caught this way
+    must have been heard wrong the same way before; a new mishearing needs a new correction.
+  - **The model decides, the app replaces.** The answer starts with a line for each,
+    "HEARD cloud: Claude", before the title. If the note it then writes has the right word, the app
+    corrects any left in the title, text and tags, and what to-dos and reminders are looked for in.
+    If the note kept the word as it was, so does the app, whatever the line says. No blind replacing: most of these words
+    are also real ones.
+  - **Shown under the text**, "“cloud” was heard, “Claude” written", each with Undo, which puts the word back
+    in the text and the items and is kept when the note is tidied again. The transcript stays as heard.
+  - Limits: nothing is replaced with tidying off. In a note long enough to be tidied in parts, the
+    first part decides, and its to-dos are looked for before that.
 - **Editable writing rules, fixed format**: the user can change how notes are written
   (Settings → How notes are written), not the labelled answer format the app parses.
 
@@ -540,7 +575,8 @@ answers a request aloud. Off until the user turns it on in Settings. The steps a
 - **When a request ends.** Once a request's words stop for ~1.5 s (quiet room, as Done's glow
   measures it), it ends by itself; a ring fills round Done during that time, and speaking again
   resets it. A note isn't ended: Done glows as now. (This is also plan.md H3's "Done presses
-  itself in Ask".) As soon as the words look like a request, the language model starts loading,
+  itself in Ask".) What's said to change a note ends the same way (LjL, 2027-01-01): it's short too, and
+  one cut off too early can be undone, which puts its words back in the box. As soon as the words look like a request, the language model starts loading,
   so the answer comes sooner.
 - **What a request gets.** The text goes to search as if typed. A question is answered by
   `Asker` as in the search bar, shown with the notes it cites, and read aloud; a search shows

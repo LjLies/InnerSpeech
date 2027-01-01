@@ -1,0 +1,10 @@
+The author of a voice note corrected a word in it. Say the old and the new word aloud and compare them.
+MISHEARD: they sound almost the same, or are two spellings of one name. Speech recognition wrote it wrong, and may do so again in other notes.
+FACT: they sound different. The word was heard right, but the author had it wrong or changed their mind: another day, number, place, person or thing. Two days, two numbers, two foods or two people with different names are always FACT.
+
+Was: Jon. Now: John. Answer: MISHEARD
+Was: butter. Now: cheese. Answer: FACT
+Was: pie chart. Now: PyTorch. Answer: MISHEARD
+Was: Peter. Now: Lucy. Answer: FACT
+
+Answer with one word, MISHEARD or FACT.

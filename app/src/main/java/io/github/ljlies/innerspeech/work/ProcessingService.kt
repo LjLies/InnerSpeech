@@ -27,6 +27,10 @@ import io.github.ljlies.innerspeech.data.Search
 import io.github.ljlies.innerspeech.ai.NoteModel
 import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.ai.NotePrompt
+import io.github.ljlies.innerspeech.ai.GlossaryPrompt
+import io.github.ljlies.innerspeech.data.Glossary
+import io.github.ljlies.innerspeech.data.Replaced
+import io.github.ljlies.innerspeech.data.Words
 import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Doable
 import io.github.ljlies.innerspeech.data.Note
@@ -269,7 +273,7 @@ class ProcessingService : Service() {
             else !it.understood && it.stage == note.stage
         }) {
             try {
-                Understand.run(this, store, model, note, expand, initial)
+                Understand.run(this, store, model, note.copy(transcript = note.corrected), expand, initial)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -322,21 +326,25 @@ class ProcessingService : Service() {
                 // Starter topics are labels in the app's language, whatever the note's (one set of
                 // categories for someone who speaks two languages)
                 val starterLanguage = resources.configuration.locales[0].getDisplayLanguage(Locale.ENGLISH)
-                val request = NotePrompt.user(parts.first(), categories, language, starterLanguage)
-                val first = NotePrompt.parse(
-                    model.generate(NotePrompt.system(style, counts = counting), request, Timings.Kind.TIDY) { text ->
-                        val d = NotePrompt.draft(text)
-                        if (counting && !published && d.reminders != null && d.todos != null) {
-                            store.update(note.id) { if (it.understood) it else it.counted(d.reminders, d.todos) }
-                            published = true
-                        }
-                        _work.value = Work(note.id, Work.Step.TIDYING, d.title, d.body)
-                    },
-                    categories,
-                )
+                // Words in it that the speech engine has written before for others: the model says
+                // which were meant, before it writes the note with them
+                val misheard = Glossary.of(store.glossary.value, parts.first(), note.replaced)
+                val request = NotePrompt.user(parts.first(), categories, language, starterLanguage) + GlossaryPrompt.hint(misheard)
+                val answer = model.generate(NotePrompt.system(style, counts = counting), request, Timings.Kind.TIDY) { text ->
+                    val d = NotePrompt.draft(if (misheard.isEmpty()) text else GlossaryPrompt.withoutDecisions(text))
+                    if (counting && !published && d.reminders != null && d.todos != null) {
+                        store.update(note.id) { if (it.understood) it else it.counted(d.reminders, d.todos) }
+                        published = true
+                    }
+                    _work.value = Work(note.id, Work.Step.TIDYING, d.title, d.body)
+                }
+                val parsed = NotePrompt.parse(if (misheard.isEmpty()) answer else GlossaryPrompt.withoutDecisions(answer), categories)
+                val replaced = GlossaryPrompt.replaced(answer, parsed.title + "\n" + parsed.body, parts.first(), misheard)
+                fun right(text: String) = replaced.fold(text) { t, r -> Words.replace(t, r.heard, r.right) }
+                val first = parsed.let { p -> p.copy(title = right(p.title), body = right(p.body), tags = p.tags.map(::right)) }
                 val body = StringBuilder(first.body)
                 for (part in parts.drop(1)) {
-                    val text = model.generate(NotePrompt.systemContinuation(style), NotePrompt.userContinuation(part, language), Timings.Kind.TIDY_PART) { text ->
+                    val text = model.generate(NotePrompt.systemContinuation(style), NotePrompt.userContinuation(right(part), language), Timings.Kind.TIDY_PART) { text ->
                         _work.value = Work(
                             note.id, Work.Step.TIDYING, first.title, body.toString() + "\n\n" + NotePrompt.cleanBody(text, part = true),
                         )
@@ -350,6 +358,7 @@ class ProcessingService : Service() {
                         title = first.title, body = body.toString().trim(),
                         category = first.category.ifBlank { it.category }, tags = first.tags,
                         stage = if (counting) it.stage else Stage.DONE, tidied = true, problem = null,
+                        replaced = it.replaced.filter { r -> r.undone } + replaced.map { r -> Replaced(r.heard, r.right) },
                     )
                 }
                 if (counting && written != null) {
@@ -451,6 +460,7 @@ class ProcessingService : Service() {
                 it.copy(
                     stage = if (transcribe) Stage.TRANSCRIBING else Stage.TIDYING, problem = null, tidied = false,
                     understood = it.understood && !transcribe,
+                    replaced = if (transcribe) emptyList() else it.replaced,
                 )
             }
             start(context)

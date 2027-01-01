@@ -2,8 +2,7 @@
 
 Voice notes for a memory that needs help: summon the app, speak at once, and it keeps the
 recording, writes down what you said, gives it a title and a category, and tidies it into a
-readable note you can search for later. Everything runs on the phone (Android, English and
-Italian).
+readable note you can search for later. Everything runs on the phone.
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="The notes, with search and categories" width="200">
@@ -12,13 +11,19 @@ Italian).
   &nbsp;<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="A question answered from the notes" width="200">
 </p>
 
+## Installing
+
+- **F-Droid:** add the [LjL-Droid](https://github.com/LjLies/LjL-Droid) repository. Versions with
+  a hyphen in their number are betas, offered only with "unstable updates" on.
+- **APK:** from the [releases](https://github.com/LjLies/InnerSpeech/releases).
+
 ## How it works
 
 1. **Speak at once.** The "New note" launcher shortcut and the Quick Settings tile start
    recording straight away (opening the app can too, with a setting); opening the app normally
    shows the notes. Audio is queued
    from the first moment, so nothing is lost while the speech engine gets ready.
-2. **Recorded and written down together.** The recording is saved (WAV, crash-proof) while a
+2. **Recorded and written down together.** The recording is saved while a
    speech app on the phone transcribes it live, through Android's speech recognition API
    (`EXTRA_AUDIO_SOURCE`, Android 13+) or the Open Transcribe interface. If the live transcription
    falls short, or no engine is set up yet, the recording is transcribed from its file later.
@@ -48,23 +53,21 @@ Italian).
   - or an **Open Transcribe** app: [Scrib](https://f-droid.org/packages/org.scrib.transcriber/), or
     [Anti-Vocale](https://f-droid.org/packages/com.antivocale.app/) with its Open Transcribe option
     turned on.
-- For tidying: the Gemma 4 E2B model, 2.6 GB, downloaded on request from Hugging Face (pinned
-  revision, SHA-256 checked); about 1.6 GB of memory while it works. The instructions it follows
+- For tidying: the Gemma 4 E2B model, 2.6 GB, downloaded on request from Hugging Face; about 1.6 GB of memory while it works. The instructions it follows
   can be changed in Settings.
 - For search by meaning: EmbeddingGemma 2 (165 MB), downloaded the same way.
-- A 64-bit phone (arm64 or x86_64; LiteRT-LM has no 32-bit build), Android 8+.
+- A 64-bit phone (arm64 or x86_64), Android 8+.
 
-## Installing
+## Good to know
 
-- **F-Droid:** add the [LjL-Droid](https://github.com/LjLies/LjL-Droid) repository. Versions with
-  a hyphen in their number are betas, offered only with "unstable updates" on.
-- **APK:** from the [releases](https://github.com/LjLies/InnerSpeech/releases).
-
-## Documentation
-
-- [docs/research.md](docs/research.md): what was checked before building it (speech APIs, Open
-  Transcribe implementations, models and their licences, LiteRT-LM vs llama.cpp, measurements).
-- [docs/design.md](docs/design.md): how the app is put together, and what's next.
+- **Permissions:** the microphone, to record; notifications and exact alarms, for reminders, which
+  are set again after a reboot.
+- **What is sent where:** recordings and notes stay on the phone. The only network use is
+  downloading the models from Hugging Face, when you ask for it, which shows Hugging Face your IP
+  address.
+- The titles, tidy text, to-dos, reminders and answers come from a small model and can be wrong:
+  the transcript and the recording stay next to them, and every reminder shows the words its
+  time was worked out from.
 
 ## Building
 
@@ -74,6 +77,12 @@ Italian).
 
 Unit tests: `./gradlew testDebugUnitTest`. Screens rendered to PNGs (Robolectric):
 `./gradlew testDebugUnitTest --tests '*ScreenshotTest*' -Pscreenshots=DIR`.
+
+## For contributors
+
+- [docs/research.md](docs/research.md): what was checked before building it (speech APIs, Open
+  Transcribe implementations, models and their licences, LiteRT-LM vs llama.cpp, measurements).
+- [docs/design.md](docs/design.md): how the app is put together, and what's next.
 
 ## Licence
 

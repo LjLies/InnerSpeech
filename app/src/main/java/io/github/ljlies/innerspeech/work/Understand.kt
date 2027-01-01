@@ -114,15 +114,17 @@ object Understand {
     /**
      * The language to name for [note]: its own words' language, as the identifier tells it,
      * weighed by how much the person uses each language; if it isn't sure, the speech setting's; then the
-     * language of most of the other notes; then the phone's. Never none.
+     * language of most of the other notes; then the phone's. Never none. [orElse]: one that comes
+     * before the setting's, for a few words about a note whose language is known.
      */
-    fun languageOf(context: Context, store: NoteStore, note: Note): String {
+    fun languageOf(context: Context, store: NoteStore, note: Note, orElse: String? = null): String {
         val setting = Settings(context).noteLanguage
         val phone = phoneLanguages(context)
         Language.load(context)
         val others = store.notes.value.filter { it.id != note.id }.sortedByDescending { it.created }.map { it.transcript }
         val usage = Language.usage(others, setting, phone)
         return Language.of(note.transcript, usage)
+            ?: orElse
             ?: Language.name(setting)
             ?: Language.usual(others, usage)
             ?: phone[0].getDisplayLanguage(java.util.Locale.ENGLISH)
@@ -245,7 +247,7 @@ object Understand {
     /** Whether InTime reads [language] (null: not known, so it tries all of its own). */
     fun readsLanguage(language: String?): Boolean = language == null || language in IN_TIME
 
-    private fun readTimes(transcript: String, language: String?, said: LocalDateTime): Reading? {
+    internal fun readTimes(transcript: String, language: String?, said: LocalDateTime): Reading? {
         val code = if (language == null) null else IN_TIME[language] ?: return null
         return InTime.analyse(transcript, code, said)
     }
@@ -336,7 +338,7 @@ object Understand {
     private fun asSlept(p: intime.Parts, said: LocalDateTime, night: Night.Window): intime.Parts =
         if (p.day == "tomorrow" && night.notSleptYet(said)) p.copy(day = "today") else p
 
-    private fun asSlept(f: When.Fields, said: LocalDateTime, night: Night.Window): When.Fields =
+    internal fun asSlept(f: When.Fields, said: LocalDateTime, night: Night.Window): When.Fields =
         if (f.daysLater == 1 && f.weeksLater == 0 && night.notSleptYet(said)) f.copy(daysLater = 0) else f
 
     private fun saidAt(note: Note): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(note.created), ZoneId.systemDefault())
@@ -463,5 +465,5 @@ object Understand {
         store.update(note.id) { it.copy(choices = emptyList()) }
     }
 
-    private fun String.capitalized() = replaceFirstChar { it.titlecase() }
+    internal fun String.capitalized() = replaceFirstChar { it.titlecase() }
 }

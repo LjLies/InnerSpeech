@@ -20,7 +20,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import io.github.ljlies.innerspeech.data.TextDiff
 
 /** A line of a note, as [parseNote] reads it. */
 sealed interface NoteLine {
@@ -48,18 +50,37 @@ fun parseNote(text: String): List<NoteLine> {
     return out
 }
 
-/** **bold** spans. */
-private fun inline(text: String): AnnotatedString = buildAnnotatedString {
+/** **bold** spans, and the marks of [TextDiff] for what a change added and removed. */
+private fun inline(text: String, added: SpanStyle, removed: SpanStyle): AnnotatedString = buildAnnotatedString {
+    var mark: SpanStyle? = null
+    fun marked(part: String) {
+        var from = 0
+        for (i in 0..part.length) {
+            val c = part.getOrNull(i)
+            if (c != null && c !in TextDiff.ADDED..TextDiff.REMOVED_END) continue
+            val piece = part.substring(from, i)
+            mark?.let { withStyle(it) { append(piece) } } ?: append(piece)
+            from = i + 1
+            if (c != null) mark = when (c) {
+                TextDiff.ADDED -> added
+                TextDiff.REMOVED -> removed
+                else -> null
+            }
+        }
+    }
     val parts = text.split("**")
     parts.forEachIndexed { i, part ->
-        if (i % 2 == 1 && i < parts.size - 1) withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(part) }
-        else append(part)
+        if (i % 2 == 1 && i < parts.size - 1) withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { marked(part) }
+        else marked(part)
     }
 }
 
 @Composable
 fun NoteText(text: String, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.bodyLarge
+    val added = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+    val removed = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant, textDecoration = TextDecoration.LineThrough)
+    fun inline(text: String) = inline(text, added, removed)
     SelectionContainer(modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             for (line in parseNote(text)) when (line) {

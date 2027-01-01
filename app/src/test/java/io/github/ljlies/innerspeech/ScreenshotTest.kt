@@ -15,14 +15,19 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
+import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.Reminder
 import io.github.ljlies.innerspeech.data.Stage
+import io.github.ljlies.innerspeech.data.TextDiff
 import io.github.ljlies.innerspeech.record.RecordingState
 import io.github.ljlies.innerspeech.ui.AboutScreen
+import io.github.ljlies.innerspeech.ui.ChangeBar
+import io.github.ljlies.innerspeech.ui.ChangeBarActions
 import io.github.ljlies.innerspeech.ui.InnerSpeechTheme
 import io.github.ljlies.innerspeech.ui.InstructionsScreen
 import io.github.ljlies.innerspeech.ui.NoteScreen
+import io.github.ljlies.innerspeech.ui.NoteText
 import io.github.ljlies.innerspeech.ui.NotesScaffold
 import io.github.ljlies.innerspeech.ui.RecordScreen
 import io.github.ljlies.innerspeech.ui.SettingsScreen
@@ -446,5 +451,36 @@ class ScreenshotTest {
         fg.draw(canvas)
         File(dir!!).mkdirs()
         File(dir, "icon.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private val said = "It's on Thursday, and her name is Sarah with an h"
+    private val dentist = Note(
+        id = 1, created = now - 26 * hour, durationMs = 14_000, stage = Stage.DONE, tidied = true, title = "Dentist appointment", category = "Health",
+        transcript = "I have the dentist on Wednesday at three pm", body = "The dentist is on Wednesday at 15:00, in Via Roma. Sara said to bring the old X-rays.",
+    )
+
+    private fun changeBar(name: String, change: Change?, draft: String = "") = shoot(name) {
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(top = 24.dp)) {
+            val shown = change?.before?.let { TextDiff.marked(it.body, change.after!!.body) } ?: dentist.body
+            NoteText(shown, androidx.compose.ui.Modifier.padding(20.dp))
+            ChangeBar(change, draft, {}, enabled = true, undoable = true, actions = ChangeBarActions({}, {}, {}, {}, {}))
+        }
+    }
+
+    @Test fun changeBox() = changeBar("10_change_box", null)
+
+    @Test fun changeTyped() = changeBar("10_change_typed", null, said)
+
+    @Test fun changeWorking() = changeBar("10_change_working", Change(1, 1, now, said))
+
+    @Test fun changeUnchanged() = changeBar("10_change_unchanged", Change(1, 1, now, said, state = Change.State.UNCHANGED))
+
+    @Test fun changeDone() {
+        val reminder = Reminder(1, 1, "Dentist", now + 20 * hour)
+        val before = Change.Snapshot.of(dentist, emptyList(), listOf(reminder))
+        val after = Change.Snapshot.of(
+            dentist.copy(body = "The dentist is on Thursday at 15:00, in Via Roma. Sarah said to bring the old X-rays."), emptyList(), listOf(reminder.copy(at = now + 44 * hour)),
+        )
+        changeBar("10_change_done", Change(1, 1, now, said, state = Change.State.DONE, before = before, after = after))
     }
 }

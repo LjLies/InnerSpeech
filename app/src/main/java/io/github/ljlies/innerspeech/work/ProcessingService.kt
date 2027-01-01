@@ -27,6 +27,7 @@ import io.github.ljlies.innerspeech.data.Search
 import io.github.ljlies.innerspeech.ai.NoteModel
 import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.ai.NotePrompt
+import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Doable
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
@@ -60,7 +61,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 data class Work(
     val noteId: Long, val step: Step, val title: String = "", val body: String = "",
 ) {
-    enum class Step { TRANSCRIBING, LOADING_MODEL, UNDERSTANDING, TIDYING }
+    enum class Step { TRANSCRIBING, LOADING_MODEL, UNDERSTANDING, TIDYING, CHANGING }
 }
 
 /** A swipe finishes the card in the store. Cancel just the child doing inference, not the queue. */
@@ -144,10 +145,20 @@ class ProcessingService : Service() {
         val store = store
         // Notes that can't move on now (no engine, an error): left for the next run
         val skipped = mutableSetOf<Long>()
+        val stuck = mutableSetOf<Long>()
         while (true) {
             val notes = store.notes.value
             fun next(stage: Stage) = notes.firstOrNull { it.stage == stage && it.id !in skipped }
-            val note = next(Stage.TRANSCRIBING) ?: next(Stage.TIDYING) ?: return
+            val note = next(Stage.TRANSCRIBING) ?: next(Stage.TIDYING)
+            if (note == null) {
+                // What was said about notes already written, oldest first; each step by itself, so
+                // that a new note doesn't wait for more than one
+                val change = store.changes.value.firstOrNull { c ->
+                    c.waiting && c.id !in stuck && notes.any { it.id == c.noteId && it.stage == Stage.DONE }
+                } ?: return
+                if (!Timings.about(Timings.About(listOf(change.noteId))) { change(store, change) }) stuck += change.id
+                continue
+            }
             // Not while it's still being recorded
             if (RecordingService.state.value.noteId == note.id) {
                 skipped += note.id
@@ -207,6 +218,48 @@ class ProcessingService : Service() {
             store.update(note.id) { it.copy(problem = e.message ?: e.toString()) }
             false
         }
+    }
+
+    /** Takes [change] one step on; false if it can't move now. */
+    private suspend fun change(store: NoteStore, change: Change): Boolean {
+        if (change.state == Change.State.TRANSCRIBING) {
+            val engine = Engines.find(this, Settings(this).engine)
+            val file = store.audioFile(change)?.takeIf { it.exists() }
+            if (engine == null && file != null) return false
+            _work.value = Work(change.noteId, Work.Step.CHANGING)
+            val text = try {
+                if (engine == null || file == null) "" else Engines.open(this, engine).transcribeFile(file, Settings(this).noteLanguage.ifBlank { null }) {}.text
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Transcribing a change failed", e)
+                store.updateChange(change.id) { it.copy(state = Change.State.FAILED, problem = e.message ?: e.toString()) }
+                return true
+            }.ifBlank { change.text }
+            store.updateChange(change.id) {
+                if (text.isBlank()) it.copy(state = Change.State.FAILED, problem = getString(R.string.change_nothing_heard))
+                else it.copy(text = text, state = Change.State.WAITING)
+            }
+            return true
+        }
+        if (!Model.writer(this).installed(this)) return false
+        _work.value = Work(change.noteId, Work.Step.CHANGING)
+        try {
+            LoadedModel.use(this) { model ->
+                if (change.state == Change.State.WAITING) Changing.text(this, store, model, change) { title, body ->
+                    _work.value = Work(change.noteId, Work.Step.CHANGING, title, body)
+                } else Changing.items(this, store, model, change)
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // Throwable: as in tidy(), a model that can't load
+            Log.e(TAG, "Changing a note failed", e)
+            // The text is already changed: only its items weren't looked at
+            if (change.state == Change.State.ITEMS) Changing.finish(store, change.id)
+            else store.updateChange(change.id) { it.copy(state = Change.State.FAILED, problem = e.message ?: e.toString()) }
+        }
+        return true
     }
 
     private suspend fun extract(store: NoteStore, model: NoteModel, note: Note, expand: Boolean = false, initial: Doable? = null): Boolean {
@@ -393,6 +446,7 @@ class ProcessingService : Service() {
          */
         fun redo(context: Context, noteId: Long, transcribe: Boolean) {
             if (transcribe) context.store.clearActions(noteId)
+            context.store.repeatChanges(noteId, items = false)
             context.store.update(noteId) {
                 it.copy(
                     stage = if (transcribe) Stage.TRANSCRIBING else Stage.TIDYING, problem = null, tidied = false,
@@ -414,6 +468,7 @@ class ProcessingService : Service() {
         /** Looks again for to-dos, reminders and things done, forgetting what was found before. */
         fun understandAgain(context: Context, noteId: Long) {
             context.store.clearActions(noteId)
+            context.store.repeatChanges(noteId, items = true)
             Reminders.clearUnderstood(context, noteId)
             context.store.update(noteId) { it.copy(stage = Stage.TIDYING, problem = null, understood = false) }
             start(context)
@@ -425,6 +480,8 @@ class ProcessingService : Service() {
             val canTranscribe by lazy { Engines.find(context, Settings(context).engine) != null }
             val waiting = context.store.notes.value.any {
                 it.stage == Stage.TIDYING || (it.stage == Stage.TRANSCRIBING && canTranscribe)
+            } || context.store.changes.value.any {
+                if (it.state == Change.State.TRANSCRIBING) canTranscribe else it.waiting && Model.writer(context).installed(context)
             }
             if (!waiting && !(indexing(context) && context.store.needingVectors(Search::key).isNotEmpty())) return
             runCatching {

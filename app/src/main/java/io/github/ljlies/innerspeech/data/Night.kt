@@ -3,6 +3,7 @@
 
 package io.github.ljlies.innerspeech.data
 
+import intime.Parts
 import java.time.LocalDateTime
 import java.time.LocalTime
 
@@ -27,6 +28,13 @@ object Night {
             // "tomorrow" is tomorrow (LjL's log, 20 December: said at 11:16, set for today)
             return t in this && (start > end || start <= SLEPT_BY) && t < end && t < SLEPT_BY
         }
+
+        /**
+         * "Tomorrow" said in the night, before it ends: the day that starts after sleeping, which is
+         * already today's date (docs/plan.md G3; LjL's log, 12 December).
+         */
+        fun asSlept(p: Parts, said: LocalDateTime): Parts =
+            if (p.day == "tomorrow" && notSleptYet(said)) p.copy(day = "today") else p
 
         companion object {
             val DEFAULT = Window(LocalTime.of(23, 0), LocalTime.of(7, 0))

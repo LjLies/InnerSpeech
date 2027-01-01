@@ -130,9 +130,13 @@ start (`App.recoverInterrupted`).
   which was asked about. "On Monday" can be the last or the next one: both are given, marked as
   already past or still to come. At most 10 reminders for each and 10 notes in all; of more, the
   notes the search found, then the nearest to now, and the heading says how many there are. If the answer isn't
-  there, the question goes on as any other, and the card says so. The same when nothing was due or
-  written then, but the request says that too, so that notes from other days aren't taken for that
-  time's. That there's nothing is known before Gemma starts, so the card says it at once, with the
+  there, the question goes on as any other, and the card says so. When nothing was due or
+  written then, Gemma is first asked only whether the question is about what there is at that time: if so, the
+  answer is that there's nothing. Otherwise ("what could I cook tomorrow?") it goes on, the request says that
+  the time is empty, and notes whose own words name other days and not that one are left out
+  (`NamedDays`), since Gemma takes an old note's "tomorrow" for the question's (research.md §7).
+  In the notes given to an ordinary question, the date follows a day named by other words
+  ("tomorrow (Monday 21 December 2026)"). "Tomorrow" asked in the night is the day already begun, as in a note. That there's nothing is known before Gemma starts, so the card says it at once, with the
   dates and no lines (LjL: charts of nothing, months away, are odd).
   Of the last and the next one, the one with nothing in it isn't shown, nor given to Gemma, unless it's the next and the
   closer ("Fri, 25 Dec: nothing", when only last Friday has something).

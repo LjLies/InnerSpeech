@@ -1877,6 +1877,37 @@ reminders, all of one day; given 10 from across the week, three were, from all s
 did I have to do last week?" is answered from the notes either way. Not adopted (LjL): for what's
 to come, the closest reminders are the safe choice, and the card says that there are more.
 
+**Old notes that say "tomorrow"** (LjL's log, 29 December; `tools/ask_other_days_test.py`, 1
+January 2027, LiteRT-LM 0.21.0): "What do I have to do tomorrow?" was answered with "buy shoes
+tomorrow", said nine days earlier. Nothing was due or written then, and the request said so, but
+Gemma took the notes' "tomorrow" for the question's. On invented notes of the same kind it did in
+all 12 questions tried. What was tried on those 12:
+
+- the date after the word, "tomorrow (Monday 21 December 2026)": 0 right; the same with "past": 0;
+- the date instead of the word: 0; also without the time's words in the search: 1;
+- leaving out the notes that name other days: 9. The rest offer notes that name no day ("a gift for
+  Giulia") as things to do;
+- asking first, in a request of its own, whether the question only asks what there is at that time: 10;
+- both (adopted): 11.
+
+| Questions | before | now |
+| --- | --- | --- |
+| nothing there: tried / held out | 0 of 12 / 1 of 11 | 11 / 9 |
+| nothing there: `ask_range_test.py`'s "empty" / "empty-held-out" | 5 of 7 / 5 of 7 | 7 / 7 |
+| a time named for something else ("what could I cook tomorrow?"), all sets | 16 of 17 | 17 |
+| no time named: when something in a note was to be | 0 of 11 | 9 |
+| no time named: other facts | 6 of 6 | 6 |
+
+The last two rows are the date after the word, which does fix "when did I want to buy shoes?"
+("tomorrow"). `tools/ask_topic_test.py` passes 35 of 39 with it and without. The yes/no question alone was wrong on 1
+of 29 questions about something else ("What's the door code I need tomorrow?"), which would be told that
+there's nothing. It took about 0.3 s on the test machine; on a phone, its instructions have to be read the first time. A
+note's reminders aren't used to tell its day: a note about a meeting isn't about the day of its
+reminder ("what did we decide to move to March?" lost its note that way).
+
+**"Tomorrow" asked after midnight**: that question came at 00:28 and was read as the 30th, while a note's
+"tomorrow" at that hour is the 29th (section 6), when two reminders were due. Now the same.
+
 ## 8. Being the phone's assistant
 
 *2026-12-14, AOSP source (`PermissionController` `roles.xml` and `AssistantRoleBehavior`,

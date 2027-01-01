@@ -278,7 +278,7 @@ object Understand {
         // said about the past ("ieri alle 5") and not only how long ("per mezz'ora")
         val pick = reading.times
             .filter { !it.past && !it.parts.copy(duration = null).isEmpty }
-            .mapNotNull { t -> InTime.resolve(asSlept(t.parts, said, night), said).start?.let { t to it } }
+            .mapNotNull { t -> InTime.resolve(night.asSlept(t.parts, said), said).start?.let { t to it } }
             .maxByOrNull { it.first.score }
         val all = reading.times.joinToString("\n") { t -> "${t.parts.toJson()}  \"${t.matchedText(transcript)?.trim()}\"" }
         Timings.record(Timings.Kind.TIME, started, sent = transcript, answer = if (pick == null) "{}\n$all".trim() else "${pick.second}\n$all")
@@ -303,7 +303,7 @@ object Understand {
         val words = snippets.sortedBy { it.first }.joinToString(" · ") { it.second }
         if (request == null || anchor == null) return Found(fallback, words, "{}", check = true, advance = true)
 
-        val parts = asSlept(anchor.parts.copy(duration = null, until = null), said, night)
+        val parts = night.asSlept(anchor.parts.copy(duration = null, until = null), said)
         val relative = Parts(inSpan = request.offset, anchor = parts).toJson()
         val event = InTime.resolve(parts, said).start
             ?: return Found(fallback, words, relative, check = true, advance = true)
@@ -331,13 +331,7 @@ object Understand {
         return Found(alarm.toLocalDateTime(), words, relative, Night.Said.EXPLICIT, advance = true, instant = alarm.toInstant())
     }
 
-    /**
-     * "Tomorrow" said in the night, before it ends: the day that starts after sleeping, which is
-     * already today's date (docs/plan.md G3; LjL's log, 12 December).
-     */
-    private fun asSlept(p: intime.Parts, said: LocalDateTime, night: Night.Window): intime.Parts =
-        if (p.day == "tomorrow" && night.notSleptYet(said)) p.copy(day = "today") else p
-
+    /** [Night.Window.asSlept], for the model's fields. */
     internal fun asSlept(f: When.Fields, said: LocalDateTime, night: Night.Window): When.Fields =
         if (f.daysLater == 1 && f.weeksLater == 0 && night.notSleptYet(said)) f.copy(daysLater = 0) else f
 

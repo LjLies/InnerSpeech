@@ -361,6 +361,12 @@ start (`App.recoverInterrupted`).
   are what the app is for. Alarms follow the table (`Reminders.follow`), so editing or deleting a
   reminder anywhere is enough; a restart, a time change or an update only needs the process to
   start, and reminders whose time passed meanwhile ring then.
+- **The notes list can be sorted** (`NoteOrder`; LjL, 2027-01-01, to find recordings where the
+  microphone was left on): newest, oldest, longest or shortest recording first, or by title. By
+  length rather than file size: it's already on the card, and the size follows from it, since
+  recordings are all compressed alike. The button is filled while the order isn't the usual one,
+  and a new note brings back newest first, or it would be lost among the others. The order isn't
+  kept when the app is closed. Search results are sorted within their two groups.
 - **The app opens to the notes**: recording on open is a setting, off by default; the launcher
   shortcut and the Quick Settings tile record at once.
 - **Speech apps suggested by fit** (Scrib, Marmalade, Anti-Vocale), each opening its page in an

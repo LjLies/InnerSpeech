@@ -446,7 +446,8 @@ The review of Codex's PRs (research.md §6 "Codex's PRs on the wide battery") le
   the times. It might one day let InTime serve more languages.
 - More downloadable models (Ministral 3 3B, Phi-4-mini): per-model entries and checksums, and
   Settings made general (~40–60k tokens of work). Easier with llama.cpp (H6).
-- Sorting the notes list: a sort button next to the settings cogwheel.
+- ~~Sorting the notes list: a sort button next to the settings cogwheel~~ — built (2027-01-01,
+  design.md). By last change isn't there: the notes don't store when they were edited.
 - Release build: `-dontobfuscate` for reproducible F-Droid builds.
 - Following the recording, exactly: forced alignment with a small CTC model, our own optional
   recognition, or proposing a word-timing callback for Open Transcribe (from D).

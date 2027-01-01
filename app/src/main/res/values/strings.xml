@@ -489,6 +489,7 @@
     <string name="timings_change_items">Changing a note\'s to-dos and reminders</string>
     <string name="close">Close</string>
     <string name="timings_learn">Was a corrected word misheard?</string>
+    <string name="timings_applied">What became of a correction</string>
     <string name="glossary">Glossary</string>
     <string name="glossary_none">Words that are often misheard: none yet</string>
     <plurals name="glossary_count">

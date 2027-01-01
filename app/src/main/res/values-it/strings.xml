@@ -499,6 +499,7 @@
     <string name="timings_change_items">Modifica di cose da fare e promemoria di una nota</string>
     <string name="close">Chiudi</string>
     <string name="timings_learn">Una parola corretta era stata capita male?</string>
+    <string name="timings_applied">Com\'è finita una correzione</string>
     <string name="glossary">Glossario</string>
     <string name="glossary_none">Parole che spesso vengono capite male: ancora nessuna</string>
     <plurals name="glossary_count">

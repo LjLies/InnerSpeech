@@ -220,4 +220,5 @@ def main():
         print(f"{way}: misheard {score[True][0]} of {score[True][1]} put right, meant {score[False][0]} of {score[False][1]} kept, {secs / len(cases):.1f} s each", flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

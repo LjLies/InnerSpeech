@@ -35,6 +35,12 @@
     <!-- Notes list -->
     <string name="speak">Parla</string>
     <string name="all_notes">Tutte</string>
+    <string name="sort">Ordina le note</string>
+    <string name="sort_newest">Prima le più recenti</string>
+    <string name="sort_oldest">Prima le più vecchie</string>
+    <string name="sort_longest">Prima le registrazioni più lunghe</string>
+    <string name="sort_shortest">Prima le registrazioni più brevi</string>
+    <string name="sort_title">Titolo, dalla A alla Z</string>
     <string name="search_hint">Interroga le note</string>
     <string name="search_clear">Cancella la ricerca</string>
     <string name="search_voice">Cerca a voce</string>
@@ -341,6 +347,7 @@
     <string name="timings_dictate">Fine della trascrizione dal vivo</string>
     <string name="timings_transcribe">Trascrizione di una registrazione</string>
     <string name="timings_index">Indicizzazione di una nota</string>
+    <string name="timings_compress">Compressione delle registrazioni</string>
     <string name="timings_time">Lettura dell\'ora di un promemoria</string>
     <string name="timings_bench">Test di velocità</string>
     <string name="timings_compare">Confronto tra CPU e GPU</string>
@@ -484,4 +491,38 @@
         <item quantity="many">Ascolta e scegli: ne restano %d</item>
         <item quantity="other">Ascolta e scegli: ne restano %d</item>
     </plurals>
+    <string name="change_hint">Aggiungi o correggi…</string>
+    <string name="change_speak">Di\' cosa aggiungere o correggere</string>
+    <string name="change_send">Invia</string>
+    <string name="change_recording">Su “%1$s”</string>
+    <string name="change_done">Nota modificata</string>
+    <string name="change_unchanged">L\'assistente non ha trovato niente da cambiare.</string>
+    <string name="change_too_long">Questa nota è troppo lunga perché l\'assistente la modifichi.</string>
+    <string name="change_failed">Non è stato possibile modificare la nota: %1$s</string>
+    <string name="change_nothing_heard">non si è sentito niente</string>
+    <string name="change_add_as_text">Aggiungi come testo</string>
+    <string name="change_moved">%1$s: %2$s → %3$s</string>
+    <string name="timings_change">Modifica di una nota</string>
+    <string name="timings_change_items">Modifica di cose da fare e promemoria di una nota</string>
+    <string name="close">Chiudi</string>
+    <string name="timings_learn">Una parola corretta era stata capita male?</string>
+    <string name="timings_applied">Com\'è finita una correzione</string>
+    <string name="glossary">Glossario</string>
+    <string name="glossary_none">Parole che spesso vengono capite male: ancora nessuna</string>
+    <plurals name="glossary_count">
+        <item quantity="one">%1$d parola che spesso viene capita male</item>
+        <item quantity="many">%1$d parole che spesso vengono capite male</item>
+        <item quantity="other">%1$d parole che spesso vengono capite male</item>
+    </plurals>
+    <string name="glossary_desc">Quando in una nuova nota c\'è una di queste parole capite male, l\'assistente decide quale parola intendevi. Dopo che correggi una nota, propone di ricordare qui la parola.</string>
+    <string name="glossary_heard_as">Capita come “%1$s”</string>
+    <string name="glossary_add">Aggiungi una parola</string>
+    <string name="glossary_edit">Modifica una parola</string>
+    <string name="glossary_remove">Togli dal glossario</string>
+    <string name="glossary_heard">Capita come</string>
+    <string name="glossary_right">Quello che dici</string>
+    <string name="glossary_offer">La prossima volta che si sente “%1$s”, considerare “%2$s”?</string>
+    <string name="glossary_remember">Ricorda</string>
+    <string name="glossary_remembered">Nel glossario: “%1$s” può essere “%2$s”</string>
+    <string name="glossary_replaced">Sentito “%1$s”, scritto “%2$s”</string>
 </resources>

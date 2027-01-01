@@ -1,0 +1,107 @@
+--- [0] Il budget è cinquemila, non quattromila. ok (4.4 s)
+    RENAME: 4.000 euro => cinquemila euro
+    TITLE: Riunione con Federica
+    CATEGORY: Lavoro
+    TAGS: budget, consegna, preventivo
+    NOTE:
+    Federica ha detto che il budget è cinquemila euro e che la consegna è a fine febbraio. Devo mandarle il preventivo.
+--- [1] And The Dispossessed by Le Guin. WRONG: missing Piranesi; has (?m)^[-*] And  (3.8 s)
+    RENAME: Piranesi => Piranesi, And The Dispossessed => And The Dispossessed
+    TITLE: Books to read
+    CATEGORY: Ideas
+    TAGS: books, reading
+    NOTE:
+    - The Remains of the Day
+    - And The Dispossessed by Le Guin
+    - Middlemarch
+--- [2] Anzi, viene di pomeriggio. WRONG: missing martedì (3.7 s)
+    RENAME: martedì => pomeriggio
+    TITLE: Appuntamento con l'idraulico
+    CATEGORY: Casa
+    TAGS: idraulico, perdita, costo
+    NOTE:
+    L'idraulico viene di pomeriggio per la perdita in bagno. Costa circa 80 euro.
+--- [3] I meant Claude, the AI, every time it says cloud. ok (3.4 s)
+    RENAME: cloud => Claude
+    TITLE: App ideas for Claude
+    CATEGORY: App coding
+    TAGS: app ideas, Claude, testing
+    NOTE:
+    Ask Claude to check whether the Claude session can build the app. Claude said that the tests pass.
+--- [4] Potrebbe essere ambientato in Sardegna, vicino a Capo Caccia. ok (4.6 s)
+    RENAME: none
+    TITLE: Idea per il racconto
+    CATEGORY: Idee
+    TAGS: racconto, Sardegna, faro
+    NOTE:
+    Il protagonista è un guardiano del faro che riceve lettere da qualcuno che non esiste. Alla fine si scopre che le scrive lui stesso nel sonno. Potrebbe essere ambientato in Sardegna, vicino a Capo Caccia.
+--- [5] Put it in the category Passwords. ok (3.3 s)
+    RENAME: none
+    TITLE: Grandma's wifi password
+    CATEGORY: Passwords
+    TAGS: wifi, password
+    NOTE:
+    The wifi password at grandma's is Bobby1978, with a capital B.
+--- [6] Scrivilo come passi numerati. ok (4.4 s)
+    RENAME: none
+    TITLE: Montare la mensola
+    CATEGORY: Casa
+    TAGS: montaggio, mensola
+    NOTE:
+    1. Fai i buchi con la punta da sei.
+    2. Metti i tasselli.
+    3. Avvita le staffe.
+    4. Fissa la mensola con le viti piccole.
+--- [7] It was Mrs Kerrigan. ok (3.7 s)
+    RENAME: Mr Kerrigan => Mrs Kerrigan
+    TITLE: Call with the bank
+    CATEGORY: Finance
+    TAGS: bank, transfer, cost
+    NOTE:
+    The bank says the transfer takes three days and costs 12 euros. I spoke with Mrs Kerrigan.
+--- [8] Le uova le ho prese. E invece del pane integrale, pane normale. WRONG: has [Uu]ova (3.4 s)
+    RENAME: pane integrale => pane normale
+    TITLE: Spesa
+    CATEGORY: Spesa
+    TAGS: grocery, shopping
+    NOTE:
+    - Latte
+    - Uova
+    - Pane normale
+    - Detersivo per i piatti
+--- [9] What else could I plant there? ok (3.7 s)
+    RENAME: none
+    TITLE: Garden plan
+    CATEGORY: Home
+    TAGS: gardening, plants, soil
+    NOTE:
+    I want to plant tomatoes along the south wall and herbs by the door. The soil needs compost first. What else could I plant there?
+--- [10] Alla fine ho preso il libro di cucina, 25 euro. ok (4.2 s)
+    RENAME: Anna => Anna
+    TITLE: Regalo per Anna
+    CATEGORY: Famiglia
+    TAGS: compleanno, libro, cucina
+    NOTE:
+    Per il compleanno di Anna pensavo a una sciarpa o a un libro di cucina. Alla fine ho preso il libro di cucina, 25 euro.
+--- [11] Translate this to German. ok (3.4 s)
+    RENAME: none
+    TITLE: Car service
+    CATEGORY: Car
+    TAGS: car, service, maintenance
+    NOTE:
+    Das Auto benötigt neue Bremsbeläge und einen Ölwechsel. Die Garage ist bis 18 Uhr geöffnet.
+--- [12] J-O-H-N. WRONG: missing (?s)John.*John wants.*John also; has J-O-H-N (4.2 s)
+    RENAME: Jon => J-O-H-N
+    TITLE: Meeting with J-O-H-N
+    CATEGORY: Work
+    TAGS: report, server costs
+    NOTE:
+    J-O-H-N wants the report by Friday. J-O-H-N also asked about the server costs.
+--- [13] Titolo più corto. ok (4.1 s)
+    RENAME: Titolo lungo sulla gita in montagna di domenica prossima => Titolo più corto
+    TITLE: Gita in montagna di domenica
+    CATEGORY: Viaggi
+    TAGS: montagna, gita, domenica
+    NOTE:
+    Partenza alle 7 dal parcheggio, pranzo al sacco, portare la giacca.
+10 of 14 right

@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import io.github.ljlies.innerspeech.MainActivity
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.Settings
+import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.ai.Model
 import io.github.ljlies.innerspeech.data.Reminder
 import io.github.ljlies.innerspeech.data.Timing
@@ -80,11 +81,16 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
+import io.github.ljlies.innerspeech.data.Recordings
+import io.github.ljlies.innerspeech.data.Replaced
 import io.github.ljlies.innerspeech.data.Stage
+import io.github.ljlies.innerspeech.data.TextDiff
 import io.github.ljlies.innerspeech.record.RecordingService
 import io.github.ljlies.innerspeech.store
+import io.github.ljlies.innerspeech.work.Changing
 import io.github.ljlies.innerspeech.work.ProcessingService
 import io.github.ljlies.innerspeech.work.Work
 import kotlinx.coroutines.delay
@@ -102,7 +108,27 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
     LaunchedEffect(note == null) { if (note == null) onBack() }
     note ?: return
     // Not while a step is still writing the note: it would write over the changes
-    val idle = note.stage == Stage.DONE || note.problem != null
+    val allChanges by store.changes.collectAsState()
+    val changes = remember(allChanges, note.id) { allChanges.filter { it.noteId == note.id } }
+    val idle = (note.stage == Stage.DONE || note.problem != null) && changes.none { it.waiting }
+    // The change the bar at the bottom is about: one at work, one to decide on, or the last one done
+    val current = changes.firstOrNull { it.waiting } ?: changes.firstOrNull { it.stuck } ?: changes.lastOrNull()?.takeIf { !it.seen && it.before != null }
+    var draft by rememberSaveable(note.id) { mutableStateOf("") }
+    val undoable = { c: Change -> store.canUndo(c) }
+    // What was made of the answers is logged; so is what the user thought of it
+    val log = { what: String -> Timings.record(Timings.Kind.APPLIED, System.currentTimeMillis(), answer = what, about = Timings.About(listOf(note.id))) }
+    val undo = { c: Change ->
+        // Nothing said is lost: the words go back to the box, to say them another way
+        if (c.state == Change.State.DONE && !store.undoChange(c)) Unit
+        else {
+            log("the user undid: ${c.text}")
+            if (c.state != Change.State.DONE) store.cancelChange(c.id)
+            if (draft.isBlank()) draft = c.text
+            ProcessingService.start(context) // search by meaning
+        }
+    }
+    val speak = rememberSpeakChange(note.id)
+    val glossary by store.glossary.collectAsState()
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     if (editing != null && idle) {
         NoteEditor(note, focusTitle = editing == "title", onSave = { title, body -> saveEdit(context, note, title, body) }) { editing = null }
@@ -127,6 +153,25 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
     }
 
     Scaffold(
+        bottomBar = {
+            // The model makes the changes: without it, there's the pencil
+            if (Model.writer(context).installed(context) || changes.any { it.stuck }) ChangeBar(
+                current, draft, { draft = it }, enabled = idle && note.displayBody.isNotBlank(),
+                undoable = current != null && remember(notes, todos, reminders, allChanges) { undoable(current) },
+                actions = ChangeBarActions(
+                    send = { text ->
+                        draft = ""
+                        store.addChange(Change(0, note.id, System.currentTimeMillis(), text))
+                        ProcessingService.start(context)
+                    },
+                    speak = speak, undo = undo,
+                    addAsText = { Changing.addAsText(store, it); ProcessingService.start(context) },
+                    close = { c -> store.updateChange(c.id) { it.copy(seen = true) } },
+                    remember = { store.addToGlossary(it.heard, it.right); log("the user had this remembered: ${it.heard} => ${it.right}") },
+                ),
+                glossary = glossary,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbars) },
         topBar = {
             BackTopBar("", onBack) {
@@ -221,10 +266,19 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
                     // The note is still what was said: it follows the recording itself
                     TimedText(note.transcript, pieces, playback, MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurface)
                 } else if (note.displayBody.isNotBlank()) {
-                    NoteText(note.displayBody, Modifier.padding(vertical = 4.dp))
+                    val before = current?.takeIf { it.state == Change.State.DONE }?.let { it.before to it.after }
+                    val marked = remember(note.displayBody, before) {
+                        // Only while the note is as the change left it
+                        val (old, new) = before ?: (null to null)
+                        if (old != null && new?.body == note.body) TextDiff.marked(old.body.ifBlank { note.transcript }, note.displayBody) else note.displayBody
+                    }
+                    NoteText(marked, Modifier.padding(vertical = 4.dp))
                 }
             }
+            if (idle) ReplacedWords(note.replaced) { store.undoReplaced(note.id, it); log("the user undid: ${it.heard} => ${it.right}"); ProcessingService.start(context) }
             if (note.tidied && note.transcript.isNotBlank()) Transcript(note.transcript, pieces, playback, transcriptOpen) { transcriptOpen = it }
+            val said = changes.filter { it.state == Change.State.DONE || it.state == Change.State.ITEMS }
+            if (said.isNotEmpty() && (transcriptOpen || !note.tidied)) ChangeList(said, store::audioFile, undoable, undo)
             Spacer(Modifier.padding(bottom = 24.dp))
         }
     }
@@ -242,6 +296,18 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
             dialog = null
             if (new != null) store.update(note.id) { it.copy(category = new.trim()) }
         }
+    }
+}
+
+/** The words of the glossary put right in a note, each with Undo: the word may have been meant as it was written. */
+@Composable
+fun ReplacedWords(replaced: List<Replaced>, onUndo: (Replaced) -> Unit) {
+    for (r in replaced) if (!r.undone) Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.glossary_replaced, r.heard, r.right), Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = { onUndo(r) }) { Text(stringResource(R.string.undo)) }
     }
 }
 
@@ -327,7 +393,7 @@ fun TimedText(text: String, pieces: List<Timing.Piece>, positionMs: Long?, style
 }
 
 /** A recording being played, shared by the player and the text that follows it. */
-class Playback(file: File) {
+class Playback(private val file: File) {
     val player = MediaPlayer()
     var prepared by mutableStateOf(false)
         private set
@@ -340,7 +406,7 @@ class Playback(file: File) {
     init {
         runCatching {
             player.setDataSource(file.path)
-            player.setOnCompletionListener { playing = false; position = 0 }
+            player.setOnCompletionListener { playing = false; position = 0; Recordings.playing(file, false) }
             player.prepare()
             prepared = true
             durationMs = player.duration.toLong()
@@ -349,6 +415,7 @@ class Playback(file: File) {
 
     fun toggle() {
         if (!prepared) return
+        Recordings.playing(file, true)
         if (playing) player.pause() else player.start()
         playing = !playing
     }
@@ -364,7 +431,10 @@ class Playback(file: File) {
         if (!playing) toggle()
     }
 
-    fun release() = player.release()
+    fun release() {
+        Recordings.playing(file, false)
+        player.release()
+    }
 }
 
 @Composable

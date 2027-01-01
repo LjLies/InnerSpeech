@@ -7,6 +7,7 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.StringRes
 import io.github.ljlies.innerspeech.R
+import io.github.ljlies.innerspeech.Settings
 import io.github.ljlies.innerspeech.data.Search
 import io.github.ljlies.innerspeech.store
 import io.github.ljlies.innerspeech.voice.Speaker
@@ -33,6 +34,9 @@ import java.time.LocalDateTime
  */
 object Asker {
     private const val TAG = "Asker"
+
+    /** Room for "YES" or "NO": a model that says more has said enough. */
+    private const val YES_NO_TOKENS = 5
 
     sealed interface State {
         val question: String
@@ -77,7 +81,7 @@ object Asker {
             try {
                 val store = app.store
                 val language = Understand.questionLanguage(app, store, question)
-                val time = AskedTime.of(question, store.notes.value, store.activeReminders.value, LocalDateTime.now(), results?.forAsk.orEmpty(), language = language)
+                val time = AskedTime.of(question, store.notes.value, store.activeReminders.value, LocalDateTime.now(), results?.forAsk.orEmpty(), language = language, night = Settings(app).night)
                 ensureActive()
                 // Shown at once: the model may have to finish a note, or load, before it answers
                 if (time != null) _state.value = State.Preparing(question, time)
@@ -138,7 +142,18 @@ object Asker {
             val store = context.store
             if (asked != null && answerInRange(context, m, question, asked, askedAt)) return@use
             val time = asked?.outside()
-            val about = asked?.takeIf { it.empty }?.let(RangeRequest::nothingThen)
+            val night = Settings(context).night
+            val nothing = asked?.takeIf { it.empty }
+            if (nothing != null) {
+                val out = Timings.about(Timings.About(question = askedAt)) {
+                    m.generate(AskPrompt.ONLY_WHAT_THERE_IS, AskPrompt.onlyWhatThereIs(question), Timings.Kind.ASK, maxTokens = YES_NO_TOKENS)
+                }
+                if (AskPrompt.saidYes(out)) {
+                    _state.value = State.NotFound(question, time)
+                    return@use
+                }
+            }
+            val about = nothing?.let(RangeRequest::nothingThen)
             var ids = results?.forAsk.orEmpty()
             if (results == null || results.related.isEmpty() && ids.size < AskPrompt.ROUNDS.first()) {
                 // No search by meaning: the model's words for what's asked find more by word
@@ -146,7 +161,10 @@ object Asker {
                 ids = (ids + store.searchSome(keywords.joinToString(" "), minWords = 1)).distinct()
             }
             val byId = store.notes.value.associateBy { it.id }
-            val candidates = ids.mapNotNull { byId[it] }.take(AskPrompt.MAX_NOTES)
+            val candidates = ids.asSequence().mapNotNull { byId[it] }
+                // Of the other notes, not those about another day, whose "tomorrow" passes for the question's
+                .filterNot { n -> nothing != null && NamedDays.elsewhere(n, nothing.readings.map { it.range }, night, changes = store.changes.value) }
+                .take(AskPrompt.MAX_NOTES).toList()
             if (candidates.isEmpty()) {
                 _state.value = State.NotFound(question, time)
                 return@use
@@ -158,7 +176,7 @@ object Asker {
                 if (first) _state.value = State.Answering(question, "", time)
                 val out = Timings.about(Timings.About(notes.map { it.id }, askedAt)) {
                     m.generate(
-                        AskPrompt.SYSTEM, AskPrompt.user(question, notes, LocalDate.now(), about = about), Timings.Kind.ASK,
+                        AskPrompt.SYSTEM, AskPrompt.user(question, notes, LocalDate.now(), about = about, night = night, changes = store.changes.value), Timings.Kind.ASK,
                         logged = AskPrompt.logged(question, notes, about = about),
                     ) { text ->
                         // Later rounds write over the earlier answer only once they're done

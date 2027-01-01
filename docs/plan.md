@@ -16,14 +16,14 @@ Mechanical things first, which need little tweaking, and tests that take time bu
 2. ~~**Night hours** (G3)~~: built (PR on `claude/night-hours`, stacked on alpha7).
 3. **Only method F** (G2): remove B–E, `WhenPrompt` and the "Reminder times (test)" setting.
 4. **Spoken answers** (G5): every answer read aloud, not the notes it cites.
-5. **Compressed recordings** (H2).
+5. ~~Compressed recordings~~ (H2): built.
 6. ~~**The slow CPU-against-GPU debug mode** (Later)~~: built (design.md, "Comparing the
    processors"); LjL to turn it on and share a Timings log.
 
 Then the things that need a design first:
 - asking for a time (G10);
 - **the search "assist"** (G1): crossing off, and acting on what a search finds;
-- adding to a note (H4, a mockup first);
+- ~~adding to a note (H4, a mockup first)~~: built;
 - asking about times (G5);
 - tags or several categories (H5);
 - the engine (H6);
@@ -103,7 +103,9 @@ Then the things that need a design first:
      they aren't listed; an appointment only mentioned in a note, with no reminder, is found by
      the search alone. From LjL's phone log (24 December):
      - ~~When nothing is due or written in the range, the ordinary question that follows answers
-       about other days~~: the model is told that the range is empty (built, to try on the phone).
+       about other days~~: the model is told that the range is empty. Not enough with old notes that say
+       "tomorrow" (LjL's log, 29 December): it's now asked first whether that's all the question
+       asks, and notes naming other days are left out (built 2027-01-01, to try on the phone).
      - ~~Of many reminders in a past range, the 10 nearest to now all fall on its last day~~:
        kept as it is (LjL, 24 December): the closest in time is the safe choice, above all for
        what's to come, and the card says that there are more.
@@ -138,7 +140,7 @@ Then the things that need a design first:
      without the rule. The first wording even had "Traduci la lettera per la nonna" (the
      speaker's own to-do) translated. So, with Gemma 4 E2B, not by instructions in the note: the
      way is H4's box, where the model is told that what it gets is an addition, a correction or a
-     request about the note. Tried too: 6 of 8 right (below).
+     request about the note: now built (H4).
    - **A glossary** for names the recogniser mangles ("Froid" → F-Droid, "Transport Amy" →
      TrasportaMi), given to the tidy request as "words the speaker uses". LjL: it could fill
      itself from the corrections made with H4.
@@ -278,56 +280,30 @@ Then the things that need a design first:
      - Train on a rented or free cloud GPU (QLoRA E2B ~7 GB); I'd write the notebook.
      - Never train on outputs of Gemma 2 or 3 models: their terms cover models trained on their
        outputs.
-2. **Compress recordings** (LjL: replace the WAV, the compression needn't be extreme; an
-   unencumbered format, and nothing that hurts transcribing the recording again). Recording
-   stays WAV, the format that survives a crash. Once the note is transcribed, the WAV is
-   re-encoded and deleted. Playback, following the recording, export/import and re-transcribing
-   (which decodes first) then read the new format. WAV is ~1.9 MB a minute. Fifth in order.
-   - **Opus in Ogg** (Android 10 and later: `MediaCodec`'s Opus encoder and `MediaMuxer`'s Ogg
-     output, API 29). "Ogg" here means Opus in Ogg: Android has no Vorbis encoder.
-     - Opus isn't for voice only. It has a speech mode (SILK) and a music mode (CELT), and is
-       used for music at 64–128 kbit/s. It is royalty-free (RFC 6716).
-     - At 32–48 kbit/s mono, speech sounds the same as the original, at 0.25–0.35 MB a minute.
-       Speech recognition is reported to lose accuracy only well below that (around 12 kbit/s and
-       less): to confirm on the phone, by transcribing the same note again from WAV and from Opus.
-   - **AAC in .m4a**, from Android 8. Every Android has an AAC encoder (a software one,
-     `c2.android.aac.encoder`, and often a hardware one), so no encoder of our own is needed.
-     The app would ship no codec, only use the phone's. But AAC is a licensed format, not an
-     unencumbered one, even if the basic AAC-LC patents are largely expired.
-   - **Android 8 and 9:** neither Opus nor Ogg. Choices: keep WAV there, or use AAC there only.
-   - Both stay options (LjL, 2026-12-13). Opus is the unencumbered one, if the transcription check
-     passes. LjL's doubt was that Opus is meant for voice only and low quality, which it isn't.
-   - **Hardware encoders:** phones often encode AAC in hardware, Opus rarely: Android's Opus
-     encoder is the software `c2.android.opus.encoder`. For notes this doesn't matter. Encoding
-     a minute of speech in software takes well under a second, once, after transcription, so
-     hardware AAC is no reason to choose it.
+2. **~~Compress recordings~~ — built** (design.md "Recorded as WAV, kept as Opus"; research.md §1
+   for the comparison), to AAC on Android 8 and 9. Tried on a phone with Opus. Left: trying the AAC
+   one on Android 8 or 9.
 3. **~~The Done button glows~~ — built (alpha6).** Once something was said and then nothing more
    for 2.5 s, Done breathes: a glow swelling every 2 s with a wave going out, and the first time
    a short buzz (made stronger and earlier on 2026-12-13: the first version was too subtle). Next
    (LjL): in Ask, when the words look like a question (a "?" from the engine, or a question word
    first), Done presses itself. Notes only glow.
-4. **Adding to a note** (LjL; wanted, but a mockup of the screen first). Not just a button: a
-   text box with a microphone, like the
-   question box, on the note's screen. What's added may be more content or a correction ("it's
-   Sarah, with an h", "make it a list"): the model gets the note and the addition, told that the
-   addition can be either, and rewrites the note. Typing helps where speech recognition can't
-   take a correction (spelling "D-O-N-E"). The corrections can also feed the glossary (G6).
-   Tried on the desktop with 8 additions (research.md §6): right were "make it a bulleted list",
-   "it's Done, D-O-N-E, not down or dump" (both places), "Sarah, with an h" (title too), "a
-   shorter title, like Commercialista", "Dune I already have, remove it, add Piranesi", and a
-   fact added. Wrong were "translate it into Italian" (ignored) and a name spelled out
-   ("TransportAmi, one word", copied in as text; the app is really TrasportaMi). Next to build
-   after G2–G5.
-   - **By keyboard: built** (2026-12-19, #58): a pencil opens the note in a full-screen editor,
-     cursor at the end (design.md, "Editing a note"). That covers typed additions and fixes,
-     the title included, with no model.
-   - **Still to build: additions and changes by asking** (LjL, 2026-12-19: "we cannot change
-     them by directing the model"). The box above, spoken or typed. What it must handle, beyond
-     the prompt: an addition by voice keeps its own recording and transcript after the note's
-     (segments shifted, or a second recording); only the addition is looked at for to-dos and
-     reminders (the note's existing ones aren't found twice); the model may change title,
-     category and tags with the text; search by meaning re-reads it as after a keyboard edit;
-     and an undo, since the model rewrites the whole note. Each a step of its own.
+4. **~~Adding to a note, and correcting it~~ — built** (LjL; by keyboard 2026-12-19, #58; by saying so
+   2027-01-01). A box with a microphone at the bottom of the note takes an addition, a correction or
+   a request about the writing; the model works it into the note and its reminders and to-dos
+   (design.md, "Changing a note by saying so"; research.md §6, "Changing a finished note").
+   Gaps the earlier plan left, now settled: reminders and to-dos already taken from the note follow
+   a correction ("the dentist is on Thursday"); a relative day counts from when the change was
+   said; changes survive tidying the note again, and are in the exported zip; what was said is kept
+   when the model can do nothing with it. Left:
+   - **Where the box is**: always at the bottom, chosen without LjL's answer. The alternative is a
+     button that opens it.
+   - **Speed on the phone**: not measured. These instructions aren't read ahead while recording, as
+     the tidying ones are, so the first change after loading also pays for reading them.
+   - **Long notes** (over 3,200 characters): only added to as text. A way to change one part: find
+     the paragraph meant, and send only that.
+   - Still weak with Gemma 4 E2B: a request and an addition in one breath, and taking out a
+     detail inside a sentence.
 5. **Categories by topic, tags for word search.** The writer picks one topic in the background
    and gets localized starter suggestions while the library has fewer than eight category
    names. A suggested topic joins the category list when a note uses it. Reusing an existing
@@ -429,18 +405,12 @@ The review of Codex's PRs (research.md §6 "Codex's PRs on the wide battery") le
 11. **Reminders on an event, not a time** ("remind me when the filter arrives"): Gemma wrote
     `{"in": {"minutes": 0}}`, which the app reads as no time, so the reminder waits for a time to
     be checked. Consider saying so on the card ("when the filter arrives") and offering a time.
-12. **A glossary of the speaker's words** (LjL): when a word is corrected (Gemma, heard as
-    "Jamma", "Jem"), keep it with its spelling, and use it to correct notes through Gemma's
-    instructions, or as hint words for the speech recogniser if it accepts any. **Researched
-    2026-12-22** (research.md §1, "Names the recogniser mishears"): in the tidying instructions Gemma
-    ignores it; as a short request of its own it works. Proposed:
-    - a list in the settings: the name, optionally what it is, and how it was misheard before;
-    - after transcribing, if the list isn't empty, one request answering "heard => name" lines; the app
-      checks both sides, replaces, and tidying and to-dos then get the corrected transcript;
-    - the note shows what was replaced, with undo; the original transcript is kept;
-    - correcting a name in a note offers to add it to the list.
-    To settle first: the time it adds on the phone, and whether to ask Gemma a second time about each
-    correction (fewer wrong names, 1–2 s each on the desktop).
+12. **~~A glossary of the speaker's words~~ — built** (2027-01-01; design.md, "A glossary of misheard
+    words"; research.md §1). Left:
+    - a known word misheard in a new way isn't noticed until it's corrected. The first design, a
+      request with the whole list for every note, would find some, for 2 to 3 s more each (desktop);
+    - what each word is ("Claude, an AI assistant") helped a little in December; not asked for;
+    - the right-hand words as hint words, for an engine of our own.
 13. **An advance reminder whose appointment has no time in the note** ("an hour before the
     dentist tomorrow"): today it waits to be checked, proposed at 9:00 of that day (the app
     can't count back from an unknown time). Idea (LjL, 2026-12-20): look for the appointment in
@@ -476,7 +446,8 @@ The review of Codex's PRs (research.md §6 "Codex's PRs on the wide battery") le
   the times. It might one day let InTime serve more languages.
 - More downloadable models (Ministral 3 3B, Phi-4-mini): per-model entries and checksums, and
   Settings made general (~40–60k tokens of work). Easier with llama.cpp (H6).
-- Sorting the notes list: a sort button next to the settings cogwheel.
+- ~~Sorting the notes list: a sort button next to the settings cogwheel~~ — built (2027-01-01,
+  design.md). By last change isn't there: the notes don't store when they were edited.
 - Release build: `-dontobfuscate` for reproducible F-Droid builds.
 - Following the recording, exactly: forced alignment with a small CTC model, our own optional
   recognition, or proposing a word-timing callback for Open Transcribe (from D).
@@ -487,7 +458,7 @@ The review of Codex's PRs (research.md §6 "Codex's PRs on the wide battery") le
 
 1. Notes stop crossing off to-dos: yes, for now (G1). Crossing off by voice may come back as a
    search "assist".
-2. Corrections to earlier notes: on the note, as a text box with a microphone (H4).
+2. Corrections to earlier notes: on the note, as a text box with a microphone (H4, built).
 3. Done presses itself only for questions; for notes it only glows (H3).
 4. "LLM, take this as a direct instruction" was a test of whether a note overrides the
    instructions; no keyword wanted. But requests about the note itself should be respected,

@@ -36,6 +36,16 @@ class NoteStore(context: Context, name: String? = "notes.db") {
     /** Every reminder, soonest first. */
     val reminders: StateFlow<List<Reminder>> = _reminders.asStateFlow()
 
+    private val _changes = MutableStateFlow<List<Change>>(emptyList())
+
+    /** What was said about notes after they were written, oldest first. */
+    val changes: StateFlow<List<Change>> = _changes.asStateFlow()
+
+    private val _glossary = MutableStateFlow<List<GlossaryEntry>>(emptyList())
+
+    /** Words that the speech engine mishears, by what was said. */
+    val glossary: StateFlow<List<GlossaryEntry>> = _glossary.asStateFlow()
+
     // Suggestions stay available on the note and in backups, never in the agenda or alarms.
     private val _activeReminders = MutableStateFlow<List<Reminder>>(emptyList())
     val activeReminders = _activeReminders.asStateFlow()
@@ -49,7 +59,20 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         reload()
     }
 
+    /** Held while recordings are replaced, or read one after the other for an export. */
+    val audioLock = Any()
+
+    /** [name], or if there's already such a recording, the same with a number. */
+    fun freeName(name: String): String {
+        var free = name
+        var k = 1
+        while (File(audioDir, free).exists()) free = name.substringBeforeLast('.') + "-" + k++ + "." + name.substringAfterLast('.')
+        return free
+    }
+
     fun audioFile(note: Note): File? = note.audio?.let { File(audioDir, it) }
+
+    fun audioFile(change: Change): File? = change.audio?.let { File(audioDir, it) }
 
     fun get(id: Long): Note? = synchronized(lock) {
         helper.readableDatabase.query("notes", null, "id = ?", arrayOf(id.toString()), null, null, null).use {
@@ -92,11 +115,13 @@ class NoteStore(context: Context, name: String? = "notes.db") {
     fun delete(id: Long) {
         synchronized(lock) {
             get(id)?.let { audioFile(it)?.delete() }
+            for (c in changes.value) if (c.noteId == id) audioFile(c)?.delete()
             helper.writableDatabase.transaction {
                 val arg = arrayOf(id.toString())
                 delete("notes", "id = ?", arg)
                 delete("notes_fts", "docid = ?", arg)
                 delete("vectors", "note_id = ?", arg)
+                delete("changes", "note_id = ?", arg)
                 delete("todos", "note_id = ?", arg)
                 delete("reminders", "note_id = ?", arg)
                 execSQL("UPDATE todos SET done_by = NULL WHERE done_by = ?", arg)
@@ -237,6 +262,114 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         update("todos", ContentValues().apply { put("text", text) }, "id = ?", arrayOf(id.toString()))
     }
 
+    fun addChange(change: Change): Long {
+        val id = write { insertOrThrow("changes", null, change.values()) }
+        reindex(change.noteId)
+        return id
+    }
+
+    /** Remembers that [heard] stands for [right]; what it stood for before, if anything, is forgotten. */
+    fun addToGlossary(heard: String, right: String, created: Long = System.currentTimeMillis()) = write {
+        for (e in glossary.value) if (e.heard.equals(heard.trim(), ignoreCase = true)) delete("glossary", "id = ?", arrayOf(e.id.toString()))
+        insertOrThrow("glossary", null, ContentValues().apply {
+            put("heard", heard.trim())
+            put("correct", right.trim())
+            put("created", created)
+        })
+    }
+
+    fun removeFromGlossary(id: Long) = write { delete("glossary", "id = ?", arrayOf(id.toString())) }
+
+    /** The word was the one written after all: puts [r]'s back in note [id], in its text, its to-dos and its reminders. */
+    fun undoReplaced(id: Long, r: Replaced) = actionTransaction {
+        fun back(text: String) = Words.replace(text, r.right, r.heard)
+        update(id) { n ->
+            n.copy(title = back(n.title), body = back(n.body), tags = n.tags.map(::back), replaced = n.replaced.map { if (it == r) it.copy(undone = true) else it })
+        }
+        for (t in todos.value) if (t.noteId == id && back(t.text) != t.text) setTodoText(t.id, back(t.text))
+        for (m in reminders.value) if (m.noteId == id && back(m.text) != m.text) setReminderText(m.id, back(m.text))
+    }
+
+    fun change(id: Long): Change? = changes.value.firstOrNull { it.id == id }
+
+    /** Updates change [id] with [how]; nothing if it's gone. */
+    fun updateChange(id: Long, how: (Change) -> Change) = synchronized(lock) {
+        val old = change(id) ?: return@synchronized
+        val new = how(old).copy(id = id)
+        write { update("changes", new.values(), "id = ?", arrayOf(id.toString())) }
+        if (new.text != old.text) reindex(new.noteId)
+    }
+
+    /** Forgets change [id] and its recording, leaving the note as it is. */
+    fun deleteChange(id: Long) = synchronized(lock) {
+        val old = change(id) ?: return@synchronized
+        audioFile(old)?.delete()
+        write { delete("changes", "id = ?", arrayOf(id.toString())) }
+        reindex(old.noteId)
+    }
+
+    /** What a change can touch in note [id], as it is now. */
+    fun snapshot(id: Long): Change.Snapshot? = synchronized(lock) { get(id)?.let { Change.Snapshot.of(it, todos.value, reminders.value) } }
+
+    /** Whether [change] can be taken back: it's the note's last, and the note is still as it left it. */
+    fun canUndo(change: Change): Boolean = change.before != null && change.after != null && change.state == Change.State.DONE &&
+        changes.value.last { it.noteId == change.noteId }.id == change.id && snapshot(change.noteId)?.same(change.after) == true
+
+    /** Takes back a change not done yet; one whose text is already in the note goes back to how the note was. */
+    fun cancelChange(id: Long) = synchronized(lock) {
+        val c = change(id) ?: return@synchronized
+        if (c.state == Change.State.ITEMS && c.before != null) {
+            updateChange(id) { it.copy(state = Change.State.DONE, after = snapshot(it.noteId)) }
+            change(id)?.let(::undoChange)
+        } else deleteChange(id)
+    }
+
+    /** Puts the note back as it was before [change], which is forgotten; whether it could be. */
+    fun undoChange(change: Change): Boolean = synchronized(lock) {
+        val before = change.before
+        if (before == null || !canUndo(change)) return@synchronized false
+        actionTransaction {
+            val arg = arrayOf(change.noteId.toString())
+            write {
+                delete("todos", "note_id = ?", arg)
+                delete("reminders", "note_id = ?", arg)
+            }
+            before.todos.forEach { insertTodo(it.copy(noteId = change.noteId)) }
+            before.reminders.forEach { insertReminder(it.copy(noteId = change.noteId)) }
+            update(change.noteId) {
+                it.copy(title = before.title, body = before.body, category = before.category, tags = before.tags, tidied = before.tidied, pinned = before.pinned)
+            }
+        }
+        deleteChange(change.id)
+        true
+    }
+
+    /**
+     * Has the note's changes worked in again, after its text was written anew from what was said
+     * ([items] false) or its reminders and to-dos looked for again ([items] true).
+     */
+    fun repeatChanges(noteId: Long, items: Boolean) {
+        for (c in changes.value) if (c.noteId == noteId && c.state == Change.State.DONE) updateChange(c.id) {
+            it.copy(state = if (items) Change.State.ITEMS else Change.State.WAITING, before = null, after = null, seen = true)
+        }
+    }
+
+    /** Puts a reminder at another time. */
+    fun moveReminder(id: Long, at: Long, said: String, state: Reminder.State) = write {
+        update("reminders", ContentValues().apply {
+            put("at", at)
+            put("said", said)
+            put("state", state.name)
+            putNull("done_by")
+        }, "id = ?", arrayOf(id.toString()))
+    }
+
+    fun setReminderText(id: Long, text: String) = write {
+        update("reminders", ContentValues().apply { put("text", text) }, "id = ?", arrayOf(id.toString()))
+    }
+
+    private fun reindex(noteId: Long) = synchronized(lock) { get(noteId)?.let { index(helper.writableDatabase, it) } }
+
     fun deleteTodo(id: Long) = write { delete("todos", "id = ?", arrayOf(id.toString())) }
 
     fun addReminder(noteId: Long, text: String, at: Long, said: String, state: Reminder.State = Reminder.State.PENDING): Long =
@@ -349,6 +482,22 @@ class NoteStore(context: Context, name: String? = "notes.db") {
                 )
             }
         }
+        val changes = helper.readableDatabase.query("changes", null, null, null, null, null, "at, id").use { c ->
+            buildList {
+                while (c.moveToNext()) add(
+                    Change(
+                        id = c.getLong(0), noteId = c.getLong(1), at = c.getLong(2), text = c.getString(3), audio = c.getString(4),
+                        state = runCatching { Change.State.valueOf(c.getString(5)) }.getOrDefault(Change.State.DONE),
+                        before = Change.Snapshot.fromJson(c.getString(6)), after = Change.Snapshot.fromJson(c.getString(7)),
+                        seen = c.getInt(8) != 0, problem = c.getString(9), learn = Glossary.fromJson(c.getString(10)).map { Mishearing(it.heard, it.right) },
+                    ),
+                )
+            }
+        }
+        _changes.value = changes
+        _glossary.value = helper.readableDatabase.query("glossary", null, null, null, null, null, "correct COLLATE NOCASE, heard COLLATE NOCASE").use { c ->
+            buildList { while (c.moveToNext()) add(GlossaryEntry(c.getLong(0), c.getString(1), c.getString(2), c.getLong(3))) }
+        }
         _notes.value = list
         _todos.value = todos
         _reminders.value = reminders
@@ -363,10 +512,29 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             put("docid", note.id)
             put("title", note.title)
             put("body", note.body)
-            put("transcript", note.transcript)
+            // With what was said about it later: part of what the speaker may remember saying
+            put("transcript", (listOf(note.transcript) + changeTexts(db, note.id)).joinToString("\n"))
             put("category", note.category)
             put("tags", note.tags.joinToString(" "))
         })
+    }
+
+    private fun changeTexts(db: SQLiteDatabase, noteId: Long): List<String> =
+        db.query("changes", arrayOf("text"), "note_id = ?", arrayOf(noteId.toString()), null, null, "at, id").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+
+    private fun Change.values() = ContentValues().apply {
+        put("note_id", noteId)
+        put("at", at)
+        put("text", text)
+        put("audio", audio)
+        put("state", state.name)
+        put("before", before?.toJson())
+        put("after", after?.toJson())
+        put("seen", if (seen) 1 else 0)
+        put("problem", problem)
+        put("learn", Glossary.toJson(learn.map { Replaced(it.heard, it.right) }))
     }
 
     private fun Note.values() = ContentValues().apply {
@@ -388,6 +556,7 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         put("expected_todos", expectedTodos)
         put("understood", if (understood) 1 else 0)
         put("choices", Note.tagsToJson(choices))
+        put("replaced", Glossary.toJson(replaced))
     }
 
     private fun Cursor.toNote(): Note {
@@ -413,10 +582,11 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             expectedTodos = l("expected_todos").toInt(),
             understood = l("understood") != 0L,
             choices = Note.tagsFromJson(s("choices")),
+            replaced = Glossary.fromJson(s("replaced")),
         )
     }
 
-    private class Helper(context: Context, name: String?) : SQLiteOpenHelper(context, name, null, 4) {
+    private class Helper(context: Context, name: String?) : SQLiteOpenHelper(context, name, null, 6) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 """CREATE TABLE notes (
@@ -449,6 +619,38 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             createVectors(db)
             createActions(db)
             addCardColumns(db)
+            createChanges(db)
+            createGlossary(db)
+        }
+
+        private fun createGlossary(db: SQLiteDatabase) {
+            db.execSQL(
+                """CREATE TABLE glossary (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    heard TEXT NOT NULL,
+                    correct TEXT NOT NULL,
+                    created INTEGER NOT NULL
+                )""",
+            )
+            db.execSQL("ALTER TABLE notes ADD COLUMN replaced TEXT")
+            db.execSQL("ALTER TABLE changes ADD COLUMN learn TEXT")
+        }
+
+        private fun createChanges(db: SQLiteDatabase) {
+            db.execSQL(
+                """CREATE TABLE changes (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    note_id INTEGER NOT NULL,
+                    at INTEGER NOT NULL,
+                    text TEXT NOT NULL,
+                    audio TEXT,
+                    state TEXT NOT NULL,
+                    before TEXT,
+                    after TEXT,
+                    seen INTEGER NOT NULL DEFAULT 0,
+                    problem TEXT
+                )""",
+            )
         }
 
         private fun addCardColumns(db: SQLiteDatabase) {
@@ -468,6 +670,8 @@ class NoteStore(context: Context, name: String? = "notes.db") {
                 createActions(db)
             }
             if (oldVersion < 4) addCardColumns(db)
+            if (oldVersion < 5) createChanges(db)
+            if (oldVersion < 6) createGlossary(db)
         }
 
         private fun createActions(db: SQLiteDatabase) {

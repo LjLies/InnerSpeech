@@ -132,11 +132,11 @@ object Reminders {
      *   screen ([MainActivity.shown]), since there the card shows them as they come.
      * A pinned card's notification has Undo and buttons to confirm times to check (docs/plan.md
      * G3); an unpinned card's has Pin, which makes its items active. Tapping opens the note.
-     * [always]: post it even while the app is on screen.
+     * [always]: post it even while the app is on screen. [undo]: whether it offers to undo it all.
      */
     fun found(
         context: Context, noteId: Long, extra: List<String> = emptyList(), extraTitle: Int? = null, always: Boolean = false,
-        store: NoteStore = context.store,
+        store: NoteStore = context.store, undo: Boolean = true,
     ) {
         val note = store.get(noteId) ?: return
         val reminders = store.reminders.value.filter { it.noteId == noteId && it.state != Reminder.State.DONE }
@@ -168,7 +168,7 @@ object Reminders {
             // Updated when the items' wording is refined: it shouldn't sound again
             .setOnlyAlertOnce(true)
         if (pinned) {
-            b.addAction(0, context.getString(R.string.undo), button(context, ACTION_UNDO, noteId, -noteId.toInt() - 1))
+            if (undo) b.addAction(0, context.getString(R.string.undo), button(context, ACTION_UNDO, noteId, -noteId.toInt() - 1))
             // Notifications show three buttons at most: Undo and up to two times to confirm
             for (r in reminders.filter { it.state == Reminder.State.CHECK }.take(2)) {
                 val clock = DateUtils.formatDateTime(context, r.at, DateUtils.FORMAT_SHOW_TIME)

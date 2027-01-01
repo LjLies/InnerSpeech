@@ -1,0 +1,104 @@
+--- [0] Erano cinque etti, non tre. ok (5.4 s)
+    CHANGE: CORRECT: tre => cinque
+    TITLE: Visita dal veterinario
+    CATEGORY: Animali
+    TAGS: gatto, visita, crocchette
+    NOTE:
+    Il gatto ha perso cinque etti dall'ultima visita. Il veterinario consiglia le crocchette per reni e un controllo tra un mese.
+--- [1] It's Loop Habits. ok (3.5 s)
+    CHANGE: CORRECT: Loose habits => Loop Habits
+    TITLE: Loop Habits app
+    CATEGORY: Apps
+    TAGS: tracking, walks
+    NOTE:
+    Try the app Loop Habits to track walks. It can export its data to CSV.
+--- [2] Il museo del cinema l'ho già visto, togli quella parte. ok (3.5 s)
+    CHANGE: REMOVE
+    TITLE: Viaggio a Torino
+    CATEGORY: Viaggi
+    TAGS: treno, museo
+    NOTE:
+    Treno alle 8:15 da Milano Centrale, arrivo alle 9:20.
+--- [3] Torch batteries as well, and we don't need the sleeping bags. ok (2.9 s)
+    CHANGE: REMOVE
+    TITLE: Packing for the cabin
+    CATEGORY: Travel
+    TAGS: packing, gear
+    NOTE:
+    - Matches
+    - Torch batteries
+--- [4] Mettilo sotto forma di elenco. ok (4.2 s)
+    CHANGE: REWRITE
+    TITLE: Idee per il giardino
+    CATEGORY: Casa
+    TAGS: giardino, siepe, pergolato
+    NOTE:
+    - Mettere una siepe di alloro sul lato nord
+    - Mettere un pergolato vicino alla cucina
+    - Chiedere al vicino di prestare una motosega
+--- [5] Catherine with a C. ok (3.4 s)
+    CHANGE: CORRECT: Katherine => Catherine
+    TITLE: Interview with Catherine
+    CATEGORY: Work
+    TAGS: interview, museum
+    NOTE:
+    Catherine has worked at the museum for twelve years. Catherine prefers to be recorded, not filmed.
+--- [6] Alla fine abbiamo deciso maggio. ok (3.9 s)
+    CHANGE: CORRECT: maggio => aprile
+    TITLE: Chiamata con Giorgio
+    CATEGORY: Lavoro
+    TAGS: lavoro, pianificazione
+    NOTE:
+    Giorgio propone di rimandare il lancio a maggio. Io preferirei aprile. Ne riparliamo lunedì.
+--- [7] It was 250 grams, and add a pinch of salt. WRONG: missing half an hour (5.6 s)
+    CHANGE: CORRECT: 200 grams => 250 grams, CORRECT: Rest for half an hour => Rest for 30 minutes, ADD: add a pinch of salt
+    TITLE: Recipe for pancakes
+    CATEGORY: Cooking
+    TAGS: pancakes, baking
+    NOTE:
+    Mix 250 grams of flour, two eggs and 300 ml of milk. Rest for 30 minutes. Add a pinch of salt. Fry in butter.
+--- [8] Il toner è arrivato. WRONG: has arriva giovedì (3.9 s)
+    CHANGE: CORRECT: toner nuovo => toner nuovo
+    TITLE: Password della stampante
+    CATEGORY: Ufficio
+    TAGS: password, stampante
+    NOTE:
+    La password della stampante è nel cassetto di Marta. Il toner nuovo arriva giovedì.
+--- [9] Traducilo in italiano. ok (4.0 s)
+    CHANGE: REWRITE
+    TITLE: Pensieri sul nuovo lavoro
+    CATEGORY: Lavoro
+    TAGS: lavoro, commute, equilibrio
+    NOTE:
+    Il team è amichevole, ma il tragitto è di un'ora e dieci minuti a tratta. Potrei chiedere due giorni a casa.
+--- [10] Nicht um 10, um 11 Uhr. ok (4.0 s)
+    CHANGE: CORRECT: 10 Uhr => 11 Uhr
+    TITLE: Termin beim Zahnarzt
+    CATEGORY: Gesundheit
+    TAGS: zahnarzt, Termin
+    NOTE:
+    Am Montag um 11 Uhr habe ich einen Termin beim Zahnarzt. Ich soll die Versicherungskarte mitbringen.
+--- [11] Añade tomates y quita el pan. ok (3.0 s)
+    CHANGE: ADD, REMOVE
+    TITLE: Lista de la compra
+    CATEGORY: Compras
+    TAGS: comida, compras
+    NOTE:
+    - Leche
+    - Huevos
+    - Tomates
+--- [12] Valetudo, V-A-L-E-T-U-D-O. ok (3.8 s)
+    CHANGE: CORRECT: Valitudo => Valetudo
+    TITLE: Valetudo on the vacuum
+    CATEGORY: Home
+    TAGS: vacuum, UART, installation
+    NOTE:
+    Valetudo runs on the robot vacuum without the cloud. I need a UART cable to install Valetudo.
+--- [13] Titolo: film consigliati da Marco. ok (3.8 s)
+    CHANGE: REWRITE
+    TITLE: Film consigliati da Marco
+    CATEGORY: Tempo libero
+    TAGS: film, consigliati
+    NOTE:
+    Marco mi ha consigliato Perfect Days e Past Lives. Il primo è su un uomo che pulisce i bagni a Tokyo.
+12 of 14 right

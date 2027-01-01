@@ -35,7 +35,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mic
@@ -43,6 +45,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
@@ -50,6 +54,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -67,6 +72,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,6 +82,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -103,6 +110,27 @@ import io.github.ljlies.innerspeech.voice.Speaker
 import io.github.ljlies.innerspeech.work.ProcessingService
 import io.github.ljlies.innerspeech.work.Work
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.text.Collator
+
+/** The order of the notes in the list. The length stands for the size too: recordings are all compressed alike. */
+enum class NoteOrder(val label: Int) {
+    NEWEST(R.string.sort_newest),
+    OLDEST(R.string.sort_oldest),
+    LONGEST(R.string.sort_longest),
+    SHORTEST(R.string.sort_shortest),
+    TITLE(R.string.sort_title);
+
+    /** [notes], given in the order they have without sorting: newest first, or best match first. */
+    fun sort(notes: List<Note>): List<Note> = when (this) {
+        NEWEST -> notes
+        OLDEST -> notes.sortedBy { it.created }
+        LONGEST -> notes.sortedByDescending { it.durationMs }
+        SHORTEST -> notes.sortedBy { it.durationMs }
+        // As the phone's language sorts words: É with E. Notes with no title yet go last.
+        TITLE -> notes.sortedWith(compareBy<Note> { it.displayTitle.isBlank() }.thenBy(Collator.getInstance()) { it.displayTitle })
+    }
+}
 
 @Composable
 fun NotesScreen(onRecord: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> Unit) {
@@ -133,11 +161,12 @@ fun NotesScreen(onRecord: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
         delay(SEARCH_DELAY_MS) // while typing
         value = Search.run(context, query)
     }
-    val (shown, related) = remember(notes, found, category) {
+    var order by rememberSaveable { mutableStateOf(NoteOrder.NEWEST) }
+    val (shown, related) = remember(notes, found, category, order) {
         // Voice commands ("cross off the books") aren't notes: they show on what they crossed off
         val byId = notes.filter { it.kind == Kind.NOTE }.associateBy { it.id }
-        fun pick(ids: List<Long>) = ids.mapNotNull { byId[it] }.filter { category == null || it.category == category }
-        found?.let { pick(it.exact) to pick(it.related + it.partial) } ?: (byId.values.filter { category == null || it.category == category } to emptyList())
+        fun pick(ids: List<Long>) = order.sort(ids.mapNotNull { byId[it] }.filter { category == null || it.category == category })
+        found?.let { pick(it.exact) to pick(it.related + it.partial) } ?: (order.sort(byId.values.filter { category == null || it.category == category }) to emptyList())
     }
     // A question asked by voice, or sent with the keyboard's search key, is answered at once
     var autoAsk by remember { mutableStateOf(false) }
@@ -172,6 +201,17 @@ fun NotesScreen(onRecord: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
     val askPrompt = stringResource(R.string.ask_voice_prompt)
     // Kept while a note is open, so the list comes back where it was
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    // A new note, wherever it was recorded from, shows at the top: in another order it would be lost
+    val newest = notes.maxOfOrNull { it.id } ?: 0
+    var newestSeen by rememberSaveable { mutableStateOf(newest) }
+    LaunchedEffect(newest) {
+        if (newest > newestSeen && order != NoteOrder.NEWEST) {
+            order = NoteOrder.NEWEST
+            listState.scrollToItem(0)
+        }
+        newestSeen = newest
+    }
     // A tag tapped in a note: search all the notes for it, back at the top so the search shows
     val searchRequested by MainActivity.search.collectAsState()
     LaunchedEffect(searchRequested) {
@@ -223,6 +263,11 @@ fun NotesScreen(onRecord: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
         },
         category = category,
         onCategory = { category = it },
+        order = order,
+        onOrder = {
+            order = it
+            scope.launch { listState.scrollToItem(0) }
+        },
         showEngineSetup = noEngine,
         engineInstalled = { pkg -> anyEngine && Suggestions.installed(context, pkg) },
         suggestEngines = !anyEngine,
@@ -260,6 +305,8 @@ fun NotesScaffold(
     onQuery: (String) -> Unit,
     category: String?,
     onCategory: (String?) -> Unit,
+    order: NoteOrder = NoteOrder.NEWEST,
+    onOrder: (NoteOrder) -> Unit = {},
     showEngineSetup: Boolean,
     engineInstalled: (String) -> Boolean = { false },
     /** No known speech app is installed: list them on the setup card. */
@@ -279,6 +326,7 @@ fun NotesScaffold(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    if (allNotes.isNotEmpty() && todoView == null) SortButton(order, onOrder)
                     IconButton(onClick = onSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings))
                     }
@@ -390,6 +438,32 @@ fun NotesScaffold(
                 items(related, key = { "related-${it.id}" }) { note ->
                     NoteCard(note, work?.takeIf { it.noteId == note.id }, todosOf(note.id)) { onOpen(note.id) }
                 }
+            }
+        }
+    }
+}
+
+/** Coloured while the notes aren't in their usual order, so that it's clear why. */
+@Composable
+private fun SortButton(order: NoteOrder, onOrder: (NoteOrder) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            onClick = { open = true },
+            colors = if (order == NoteOrder.NEWEST) IconButtonDefaults.iconButtonColors() else IconButtonDefaults.filledTonalIconButtonColors(),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.sort))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            NoteOrder.entries.forEach { o ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(o.label)) },
+                    onClick = { open = false; onOrder(o) },
+                    modifier = Modifier.semantics { selected = o == order },
+                    trailingIcon = if (o == order) {
+                        { Icon(Icons.Filled.Check, contentDescription = null) }
+                    } else null,
+                )
             }
         }
     }

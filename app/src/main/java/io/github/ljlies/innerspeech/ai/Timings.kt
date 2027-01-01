@@ -21,11 +21,15 @@ import java.io.File
  */
 object Timings {
     /**
+     * CHANGE and CHANGE_ITEMS: working what was said later into a note, and into its items;
+     * LEARN: whether a correction is of a misheard word, for the glossary;
+     * APPLIED: what the app made of a CHANGE answer, and what the user then did about a correction;
      * DICTATE: the speech engine finishing after a recording, and how it kept up during it;
+     * COMPRESS: turning recordings from WAV to Opus, all that were waiting;
      * TIME: InTime reading a reminder's time; BENCH: a speed test's result; COMPARE: a request
      * sent again on the other processor, and whether the answer was the same ([Compare]).
      */
-    enum class Kind { LOAD, PRIME, TIDY, TIDY_PART, ACTIONS, WHEN, ASK, KEYWORDS, DICTATE, TRANSCRIBE, INDEX, TIME, BENCH, COMPARE, OTHER }
+    enum class Kind { LOAD, PRIME, TIDY, TIDY_PART, ACTIONS, CHANGE, CHANGE_ITEMS, LEARN, APPLIED, WHEN, ASK, KEYWORDS, DICTATE, TRANSCRIBE, INDEX, COMPRESS, TIME, BENCH, COMPARE, OTHER }
 
     /**
      * Whose steps these are: the note being processed, or a question (by when it was asked) and
@@ -59,7 +63,7 @@ object Timings {
     )
 
     /** Steps about no note in particular, whichever note they happened for. */
-    private val SHARED = setOf(Kind.LOAD, Kind.PRIME, Kind.BENCH)
+    private val SHARED = setOf(Kind.LOAD, Kind.PRIME, Kind.COMPRESS, Kind.BENCH)
 
     const val KEEP = 100
     private const val FILE = "timings.json"

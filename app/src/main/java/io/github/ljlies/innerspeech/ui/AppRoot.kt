@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,13 +23,15 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import io.github.ljlies.innerspeech.BuildConfig
 import io.github.ljlies.innerspeech.MainActivity
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.record.RecordingService
 import io.github.ljlies.innerspeech.record.RecordingState
+import io.github.ljlies.innerspeech.store
 
-enum class Screen { NOTES, NOTE, SETTINGS, ABOUT, INSTRUCTIONS, TIMINGS, TIMINGS_SHARE, ASSISTANT, LICENCES, COMPARE_SPEECH }
+enum class Screen { NOTES, NOTE, SETTINGS, ABOUT, INSTRUCTIONS, GLOSSARY, TIMINGS, TIMINGS_SHARE, ASSISTANT, LICENCES, COMPARE_SPEECH }
 
 @Composable
 fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -> Unit) {
@@ -58,7 +61,7 @@ fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -
         screen = when (screen) {
             Screen.LICENCES -> Screen.ABOUT
             Screen.TIMINGS_SHARE -> Screen.TIMINGS
-            Screen.ABOUT, Screen.INSTRUCTIONS, Screen.TIMINGS, Screen.ASSISTANT, Screen.COMPARE_SPEECH -> Screen.SETTINGS
+            Screen.ABOUT, Screen.INSTRUCTIONS, Screen.GLOSSARY, Screen.TIMINGS, Screen.ASSISTANT, Screen.COMPARE_SPEECH -> Screen.SETTINGS
             else -> Screen.NOTES
         }
     }
@@ -66,7 +69,11 @@ fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -
     if (rec.phase != RecordingState.Phase.IDLE) {
         // Back while recording finishes the note rather than leaving it running unseen
         BackHandler { RecordingService.stop(context) }
-        RecordScreen(rec, onDone = { RecordingService.stop(context) }, onDiscard = { RecordingService.discard(context) })
+        val changing = rec.changing?.let { context.store.get(it) }
+        RecordScreen(
+            rec, onDone = { RecordingService.stop(context) }, onDiscard = { RecordingService.discard(context) },
+            top = changing?.let { n -> { Text(stringResource(R.string.change_recording, n.displayTitle), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) } },
+        )
     } else {
         AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { s ->
             when (s) {
@@ -82,11 +89,13 @@ fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -
                     onBack = { screen = Screen.NOTES },
                     onAbout = { screen = Screen.ABOUT },
                     onInstructions = { screen = Screen.INSTRUCTIONS },
+                    onGlossary = { screen = Screen.GLOSSARY },
                     onTimings = { screen = Screen.TIMINGS },
                     onAssistant = { screen = Screen.ASSISTANT },
                     onCompareSpeech = { screen = Screen.COMPARE_SPEECH },
                 )
                 Screen.INSTRUCTIONS -> InstructionsScreen(onBack = { screen = Screen.SETTINGS })
+                Screen.GLOSSARY -> GlossaryScreen(onBack = { screen = Screen.SETTINGS })
                 Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.SETTINGS }, onLicences = { screen = Screen.LICENCES })
                 Screen.LICENCES -> LicencesScreen(onBack = { screen = Screen.ABOUT })
                 Screen.TIMINGS -> TimingsScreen(onBack = { screen = Screen.SETTINGS }, onShare = { screen = Screen.TIMINGS_SHARE })

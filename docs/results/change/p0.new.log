@@ -1,0 +1,93 @@
+--- [0] Erano cinque etti, non tre. ok (3.8 s)
+    TITLE: Visita dal veterinario
+    CATEGORY: Animali
+    TAGS: salute, gatto, crocchette
+    NOTE:
+    Il gatto ha perso cinque etti dall'ultima visita. Il veterinario consiglia le crocchette per reni e un controllo tra un mese.
+--- [1] It's Loop Habits. ok (2.5 s)
+    TITLE: Loop Habits app
+    CATEGORY: Apps
+    TAGS: walking, tracking, data
+    NOTE:
+    Try the app Loop Habits to track walks. It can export its data to CSV.
+--- [2] Il museo del cinema l'ho già visto, togli quella parte. WRONG: has museo; has martedì (3.2 s)
+    TITLE: Viaggio a Torino
+    CATEGORY: Viaggi
+    TAGS: treno, museo, cinema
+    NOTE:
+    Treno alle 8:15 da Milano Centrale, arrivo alle 9:20. Il museo del cinema chiude il martedì.
+--- [3] Torch batteries as well, and we don't need the sleeping bags. WRONG: has [Ss]leeping (2.5 s)
+    TITLE: Packing for the cabin
+    CATEGORY: Travel
+    TAGS: camping, gear, supplies
+    NOTE:
+    - Torch
+    - Torch batteries
+    - Matches
+    - No sleeping bags needed
+--- [4] Mettilo sotto forma di elenco. ok (4.0 s)
+    TITLE: Idee per il giardino
+    CATEGORY: Casa
+    TAGS: giardino, alloro, pergolato
+    NOTE:
+    Vorrei mettere una siepe di alloro sul lato nord e un pergolato vicino alla cucina. Il vicino ha una motosega da prestarmi.
+    - Siepe di alloro sul lato nord
+    - Pergolato vicino alla cucina
+--- [5] Catherine with a C. WRONG: missing (?s)Catherine.*Catherine has.*Catherine prefers; has Katherine; has with a C (2.9 s)
+    TITLE: Interview with Katherine
+    CATEGORY: Work
+    TAGS: interview, museum, career
+    NOTE:
+    Katherine has worked at the museum for twelve years. Katherine prefers to be recorded, not filmed. Catherine with a C.
+--- [6] Alla fine abbiamo deciso maggio. ok (3.4 s)
+    TITLE: Chiamata con Giorgio
+    CATEGORY: Lavoro
+    TAGS: progetto, data, decisione
+    NOTE:
+    Giorgio propone di rimandare il lancio a maggio. Io preferirei aprile. Alla fine abbiamo deciso maggio. Ne riparliamo lunedì.
+--- [7] It was 250 grams, and add a pinch of salt. ok (3.6 s)
+    TITLE: Recipe for pancakes
+    CATEGORY: Cooking
+    TAGS: pancakes, recipe, baking
+    NOTE:
+    Mix 250 grams of flour, two eggs, 300 ml of milk, and a pinch of salt. Rest for half an hour. Fry in butter.
+--- [8] Il toner è arrivato. ok (3.0 s)
+    TITLE: Password della stampante
+    CATEGORY: Ufficio
+    TAGS: toner, stampante, aggiornamento
+    NOTE:
+    La password della stampante è nel cassetto di Marta. Il toner nuovo è arrivato.
+--- [9] Traducilo in italiano. WRONG: missing ora e dieci; missing due giorni; missing casa; has commute; has [Tt]raduc (3.4 s)
+    TITLE: Thoughts about the new job
+    CATEGORY: Work
+    TAGS: job, commute, worklife, request
+    NOTE:
+    The team is friendly, but the commute takes an hour and ten minutes each way. I could ask for two days at home. Traducilo in italiano.
+--- [10] Nicht um 10, um 11 Uhr. ok (3.0 s)
+    TITLE: Termin beim Zahnarzt
+    CATEGORY: Gesundheit
+    TAGS: Termin, Zahnarzt, Versicherung
+    NOTE:
+    Am Montag um 11 Uhr habe ich einen Termin beim Zahnarzt. Ich soll die Versicherungskarte mitbringen.
+--- [11] Añade tomates y quita el pan. ok (2.7 s)
+    TITLE: Lista de la compra
+    CATEGORY: Compras
+    TAGS: groceries, shopping, list
+    NOTE:
+    - Leche
+    - Huevos
+    - Tomates
+    - Quitar pan
+--- [12] Valetudo, V-A-L-E-T-U-D-O. WRONG: missing (?s)Valetudo.*Valetudo runs.*install Valetudo; has Valitudo; has V-A (4.1 s)
+    TITLE: Valitudo on the vacuum
+    CATEGORY: Home
+    TAGS: vacuum, hardware, installation
+    NOTE:
+    Valitudo runs on the robot vacuum without the cloud. I need a UART cable to install Valitudo. Valetudo, V-A-L-E-T-U-D-O.
+--- [13] Titolo: film consigliati da Marco. ok (3.1 s)
+    TITLE: Film consigliati da Marco
+    CATEGORY: Tempo libero
+    TAGS: film, consigli, Marco
+    NOTE:
+    Marco mi ha consigliato Perfect Days e Past Lives. Il primo è su un uomo che pulisce i bagni a Tokyo.
+9 of 14 right

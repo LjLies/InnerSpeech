@@ -37,6 +37,12 @@
     <!-- Notes list -->
     <string name="speak">Speak</string>
     <string name="all_notes">All</string>
+    <string name="sort">Sort the notes</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_longest">Longest recording first</string>
+    <string name="sort_shortest">Shortest recording first</string>
+    <string name="sort_title">Title, A to Z</string>
     <string name="search_hint">Query your notes</string>
     <string name="search_clear">Clear the search</string>
     <string name="search_voice">Search by voice</string>
@@ -338,6 +344,7 @@
     <string name="timings_dictate">Finishing the live transcription</string>
     <string name="timings_transcribe">Transcribing a recording</string>
     <string name="timings_index">Indexing a note for search</string>
+    <string name="timings_compress">Compressing recordings</string>
     <string name="timings_time">Reading a reminder\'s time</string>
     <string name="timings_bench">Speed test</string>
     <string name="timings_compare">Comparing CPU and GPU</string>
@@ -474,4 +481,37 @@
         <item quantity="one">Listen and choose: %d left</item>
         <item quantity="other">Listen and choose: %d left</item>
     </plurals>
+    <string name="change_hint">Add or correct…</string>
+    <string name="change_speak">Say what to add or correct</string>
+    <string name="change_send">Send</string>
+    <string name="change_recording">About “%1$s”</string>
+    <string name="change_done">Note changed</string>
+    <string name="change_unchanged">The assistant found nothing to change.</string>
+    <string name="change_too_long">This note is too long for the assistant to change.</string>
+    <string name="change_failed">The note couldn\'t be changed: %1$s</string>
+    <string name="change_nothing_heard">nothing was heard</string>
+    <string name="change_add_as_text">Add as text</string>
+    <string name="change_moved">%1$s: %2$s → %3$s</string>
+    <string name="timings_change">Changing a note</string>
+    <string name="timings_change_items">Changing a note\'s to-dos and reminders</string>
+    <string name="close">Close</string>
+    <string name="timings_learn">Was a corrected word misheard?</string>
+    <string name="timings_applied">What became of a correction</string>
+    <string name="glossary">Glossary</string>
+    <string name="glossary_none">Words that are often misheard: none yet</string>
+    <plurals name="glossary_count">
+        <item quantity="one">%1$d word that is often misheard</item>
+        <item quantity="other">%1$d words that are often misheard</item>
+    </plurals>
+    <string name="glossary_desc">When one of these misheard words is in a new note, the assistant decides which word you meant. After you correct a note, it offers to remember the word here.</string>
+    <string name="glossary_heard_as">Heard as “%1$s”</string>
+    <string name="glossary_add">Add a word</string>
+    <string name="glossary_edit">Change a word</string>
+    <string name="glossary_remove">Remove from the glossary</string>
+    <string name="glossary_heard">Heard as</string>
+    <string name="glossary_right">What you say</string>
+    <string name="glossary_offer">Next time “%1$s” is heard, consider “%2$s”?</string>
+    <string name="glossary_remember">Remember</string>
+    <string name="glossary_remembered">In the glossary: “%1$s” can be “%2$s”</string>
+    <string name="glossary_replaced">“%1$s” was heard, “%2$s” written</string>
 </resources>

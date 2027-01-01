@@ -35,9 +35,15 @@ readable note you can search for later. Everything runs on the phone.
 4. **To-dos and reminders.** The same model picks out things to do and reminders ("remind me
    tomorrow at eleven…", rung with exact alarms; the app works out the date from the words).
    What it understood shows on the note, with Undo. To-dos are crossed off by tapping them.
-5. **Found again.** By words (full-text, accents ignored) and by meaning (EmbeddingGemma 2 on
+5. **Corrected by saying so.** Under a note, say or type what to add or change ("the dentist is on
+   Thursday", "it's Sarah, with an h", "make it a list"): the model works it into the note and its
+   reminders and to-dos, and shows what changed, with Undo. The pencil edits the text by hand.
+   A word that was misheard can be remembered in the glossary (Settings), and is then put right in
+   new notes where it makes sense.
+6. **Found again.** By words (full-text, accents ignored) and by meaning (EmbeddingGemma 2 on
    the phone: "pet injections" finds the note about the cat's vaccination, across Italian and
-   English too), typed or spoken; filters by category. A question ("when is the dentist?") is
+   English too), typed or spoken; filters by category. The button next to Settings sorts the
+   notes by date, recording length or title. A question ("when is the dentist?") is
    answered from the notes found, citing them; one about a time ("what did I write last week?",
    "my appointments between tomorrow and Friday") from the notes and reminders of that time; the "Ask your notes" shortcut asks by voice.
    Notes can be exported to a zip and imported back.
@@ -65,6 +71,8 @@ readable note you can search for later. Everything runs on the phone.
 - **What is sent where:** recordings and notes stay on the phone. The only network use is
   downloading the models from Hugging Face, when you ask for it, which shows Hugging Face your IP
   address.
+- **Space:** a recording takes about 0.5 MB a minute, compressed once it's transcribed
+  (to Opus, or AAC on Android 8 and 9).
 - The titles, tidy text, to-dos, reminders and answers come from a small model and can be wrong:
   the transcript and the recording stay next to them, and every reminder shows the words its
   time was worked out from.

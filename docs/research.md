@@ -212,6 +212,48 @@ thinly covered: the Nano's lead holds on LjL's voice in English, but its edge in
 rests on the benchmarks above. Current pick: **Cohere Transcribe 2 Nano** in Marmalade STT, with
 Parakeet Ultra as the fallback (phones under 4 GB, languages the Nano lacks).
 
+### Opus or WAV: does compressing a recording change what is heard? (ours, 2027-01-01)
+
+Parakeet TDT 0.6B v3 (int8, sherpa-onnx, on a desktop) transcribed recordings of
+[FLEURS](https://huggingface.co/datasets/google/fleurs) from the 16 kHz WAV, and again after
+libopus with the settings of Android's encoder (`OPUS_APPLICATION_AUDIO`, constrained VBR, 20 ms,
+complexity 10), decoded at 48 kHz and brought back to 16 with the app's filter. "Noisy": quiet
+speech with noise 8 dB below it. Word error rate, and in brackets the 95% interval of the
+difference from WAV (bootstrap over recordings):
+
+| | Italian (110) | English (110) | Italian, noisy (110) | English, noisy (207) |
+|---|---|---|---|---|
+| WAV | 3.28% | 5.13% | 3.78% | 7.20% |
+| WAV, inaudible noise added | | | 3.78% (−0.34 to +0.30) | 7.06% (−0.36 to +0.07) |
+| Opus 64 kbit/s | 3.28% (−0.36 to +0.36) | 5.09% (−0.22 to +0.13) | 3.74% (−0.40 to +0.32) | 7.36% (−0.16 to +0.49) |
+| Opus 48 kbit/s | 3.32% (−0.33 to +0.42) | 5.09% (−0.35 to +0.26) | 3.74% (−0.40 to +0.35) | 7.74% (−0.04 to +1.16) |
+| AAC 64 kbit/s | 3.39% (−0.18 to +0.40) | 4.88% (−0.66 to +0.09) | 4.06% (−0.15 to +0.74) | 7.56% (−0.18 to +0.92) |
+| Opus 32 kbit/s | 3.42% (−0.26 to +0.58) | 4.79% (−0.72 to 0.00) | 3.88% (−0.32 to +0.58) | not run on all |
+| Opus 24 kbit/s | 3.14% (−0.41 to +0.11) | 5.09% (−0.44 to +0.34) | | |
+
+- No difference shown at any bitrate on clean speech. In noise, 48 kbit/s may cost about half a
+  point in English (not quite significant); 64 doesn't show it. **64 kbit/s** it is: 0.49 MB a
+  minute against 1.92.
+- Single words do change, in roughly one recording in six, for better as often as for worse. They
+  also change when inaudible noise is added to the WAV, though in fewer recordings (21 of the 207
+  noisy English ones had more or fewer errors then, 30 with Opus at 64).
+- AAC, for Android 8 and 9, shows no significant difference either, but leans worse in noise. Done
+  with ffmpeg's encoder, not Android's (Fraunhofer's).
+- Android 9's `MPEG4Writer` writes no edit list and its decoder doesn't drop the encoder's delay, so
+  an AAC copy comes back late, and its encoder isn't drained at the end: the app adds silence there.
+- Not covered: the phone's own encoder (for Opus, the same library), Cohere Nano, a real phone microphone.
+- Time: 5 minutes of sound took 4.4 s to encode and 0.9 s to decode on one desktop core.
+- On a phone (LjL, 2027-01-01): every recording of an export was converted, 62 MB in all, so about
+  two hours; the encoder kept to 64 kbit/s (16.9 MB for 35 minutes). It took 632.9 s, some 5 s a
+  minute of sound, with the decoding and comparing. The export went from 97 to 62 MB: less than on
+  the phone itself, since a zip already makes WAV smaller.
+- Android's `MediaMuxer` writes Ogg from Android 10, but puts each 20 ms packet in a page of its
+  own (11 kbit/s of headers), doesn't mark the last page and gives the start of each packet as its
+  position ([OggWriter.cpp](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/android10-release/media/libstagefright/OggWriter.cpp)).
+  And the encoder's `OpusHead` counts the delay to skip at the recording's sample rate, where the
+  format wants 48 kHz ([C2SoftOpusEnc.cpp](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/media/codec2/components/opus/C2SoftOpusEnc.cpp)).
+  So the app writes the Ogg file itself (`OggOpusWriter`; ffmpeg reads it back right).
+
 ### Names the recogniser mishears
 
 *2026-12-22. LjL's log: "Ayuta Me" and "iotomy" (AiutaMi), "LGL droid" (LjL-Droid), "Cloud"
@@ -226,6 +268,10 @@ Gemma correcting the transcript from a glossary. Both tried. Data: `docs/results
 | Marmalade 1.2.3 | No; a "Replacement dictionary" (exact text in, text out), applied to what it returns to other apps | No |
 | Scrib 0.40 | No; its library (transcribe.cpp) takes a vocabulary for Whisper, Qwen3-ASR and others, not Parakeet, and Scrib doesn't use it | No |
 
+- **Cohere Transcribe 2 and 2 Nano take no hint words** (checked 2027-01-01): "The models don't support
+  keyword prompting or custom vocabulary lists" ([Cohere docs](https://docs.cohere.com/docs/transcribe)).
+  With Nano in Marmalade, names can only be put right after transcription. Parakeet does take some, with
+  the limits below.
 - Android has `EXTRA_BIASING_STRINGS` (API 33) for passing hint words, but none of the three reads it.
   Open Transcribe v5 has no field for them; its rules allow appending one in a new version.
 - "Question mark" written as "?": **not Parakeet**. Plain Parakeet v3 kept the words "question mark"
@@ -290,6 +336,38 @@ of E and F was chosen on the same 20 notes it is scored on.
 **Conclusion:** the glossary belongs in our app, as a request to Gemma before tidying: it works with any
 engine and did better than safe hint words. Its corrections must be visible and easy to undo. Hint words
 in the engine are a small extra (plan.md J12).
+
+#### Known mishearings, inside the tidying request (2027-01-01)
+
+LjL's idea: look for the glossary's misheard words in the transcript, and only if one is there ask about
+it, in the tidying request itself. 28 invented notes in English and Italian: 17 where the word was
+misheard, 11 where it was meant as written ("the clouds", "aiutami a portare la spesa"). Gemma 4 E2B,
+LiteRT-LM 0.21.0, desktop CPU. `tools/glossary_test.py`; output in `docs/results/glossary/hint/`.
+
+| Way | Misheard, put right | Meant, kept | Time |
+|---|---:|---:|---:|
+| no hint | 0 of 17 | 11 of 11 | 4.8 s, tidying |
+| a request of its own, "A or B?" | 17 | 5 | +0.4 s |
+| the same asked both ways round, both must agree | 4 | 11 | +0.8 s |
+| in the request: "is probably…, unless" | 12 | 8 | about the same |
+| in the request, the answer starts with "HEARD cloud: Claude", and the app goes by that line | 15 | 8 | +0.5 s |
+| **the same, but the app replaces only if the note has the right word too** (adopted) | **15** | **10** | +0.5 s |
+
+- The line and the note can disagree: "HEARD lose habits: Loop Habits", and then a note that rightly kept
+  "lose habits" (also "note red wine"). Going by the line put those two mistakes in. What the app adds
+  is small: in one note the word was changed in one place and not in another.
+- "shaking" for a one-word name that sounds like it, added to the glossary by hand (5 notes): the two
+  that really shook were kept, but only 1 of 3 put right. The sentence has to make the real word
+  impossible ("the shaking code base"); "to use with shaking" wasn't enough.
+- One of the adopted way's two misses is "kiwis" for "kiwi", right in fact: 16 of 17.
+- Unlike December's whole list in the instructions, this isn't ignored: it's about a word that is there.
+- The request of its own nearly always answers B, whichever that is, so it decides little.
+- The rest of the answer hardly changes: the counts of reminders and to-dos were the same in 26 of 28.
+- The wordings were chosen on the first 14 notes; the other 14 were written before any run.
+
+**Is a correction worth remembering?** One word, MISHEARD or FACT, for the two words: 36 of 40, 14 of 16 on
+those written after the wording. Wrong: "martedì/mercoledì" and "giugno/luglio" as misheard,
+"met for men/metformin" and "Dario/Mario" as facts. The first wording got 18 of 24.
 
 ## 2. Tidying, titling and classifying: the language model
 
@@ -1629,6 +1707,62 @@ the CPU they came back in English too.
 - **"Have a dentist tomorrow at 5"** got `REMIND: {"day": "tomorrow", "clock": "5", …}` with no
   text, which was dropped; it is now kept with the note's title.
 
+### Changing a finished note by saying so (2027-01-01)
+
+For plan.md H4. Gemma 4 E2B, LiteRT-LM 0.21.0, desktop CPU, greedy. Two requests: the note written
+again, and its open reminders and to-dos brought up to date. Prompts and answers:
+[results/change](results/change/README.md); tests: `tools/change_test.py`, `tools/change_items_test.py`.
+
+**The text.** Notes in English and Italian with an addition, a correction, a removal or a request;
+right when everything that must be in the title and text is there, and nothing that mustn't.
+
+| Instructions | 14 to develop | 14 held out | 14 written afterwards |
+|---|---:|---:|---:|
+| p0, December's wording (H4's first try) | 9 | 6 | 9 |
+| p3, the answer starts with RENAME lines | 14 | 10 | |
+| p4 | 21 of these 28 | | |
+| p5, adopted: starts with CHANGE: ADD, REMOVE, CORRECT or REWRITE | 21 of these 28 | | **12** |
+
+- The held-out cases were used to choose between p3, p4 and p5, so only the last column is unseen.
+- The scores are the model's alone. The app corrects names itself from the CHANGE line, and doesn't
+  use an answer that lost a line; with that, 24 or 25 of the 28 come out right, counted by hand.
+- RENAME lines got names right everywhere, but lists lost items. The CHANGE line keeps the lists and
+  says which word became which, so the app can do the "everywhere".
+- Long notes (1,450 and 2,913 characters, three changes each): only what was asked changed in 6 of
+  6. 15–35 s on the desktop, since the whole note is written again.
+
+**Reminders and to-dos.** The model gets the open items, numbered, and only the words said now.
+
+| Instructions | 22 to develop | 10 written afterwards |
+|---|---:|---:|
+| i1 | 12 | |
+| i2 | 10 | |
+| i3, adopted | 20 | **7** |
+
+- i1 and i2 let it reword items as well, and it reworded ones that nobody had mentioned. i3 leaves
+  that out, and the app applies the corrected names to the items.
+- One of the three failures invents a to-do from a request about the writing ("a shorter title"); the
+  app skips this step for those, so 8 of 10.
+- InTime read "it's at 4 pm" as saying what time it is now, and found nothing. Fixed there: only
+  "it's 4 pm", with no "at", is the time now. Its answers on all its batteries stayed the same.
+
+**On a phone** (ci740, 2027-01-01, CPU, 15 spoken corrections of short notes): 3.5 to 6 s for the
+text and 0.7 to 2.8 s for the items; 18 to 20 s for a note of 1,000 characters. All but a few of the
+corrections were of names, and many failed, often after Gemma had it right or nearly:
+
+- "F Droid is written with a hyphen": Gemma wrote F-Droid, but the app didn't find it among the words
+  said, so the title and the to-do kept the old form. Likewise for a change of capitals only.
+- "I didn't say jam, I said jamma. G-E-M-M-A", of a note with "Jem": Gemma took "Jam". The next try gave
+  "GEMMA". The corrections are spoken too, so the word is often misheard again, in another way.
+- Asked to correct a word "the proper way", it made one up. Nobody had told it the glossary's.
+- Told that a name is a single word, it joined two others ("code base") and added the sentence to the note.
+- "LJL has a lowercase j": LJL => LJL, each time.
+
+What the app now does about these, without a word more to the model, is in design.md. On the 42 notes
+above, counted with the app's corrections: **36** right, 33 before. Telling Gemma that corrections are
+misheard too made it worse, both in the opening (p6, **31**) and in the rule on CORRECT (p7, **32**):
+it forgot list items and requests that had nothing to do with it. Not adopted.
+
 ### CPU against GPU on LjL's phone (2026-12-21, ci542, compare mode)
 
 LjL's Timings log with the comparison debug mode (design.md, "Comparing the processors"); the
@@ -1835,6 +1969,37 @@ way, so it's left out of the request too.
 reminders, all of one day; given 10 from across the week, three were, from all seven days. "What
 did I have to do last week?" is answered from the notes either way. Not adopted (LjL): for what's
 to come, the closest reminders are the safe choice, and the card says that there are more.
+
+**Old notes that say "tomorrow"** (LjL's log, 29 December; `tools/ask_other_days_test.py`, 1
+January 2027, LiteRT-LM 0.21.0): "What do I have to do tomorrow?" was answered with "buy shoes
+tomorrow", said nine days earlier. Nothing was due or written then, and the request said so, but
+Gemma took the notes' "tomorrow" for the question's. On invented notes of the same kind it did in
+all 12 questions tried. What was tried on those 12:
+
+- the date after the word, "tomorrow (Monday 21 December 2026)": 0 right; the same with "past": 0;
+- the date instead of the word: 0; also without the time's words in the search: 1;
+- leaving out the notes that name other days: 9. The rest offer notes that name no day ("a gift for
+  Giulia") as things to do;
+- asking first, in a request of its own, whether the question only asks what there is at that time: 10;
+- both (adopted): 11.
+
+| Questions | before | now |
+| --- | --- | --- |
+| nothing there: tried / held out | 0 of 12 / 1 of 11 | 11 / 9 |
+| nothing there: `ask_range_test.py`'s "empty" / "empty-held-out" | 5 of 7 / 5 of 7 | 7 / 7 |
+| a time named for something else ("what could I cook tomorrow?"), all sets | 16 of 17 | 17 |
+| no time named: when something in a note was to be | 0 of 11 | 9 |
+| no time named: other facts | 6 of 6 | 6 |
+
+The last two rows are the date after the word, which does fix "when did I want to buy shoes?"
+("tomorrow"). `tools/ask_topic_test.py` passes 35 of 39 with it and without. The yes/no question alone was wrong on 1
+of 29 questions about something else ("What's the door code I need tomorrow?"), which would be told that
+there's nothing. It took about 0.3 s on the test machine; on a phone, its instructions have to be read the first time. A
+note's reminders aren't used to tell its day: a note about a meeting isn't about the day of its
+reminder ("what did we decide to move to March?" lost its note that way).
+
+**"Tomorrow" asked after midnight**: that question came at 00:28 and was read as the 30th, while a note's
+"tomorrow" at that hour is the 29th (section 6), when two reminders were due. Now the same.
 
 ## 8. Being the phone's assistant
 

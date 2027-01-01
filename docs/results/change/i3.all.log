@@ -1,0 +1,11 @@
+--- [11] ['Reminder, Monday 4 January at 8:00: Take the car to the garage', 'To-do: Buy a present for Anna'] + The present has to be ready for Saturday.: WRONG (2.4 s)
+    TODO 2: Buy a present for Anna
+--- [17] ['Reminder, giovedì 7 gennaio alle 17:30: Dentista'] + Ricordamelo un'ora prima.: WRONG (3.1 s)
+    TIME 1: {"in": {"hours": 1}}
+--- [26] ['Reminder, domenica 10 gennaio alle 7:00: Gita in montagna'] + Portare anche i bastoncini, e il pranzo costa quindici euro.: WRONG (4.2 s)
+    REMIND: {"day": "domenica", "clock": "7", "part_of_day": "morning"} | Portare anche i bastoncini, e il pranzo costa quindici euro.
+--- [29] ["To-do: Chiamare l'assicurazione"] + Metti un titolo più corto.: WRONG (2.5 s)
+    REMOVE 1
+--- [30] ['To-do: Comprar pan'] + Añade tomates y quita el pan.: WRONG (2.5 s)
+    TODO: Comprar tomates
+27 of 32 right

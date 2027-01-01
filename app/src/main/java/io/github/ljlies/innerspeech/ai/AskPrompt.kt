@@ -3,6 +3,8 @@
 
 package io.github.ljlies.innerspeech.ai
 
+import io.github.ljlies.innerspeech.data.Change
+import io.github.ljlies.innerspeech.data.Night
 import io.github.ljlies.innerspeech.data.Note
 import java.time.Instant
 import java.time.LocalDate
@@ -36,6 +38,22 @@ object AskPrompt {
         """.trimIndent() + "\nIf the notes don't",
     )
 
+    // LLM PROMPT: asking the notes: whether a question only asks what there is at a time
+    /**
+     * Asked first when nothing is due or was written at the time a question names: told so, Gemma
+     * still answered from other days' notes ("buy shoes tomorrow", nine days old; LjL's log, 29
+     * December; tools/ask_other_days_test.py).
+     */
+    val ONLY_WHAT_THERE_IS = """
+        You are given a question a person asks their own voice notes, and the time it names. Does it only ask what there is at that time: which notes, reminders, appointments or things to do? Answer YES. Or does it ask for something else, such as an idea, a fact or advice, that a note from any other day could answer? Answer NO. Answer with one word.
+    """.trimIndent()
+
+    // LLM PROMPT: asking the notes: the question that goes with ONLY_WHAT_THERE_IS
+    fun onlyWhatThereIs(question: String): String = "Question: ${question.trim()}"
+
+    /** Whether the model said yes; anything else goes on to the notes found. */
+    fun saidYes(output: String): Boolean = output.trim().uppercase().startsWith("YES")
+
     // LLM PROMPT: asking the notes: words to search for
     /**
      * Words to look for, when there's no search model to search by meaning: they find twice as
@@ -59,16 +77,23 @@ object AskPrompt {
     private val day = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ENGLISH)
 
     // LLM PROMPT: asking the notes: the question and the notes found
-    /** [about]: something to say of the notes, before the question ([RangeRequest.nothingThen]). */
-    fun user(question: String, notes: List<Note>, today: LocalDate, zone: ZoneId = ZoneId.systemDefault(), about: String? = null): String = buildString {
+    /**
+     * [about]: something to say of the notes, before the question ([RangeRequest.nothingThen]).
+     * The notes' "tomorrow" has its date beside it ([NamedDays.dated]).
+     */
+    fun user(
+        question: String, notes: List<Note>, today: LocalDate, zone: ZoneId = ZoneId.systemDefault(), about: String? = null,
+        night: Night.Window = Night.Window.DEFAULT, changes: List<Change> = emptyList(),
+    ): String = buildString {
         val chars = noteChars(notes.size)
         append("Today: ").append(day.format(today)).append("\n\nNotes:\n")
         notes.forEachIndexed { i, n ->
-            val d = Instant.ofEpochMilli(n.created).atZone(zone).toLocalDate()
-            append('[').append(i + 1).append("] ").append(day.format(d))
+            val said = Instant.ofEpochMilli(n.created).atZone(zone).toLocalDateTime()
+            val later = NamedDays.later(n, changes, zone)
+            append('[').append(i + 1).append("] ").append(day.format(said))
             if (n.category.isNotBlank()) append(" · ").append(n.category.trim())
-            append(": ").append(n.displayTitle).append('\n')
-            append(n.displayBody.take(chars).trim()).append("\n\n")
+            append(": ").append(NamedDays.dated(n.displayTitle, said, night, later)).append('\n')
+            append(NamedDays.dated(n.displayBody.take(chars).trim(), said, night, later)).append("\n\n")
         }
         if (about != null) append(about).append("\n\n")
         append("Question: ").append(question.trim())

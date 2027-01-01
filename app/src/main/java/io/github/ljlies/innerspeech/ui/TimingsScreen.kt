@@ -161,12 +161,17 @@ private fun kindName(kind: Timings.Kind, reused: Boolean?): String {
             Timings.Kind.TIDY -> R.string.timings_tidy
             Timings.Kind.TIDY_PART -> R.string.timings_tidy_part
             Timings.Kind.ACTIONS -> R.string.timings_actions
+            Timings.Kind.CHANGE -> R.string.timings_change
+            Timings.Kind.CHANGE_ITEMS -> R.string.timings_change_items
+            Timings.Kind.LEARN -> R.string.timings_learn
+            Timings.Kind.APPLIED -> R.string.timings_applied
             Timings.Kind.WHEN -> R.string.timings_when
             Timings.Kind.ASK -> R.string.timings_ask
             Timings.Kind.KEYWORDS -> R.string.timings_keywords
             Timings.Kind.DICTATE -> R.string.timings_dictate
             Timings.Kind.TRANSCRIBE -> R.string.timings_transcribe
             Timings.Kind.INDEX -> R.string.timings_index
+            Timings.Kind.COMPRESS -> R.string.timings_compress
             Timings.Kind.TIME -> R.string.timings_time
             Timings.Kind.BENCH -> R.string.timings_bench
             Timings.Kind.COMPARE -> R.string.timings_compare

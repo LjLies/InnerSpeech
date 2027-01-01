@@ -41,6 +41,10 @@ unsure (never used by the model).
 English categories, told "same language" / told the language / with the prompt in Italian
 (`s6it.txt`).
 
+## change/ — changing a finished note by saying so (research.md §6)
+
+See [its README](change/README.md).
+
 ## ask/ — asking notes questions (research.md §7)
 
 The answer prompt's drafts and the script. `topic-2026-12-19.txt`: `tools/ask_topic_test.py`'s
@@ -52,6 +56,10 @@ instruction (`c0`…`c6`) and their output. `range-before-2026-12-24.txt`, `rang
 `range-two-readings-2026-12-24.txt`: how the last and the next Friday are told apart.
 `empty-before-2026-12-24.txt`, `empty-2026-12-24.txt`: times with nothing due or written then, without and with a line saying
 so (tried, then held out). `crowded-2026-12-24.txt`: a week with too many reminders to give (`tools/ask_crowded_test.py`).
+`other-days-before-2027-01-01.txt`, `other-days-after-2027-01-01.txt`: old notes that say "tomorrow"
+(`tools/ask_other_days_test.py`, all five sets). `topic-5-notes-2027-01-01.txt`,
+`topic-5-notes-dated-2027-01-01.txt`: the topic questions with the notes as they are, and with the
+date written after "tomorrow" (a scratch copy of the script added the dates).
 
 ## phone/ — shared Timings from the phones
 
@@ -96,6 +104,13 @@ to-do with a time, with and without hint T1.
 `multi.json` (several to-dos with times), `asr.json` (misheard words) with `out6.jsonl` (T1, T2 =
 `hints_t2.txt`, and N1 = `actions_asr.txt` on all notes); `ci499/`: LjL's phone requests
 (`jobs.jsonl`, phone answers in `phone.json`) replayed on the CPU (`cpu.jsonl`).
+
+## glossary/hint/ — known mishearings, inside the tidying request (research.md §1, 2027-01-01)
+
+Output of `tools/glossary_test.py`. `first-wordings.log`: the first round on 14 notes, scored more strictly than
+later (tags, "aiutami"); `twice-short-line.log`, `choose-none-line.log`: all 28 notes; `line-agreeing.log`:
+the adopted way, with the note and the line having to agree; `keep.log`: which
+corrections are worth remembering.
 
 ## glossary/ — names the recogniser mishears (research.md §1, "Names the recogniser mishears", 2026-12-22)
 

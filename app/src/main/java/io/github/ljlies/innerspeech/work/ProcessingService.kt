@@ -27,15 +27,23 @@ import io.github.ljlies.innerspeech.data.Search
 import io.github.ljlies.innerspeech.ai.NoteModel
 import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.ai.NotePrompt
+import io.github.ljlies.innerspeech.ai.GlossaryPrompt
+import io.github.ljlies.innerspeech.data.Glossary
+import io.github.ljlies.innerspeech.data.Replaced
+import io.github.ljlies.innerspeech.data.Words
+import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Doable
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
+import io.github.ljlies.innerspeech.data.Recordings
 import io.github.ljlies.innerspeech.data.Kind
 import io.github.ljlies.innerspeech.data.Language
 import io.github.ljlies.innerspeech.data.Stage
 import io.github.ljlies.innerspeech.remind.Reminders
 import io.github.ljlies.innerspeech.record.RecordingService
+import io.github.ljlies.innerspeech.record.RecordingState
 import io.github.ljlies.innerspeech.store
+import io.github.ljlies.innerspeech.transcribe.CompareService
 import io.github.ljlies.innerspeech.transcribe.Engines
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -60,7 +68,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 data class Work(
     val noteId: Long, val step: Step, val title: String = "", val body: String = "",
 ) {
-    enum class Step { TRANSCRIBING, LOADING_MODEL, UNDERSTANDING, TIDYING }
+    enum class Step { TRANSCRIBING, LOADING_MODEL, UNDERSTANDING, TIDYING, CHANGING }
 }
 
 /** A swipe finishes the card in the store. Cancel just the child doing inference, not the queue. */
@@ -111,6 +119,8 @@ class ProcessingService : Service() {
                     runQueue()
                     index()
                     if (again) continue
+                    compress()
+                    if (again) continue
                     // Kept loaded for a while, with the instructions it has read, so the next note
                     // doesn't load it and read them again (docs/research.md §6)
                     _work.value = null
@@ -144,10 +154,20 @@ class ProcessingService : Service() {
         val store = store
         // Notes that can't move on now (no engine, an error): left for the next run
         val skipped = mutableSetOf<Long>()
+        val stuck = mutableSetOf<Long>()
         while (true) {
             val notes = store.notes.value
             fun next(stage: Stage) = notes.firstOrNull { it.stage == stage && it.id !in skipped }
-            val note = next(Stage.TRANSCRIBING) ?: next(Stage.TIDYING) ?: return
+            val note = next(Stage.TRANSCRIBING) ?: next(Stage.TIDYING)
+            if (note == null) {
+                // What was said about notes already written, oldest first; each step by itself, so
+                // that a new note doesn't wait for more than one
+                val change = store.changes.value.firstOrNull { c ->
+                    c.waiting && c.id !in stuck && notes.any { it.id == c.noteId && it.stage == Stage.DONE }
+                } ?: return
+                if (!Timings.about(Timings.About(listOf(change.noteId))) { change(store, change) }) stuck += change.id
+                continue
+            }
             // Not while it's still being recorded
             if (RecordingService.state.value.noteId == note.id) {
                 skipped += note.id
@@ -176,6 +196,18 @@ class ProcessingService : Service() {
         }
     }
 
+    /** Compresses the recordings of what's written, now that no note is waiting. */
+    private fun compress() {
+        _work.value = null
+        val startedAt = System.currentTimeMillis()
+        // The comparison of speech models reads the recordings itself; the next note comes first
+        val result = Recordings.compress(this, store) {
+            again || RecordingService.state.value.phase != RecordingState.Phase.IDLE || CompareService.progress.value != null ||
+                job?.isActive == false
+        }
+        if (result.report().isNotEmpty()) Timings.record(Timings.Kind.COMPRESS, startedAt, answer = result.report())
+    }
+
     private suspend fun transcribe(store: NoteStore, note: Note): Boolean {
         val settings = Settings(this)
         val engine = Engines.find(this, settings.engine)
@@ -187,8 +219,10 @@ class ProcessingService : Service() {
         _work.value = Work(note.id, Work.Step.TRANSCRIBING)
         return try {
             val startedAt = System.currentTimeMillis()
-            val result = Engines.open(this, engine).transcribeFile(file, settings.noteLanguage.ifBlank { null }) { text ->
-                _work.value = Work(note.id, Work.Step.TRANSCRIBING, body = text)
+            val result = Recordings.asWav(this, file) { wav ->
+                Engines.open(this, engine).transcribeFile(wav, settings.noteLanguage.ifBlank { null }) { text ->
+                    _work.value = Work(note.id, Work.Step.TRANSCRIBING, body = text)
+                }
             }
             Timings.record(Timings.Kind.TRANSCRIBE, startedAt, chars = result.text.length)
             store.update(note.id) {
@@ -209,6 +243,50 @@ class ProcessingService : Service() {
         }
     }
 
+    /** Takes [change] one step on; false if it can't move now. */
+    private suspend fun change(store: NoteStore, change: Change): Boolean {
+        if (change.state == Change.State.TRANSCRIBING) {
+            val engine = Engines.find(this, Settings(this).engine)
+            val file = store.audioFile(change)?.takeIf { it.exists() }
+            if (engine == null && file != null) return false
+            _work.value = Work(change.noteId, Work.Step.CHANGING)
+            val text = try {
+                if (engine == null || file == null) "" else Recordings.asWav(this, file) { wav ->
+                    Engines.open(this, engine).transcribeFile(wav, Settings(this).noteLanguage.ifBlank { null }) {}.text
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Transcribing a change failed", e)
+                store.updateChange(change.id) { it.copy(state = Change.State.FAILED, problem = e.message ?: e.toString()) }
+                return true
+            }.ifBlank { change.text }
+            store.updateChange(change.id) {
+                if (text.isBlank()) it.copy(state = Change.State.FAILED, problem = getString(R.string.change_nothing_heard))
+                else it.copy(text = text, state = Change.State.WAITING)
+            }
+            return true
+        }
+        if (!Model.writer(this).installed(this)) return false
+        _work.value = Work(change.noteId, Work.Step.CHANGING)
+        try {
+            LoadedModel.use(this) { model ->
+                if (change.state == Change.State.WAITING) Changing.text(this, store, model, change) { title, body ->
+                    _work.value = Work(change.noteId, Work.Step.CHANGING, title, body)
+                } else Changing.items(this, store, model, change)
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // Throwable: as in tidy(), a model that can't load
+            Log.e(TAG, "Changing a note failed", e)
+            // The text is already changed: only its items weren't looked at
+            if (change.state == Change.State.ITEMS) Changing.finish(store, change.id)
+            else store.updateChange(change.id) { it.copy(state = Change.State.FAILED, problem = e.message ?: e.toString()) }
+        }
+        return true
+    }
+
     private suspend fun extract(store: NoteStore, model: NoteModel, note: Note, expand: Boolean = false, initial: Doable? = null): Boolean {
         _work.value = Work(note.id, Work.Step.UNDERSTANDING)
         val command = whilePending(store, note.id, pending = {
@@ -216,7 +294,7 @@ class ProcessingService : Service() {
             else !it.understood && it.stage == note.stage
         }) {
             try {
-                Understand.run(this, store, model, note, expand, initial)
+                Understand.run(this, store, model, note.copy(transcript = note.corrected), expand, initial)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -269,21 +347,25 @@ class ProcessingService : Service() {
                 // Starter topics are labels in the app's language, whatever the note's (one set of
                 // categories for someone who speaks two languages)
                 val starterLanguage = resources.configuration.locales[0].getDisplayLanguage(Locale.ENGLISH)
-                val request = NotePrompt.user(parts.first(), categories, language, starterLanguage)
-                val first = NotePrompt.parse(
-                    model.generate(NotePrompt.system(style, counts = counting), request, Timings.Kind.TIDY) { text ->
-                        val d = NotePrompt.draft(text)
-                        if (counting && !published && d.reminders != null && d.todos != null) {
-                            store.update(note.id) { if (it.understood) it else it.counted(d.reminders, d.todos) }
-                            published = true
-                        }
-                        _work.value = Work(note.id, Work.Step.TIDYING, d.title, d.body)
-                    },
-                    categories,
-                )
+                // Words in it that the speech engine has written before for others: the model says
+                // which were meant, before it writes the note with them
+                val misheard = Glossary.of(store.glossary.value, parts.first(), note.replaced)
+                val request = NotePrompt.user(parts.first(), categories, language, starterLanguage) + GlossaryPrompt.hint(misheard)
+                val answer = model.generate(NotePrompt.system(style, counts = counting), request, Timings.Kind.TIDY) { text ->
+                    val d = NotePrompt.draft(if (misheard.isEmpty()) text else GlossaryPrompt.withoutDecisions(text))
+                    if (counting && !published && d.reminders != null && d.todos != null) {
+                        store.update(note.id) { if (it.understood) it else it.counted(d.reminders, d.todos) }
+                        published = true
+                    }
+                    _work.value = Work(note.id, Work.Step.TIDYING, d.title, d.body)
+                }
+                val parsed = NotePrompt.parse(if (misheard.isEmpty()) answer else GlossaryPrompt.withoutDecisions(answer), categories)
+                val replaced = GlossaryPrompt.replaced(answer, parsed.title + "\n" + parsed.body, parts.first(), misheard)
+                fun right(text: String) = replaced.fold(text) { t, r -> Words.replace(t, r.heard, r.right) }
+                val first = parsed.let { p -> p.copy(title = right(p.title), body = right(p.body), tags = p.tags.map(::right)) }
                 val body = StringBuilder(first.body)
                 for (part in parts.drop(1)) {
-                    val text = model.generate(NotePrompt.systemContinuation(style), NotePrompt.userContinuation(part, language), Timings.Kind.TIDY_PART) { text ->
+                    val text = model.generate(NotePrompt.systemContinuation(style), NotePrompt.userContinuation(right(part), language), Timings.Kind.TIDY_PART) { text ->
                         _work.value = Work(
                             note.id, Work.Step.TIDYING, first.title, body.toString() + "\n\n" + NotePrompt.cleanBody(text, part = true),
                         )
@@ -297,6 +379,7 @@ class ProcessingService : Service() {
                         title = first.title, body = body.toString().trim(),
                         category = first.category.ifBlank { it.category }, tags = first.tags,
                         stage = if (counting) it.stage else Stage.DONE, tidied = true, problem = null,
+                        replaced = it.replaced.filter { r -> r.undone } + replaced.map { r -> Replaced(r.heard, r.right) },
                     )
                 }
                 if (counting && written != null) {
@@ -393,10 +476,12 @@ class ProcessingService : Service() {
          */
         fun redo(context: Context, noteId: Long, transcribe: Boolean) {
             if (transcribe) context.store.clearActions(noteId)
+            context.store.repeatChanges(noteId, items = false)
             context.store.update(noteId) {
                 it.copy(
                     stage = if (transcribe) Stage.TRANSCRIBING else Stage.TIDYING, problem = null, tidied = false,
                     understood = it.understood && !transcribe,
+                    replaced = if (transcribe) emptyList() else it.replaced,
                 )
             }
             start(context)
@@ -414,6 +499,7 @@ class ProcessingService : Service() {
         /** Looks again for to-dos, reminders and things done, forgetting what was found before. */
         fun understandAgain(context: Context, noteId: Long) {
             context.store.clearActions(noteId)
+            context.store.repeatChanges(noteId, items = true)
             Reminders.clearUnderstood(context, noteId)
             context.store.update(noteId) { it.copy(stage = Stage.TIDYING, problem = null, understood = false) }
             start(context)
@@ -425,6 +511,8 @@ class ProcessingService : Service() {
             val canTranscribe by lazy { Engines.find(context, Settings(context).engine) != null }
             val waiting = context.store.notes.value.any {
                 it.stage == Stage.TIDYING || (it.stage == Stage.TRANSCRIBING && canTranscribe)
+            } || context.store.changes.value.any {
+                if (it.state == Change.State.TRANSCRIBING) canTranscribe else it.waiting && Model.writer(context).installed(context)
             }
             if (!waiting && !(indexing(context) && context.store.needingVectors(Search::key).isNotEmpty())) return
             runCatching {

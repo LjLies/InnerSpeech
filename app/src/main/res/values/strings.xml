@@ -338,6 +338,7 @@
     <string name="timings_dictate">Finishing the live transcription</string>
     <string name="timings_transcribe">Transcribing a recording</string>
     <string name="timings_index">Indexing a note for search</string>
+    <string name="timings_compress">Compressing recordings</string>
     <string name="timings_time">Reading a reminder\'s time</string>
     <string name="timings_bench">Speed test</string>
     <string name="timings_compare">Comparing CPU and GPU</string>

@@ -170,6 +170,7 @@ private fun kindName(kind: Timings.Kind, reused: Boolean?): String {
             Timings.Kind.DICTATE -> R.string.timings_dictate
             Timings.Kind.TRANSCRIBE -> R.string.timings_transcribe
             Timings.Kind.INDEX -> R.string.timings_index
+            Timings.Kind.COMPRESS -> R.string.timings_compress
             Timings.Kind.TIME -> R.string.timings_time
             Timings.Kind.BENCH -> R.string.timings_bench
             Timings.Kind.COMPARE -> R.string.timings_compare

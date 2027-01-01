@@ -83,6 +83,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
+import io.github.ljlies.innerspeech.data.Recordings
 import io.github.ljlies.innerspeech.data.Replaced
 import io.github.ljlies.innerspeech.data.Stage
 import io.github.ljlies.innerspeech.data.TextDiff
@@ -388,7 +389,7 @@ fun TimedText(text: String, pieces: List<Timing.Piece>, positionMs: Long?, style
 }
 
 /** A recording being played, shared by the player and the text that follows it. */
-class Playback(file: File) {
+class Playback(private val file: File) {
     val player = MediaPlayer()
     var prepared by mutableStateOf(false)
         private set
@@ -401,7 +402,7 @@ class Playback(file: File) {
     init {
         runCatching {
             player.setDataSource(file.path)
-            player.setOnCompletionListener { playing = false; position = 0 }
+            player.setOnCompletionListener { playing = false; position = 0; Recordings.playing(file, false) }
             player.prepare()
             prepared = true
             durationMs = player.duration.toLong()
@@ -410,6 +411,7 @@ class Playback(file: File) {
 
     fun toggle() {
         if (!prepared) return
+        Recordings.playing(file, true)
         if (playing) player.pause() else player.start()
         playing = !playing
     }
@@ -425,7 +427,10 @@ class Playback(file: File) {
         if (!playing) toggle()
     }
 
-    fun release() = player.release()
+    fun release() {
+        Recordings.playing(file, false)
+        player.release()
+    }
 }
 
 @Composable

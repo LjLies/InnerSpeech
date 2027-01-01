@@ -341,6 +341,7 @@
     <string name="timings_dictate">Fine della trascrizione dal vivo</string>
     <string name="timings_transcribe">Trascrizione di una registrazione</string>
     <string name="timings_index">Indicizzazione di una nota</string>
+    <string name="timings_compress">Compressione delle registrazioni</string>
     <string name="timings_time">Lettura dell\'ora di un promemoria</string>
     <string name="timings_bench">Test di velocità</string>
     <string name="timings_compare">Confronto tra CPU e GPU</string>

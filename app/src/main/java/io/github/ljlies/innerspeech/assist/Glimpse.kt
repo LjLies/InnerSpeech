@@ -43,9 +43,17 @@ class Glimpse(
     /** The piece at a point: the smallest, if they are one inside the other. */
     fun pieceAt(x: Int, y: Int): Int? = pieces.indices.filter { pieces[it].at.contains(x, y) }.minByOrNull { pieces[it].at.run { width().toLong() * height() } }
 
+    /** The piece a finger at a point was for: a finger is thicker than a line of text, and lines are shown small. */
+    private fun pieceNear(x: Int, y: Int): Int? = pieceAt(x, y) ?: run {
+        val w = picture?.width ?: return null
+        fun away(r: Rect) = maxOf(r.left - x, x - r.right, 0) to maxOf(r.top - y, y - r.bottom, 0)
+        pieces.indices.filter { i -> away(pieces[i].at).let { (dx, dy) -> dx < w / 6 && dy < w / 16 } }
+            .minByOrNull { i -> away(pieces[i].at).let { (dx, dy) -> dx + dy * 3 } }
+    }
+
     /** After a tap: the text there is pointed at, or no longer; where there is none, that part of the picture. */
     fun tapped(now: Pointed, x: Int, y: Int): Pointed {
-        val piece = pieceAt(x, y)
+        val piece = pieceNear(x, y)
         if (piece != null) return Pointed(if (piece in now.pieces) now.pieces - piece else now.pieces + piece)
         val p = picture ?: return now
         if (now.area?.contains(x, y) == true) return Pointed()

@@ -64,6 +64,12 @@ class SeenTest {
     }
 
     @Test
+    fun aTapJustBesideATextIsForIt() {
+        assertEquals(setOf(2), page.tapped(Glimpse.Pointed(), 500, 1780).pieces)
+        assertEquals(setOf(2), page.tapped(Glimpse.Pointed(), 980, 1850).pieces)
+    }
+
+    @Test
     fun whereThereIsNoTextAPartOfThePictureIsPointedAt() {
         val p = page.tapped(Glimpse.Pointed(), 500, 1200)
         assertEquals(Rect(300, 1000, 700, 1400), p.area)

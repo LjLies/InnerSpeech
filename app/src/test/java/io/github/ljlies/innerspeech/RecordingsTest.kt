@@ -66,7 +66,7 @@ class RecordingsTest {
     @Test
     fun keepsTheWavWhenTheCopyIsNotTheSame() {
         val id = note("k1.wav")
-        val broken = Recordings.Codec(copying.encode) { _, out, _ -> WavWriter(out, 16_000, 1).use { it.write(ByteArray(32_000), 32_000) } }
+        val broken = Recordings.Codec(copying.encode, { _, out, _ -> WavWriter(out, 16_000, 1).use { it.write(ByteArray(32_000), 32_000) } })
         val result = Recordings.compress(context, store, broken) { false }
         assertEquals(0, result.count)
         assertEquals(1, result.kept.size)
@@ -83,7 +83,7 @@ class RecordingsTest {
         Recordings.playing(file, true)
         assertEquals(0, Recordings.compress(context, store, copying) { false }.count)
         Recordings.playing(file, false)
-        val deleting = Recordings.Codec(copying.encode) { a, b, c -> copying.decode(a, b, c); store.delete(playing) }
+        val deleting = Recordings.Codec(copying.encode, { a, b, c -> copying.decode(a, b, c); store.delete(playing) })
         assertEquals(0, Recordings.compress(context, store, deleting) { false }.count)
         assertEquals(emptySet<String>(), names())
     }

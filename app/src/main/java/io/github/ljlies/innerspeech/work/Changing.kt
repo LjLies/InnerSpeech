@@ -46,25 +46,29 @@ object Changing {
         }
         val language = Understand.languageOf(context, store, note.copy(transcript = body))
         var told = false
+        val glossary = store.glossary.value.map { Mishearing(it.heard, it.right) }
         val answer = model.generate(
             ChangePrompt.SYSTEM, ChangePrompt.user(note.displayTitle, note.category, body, change.text, language), Timings.Kind.CHANGE,
         ) { text ->
-            if (!told) ChangePrompt.renames(text, note.displayTitle, body, change.text).takeIf { it.isNotEmpty() }?.let {
+            if (!told) ChangePrompt.renames(text, note.displayTitle, body, change.text, glossary).takeIf { it.isNotEmpty() }?.let {
                 told = true
                 onRenamed(ChangePrompt.rename(note.displayTitle, it), ChangePrompt.rename(body, it))
             }
         }
-        val result = ChangePrompt.result(answer, note.title, note.category, note.tags, body, change.text)
+        val result = ChangePrompt.result(answer, note.title, note.category, note.tags, body, change.text, glossary)
+        Timings.record(Timings.Kind.APPLIED, System.currentTimeMillis(), answer = result?.report ?: "the answer had no note in it")
         applyText(context, store, change, result)
         // A change done again, after a new tidying, was asked about the first time
-        if (!change.seen) learn(store, model, change, result?.renames.orEmpty())
+        if (!change.seen) learn(store, model, change, result)
     }
 
     /** Which of the words corrected were misheard, and may be again: the bar offers to remember them. */
-    private suspend fun learn(store: NoteStore, model: NoteModel, change: Change, renames: List<Pair<String, String>>) {
+    private suspend fun learn(store: NoteStore, model: NoteModel, change: Change, result: ChangePrompt.Result?) {
+        result ?: return
         val known = store.glossary.value
-        val misheard = renames.filter { (heard, right) -> known.none { it.heard.equals(heard, ignoreCase = true) && it.right == right } }.filter { (heard, right) ->
-            GlossaryPrompt.saidMisheard(model.generate(GlossaryPrompt.SYSTEM, GlossaryPrompt.user(heard, right), Timings.Kind.LEARN, maxTokens = GlossaryPrompt.MAX_TOKENS))
+        val misheard = result.renames.filter { (heard, right) -> known.none { it.heard.equals(heard, ignoreCase = true) && it.right == right } }.filter { (heard, right) ->
+            (heard to right) in result.spellings ||
+                GlossaryPrompt.saidMisheard(model.generate(GlossaryPrompt.SYSTEM, GlossaryPrompt.user(heard, right), Timings.Kind.LEARN, maxTokens = GlossaryPrompt.MAX_TOKENS))
         }
         if (misheard.isNotEmpty()) store.updateChange(change.id) { c -> c.copy(learn = misheard.map { Mishearing(it.first, it.second) }) }
     }

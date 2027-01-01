@@ -260,6 +260,10 @@ Gemma correcting the transcript from a glossary. Both tried. Data: `docs/results
 | Marmalade 1.2.3 | No; a "Replacement dictionary" (exact text in, text out), applied to what it returns to other apps | No |
 | Scrib 0.40 | No; its library (transcribe.cpp) takes a vocabulary for Whisper, Qwen3-ASR and others, not Parakeet, and Scrib doesn't use it | No |
 
+- **Cohere Transcribe 2 and 2 Nano take no hint words** (checked 2027-01-01): "The models don't support
+  keyword prompting or custom vocabulary lists" ([Cohere docs](https://docs.cohere.com/docs/transcribe)).
+  With Nano in Marmalade, names can only be put right after transcription. Parakeet does take some, with
+  the limits below.
 - Android has `EXTRA_BIASING_STRINGS` (API 33) for passing hint words, but none of the three reads it.
   Open Transcribe v5 has no field for them; its rules allow appending one in a new version.
 - "Question mark" written as "?": **not Parakeet**. Plain Parakeet v3 kept the words "question mark"
@@ -344,6 +348,9 @@ LiteRT-LM 0.21.0, desktop CPU. `tools/glossary_test.py`; output in `docs/results
 - The line and the note can disagree: "HEARD lose habits: Loop Habits", and then a note that rightly kept
   "lose habits" (also "note red wine"). Going by the line put those two mistakes in. What the app adds
   is small: in one note the word was changed in one place and not in another.
+- "shaking" for a one-word name that sounds like it, added to the glossary by hand (5 notes): the two
+  that really shook were kept, but only 1 of 3 put right. The sentence has to make the real word
+  impossible ("the shaking code base"); "to use with shaking" wasn't enough.
 - One of the adopted way's two misses is "kiwis" for "kiwi", right in fact: 16 of 17.
 - Unlike December's whole list in the instructions, this isn't ignored: it's about a word that is there.
 - The request of its own nearly always answers B, whichever that is, so it decides little.
@@ -1731,7 +1738,22 @@ right when everything that must be in the title and text is there, and nothing t
 - InTime read "it's at 4 pm" as saying what time it is now, and found nothing. Fixed there: only
   "it's 4 pm", with no "at", is the time now. Its answers on all its batteries stayed the same.
 
-Not measured: the phone's speed, and its answers, which may differ (ci499 above).
+**On a phone** (ci740, 2027-01-01, CPU, 15 spoken corrections of short notes): 3.5 to 6 s for the
+text and 0.7 to 2.8 s for the items; 18 to 20 s for a note of 1,000 characters. All but a few of the
+corrections were of names, and many failed, often after Gemma had it right or nearly:
+
+- "F Droid is written with a hyphen": Gemma wrote F-Droid, but the app didn't find it among the words
+  said, so the title and the to-do kept the old form. Likewise for a change of capitals only.
+- "I didn't say jam, I said jamma. G-E-M-M-A", of a note with "Jem": Gemma took "Jam". The next try gave
+  "GEMMA". The corrections are spoken too, so the word is often misheard again, in another way.
+- Asked to correct a word "the proper way", it made one up. Nobody had told it the glossary's.
+- Told that a name is a single word, it joined two others ("code base") and added the sentence to the note.
+- "LJL has a lowercase j": LJL => LJL, each time.
+
+What the app now does about these, without a word more to the model, is in design.md. On the 42 notes
+above, counted with the app's corrections: **36** right, 33 before. Telling Gemma that corrections are
+misheard too made it worse, both in the opening (p6, **31**) and in the rule on CORRECT (p7, **32**):
+it forgot list items and requests that had nothing to do with it. Not adopted.
 
 ### CPU against GPU on LjL's phone (2026-12-21, ci542, compare mode)
 

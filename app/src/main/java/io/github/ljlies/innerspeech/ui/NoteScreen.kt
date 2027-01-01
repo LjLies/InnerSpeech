@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import io.github.ljlies.innerspeech.MainActivity
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.Settings
+import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.ai.Model
 import io.github.ljlies.innerspeech.data.Reminder
 import io.github.ljlies.innerspeech.data.Timing
@@ -114,10 +115,13 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
     val current = changes.firstOrNull { it.waiting } ?: changes.firstOrNull { it.stuck } ?: changes.lastOrNull()?.takeIf { !it.seen && it.before != null }
     var draft by rememberSaveable(note.id) { mutableStateOf("") }
     val undoable = { c: Change -> store.canUndo(c) }
+    // What was made of the answers is logged; so is what the user thought of it
+    val log = { what: String -> Timings.record(Timings.Kind.APPLIED, System.currentTimeMillis(), answer = what, about = Timings.About(listOf(note.id))) }
     val undo = { c: Change ->
         // Nothing said is lost: the words go back to the box, to say them another way
         if (c.state == Change.State.DONE && !store.undoChange(c)) Unit
         else {
+            log("the user undid: ${c.text}")
             if (c.state != Change.State.DONE) store.cancelChange(c.id)
             if (draft.isBlank()) draft = c.text
             ProcessingService.start(context) // search by meaning
@@ -163,7 +167,7 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
                     speak = speak, undo = undo,
                     addAsText = { Changing.addAsText(store, it); ProcessingService.start(context) },
                     close = { c -> store.updateChange(c.id) { it.copy(seen = true) } },
-                    remember = { store.addToGlossary(it.heard, it.right) },
+                    remember = { store.addToGlossary(it.heard, it.right); log("the user had this remembered: ${it.heard} => ${it.right}") },
                 ),
                 glossary = glossary,
             )
@@ -271,7 +275,7 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
                     NoteText(marked, Modifier.padding(vertical = 4.dp))
                 }
             }
-            if (idle) ReplacedWords(note.replaced) { store.undoReplaced(note.id, it); ProcessingService.start(context) }
+            if (idle) ReplacedWords(note.replaced) { store.undoReplaced(note.id, it); log("the user undid: ${it.heard} => ${it.right}"); ProcessingService.start(context) }
             if (note.tidied && note.transcript.isNotBlank()) Transcript(note.transcript, pieces, playback, transcriptOpen) { transcriptOpen = it }
             val said = changes.filter { it.state == Change.State.DONE || it.state == Change.State.ITEMS }
             if (said.isNotEmpty() && (transcriptOpen || !note.tidied)) ChangeList(said, store::audioFile, undoable, undo)

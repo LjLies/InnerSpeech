@@ -9,6 +9,7 @@ import io.github.ljlies.innerspeech.ai.ChangeItemsPrompt.Step
 import io.github.ljlies.innerspeech.ai.ChangePrompt
 import io.github.ljlies.innerspeech.data.Backup
 import io.github.ljlies.innerspeech.data.Change
+import io.github.ljlies.innerspeech.data.Mishearing
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
 import io.github.ljlies.innerspeech.data.Reminder
@@ -74,6 +75,59 @@ class ChangeTest {
         assertEquals(listOf("down" to "Done"), ChangePrompt.renames("CHANGE: CORRECT: down => Done, D-O-N-E\n", "", "the down button", "It's Done, D-O-N-E, not down"))
         // Not before the line is complete
         assertEquals(emptyList<Any>(), ChangePrompt.renames("CHANGE: CORRECT: Jon => Jo", "", "Jon", "John"))
+    }
+
+    @Test
+    fun hyphensCapitalsAndSpelledLettersAreCorrections() {
+        fun renames(line: String, note: String, change: String) = ChangePrompt.renames("CHANGE: CORRECT: $line\n", "", note, change)
+        assertEquals(listOf("F Droid" to "F-Droid"), renames("F Droid => F-Droid", "an F droid client", "F Droid is written with a hyphen between F and Droid."))
+        assertEquals(listOf("IBAN" to "iBan"), renames("IBAN => iBan", "the IBAN app", "Write iBan, not IBAN."))
+        assertEquals(emptyList<Any>(), renames("IBAN => IBAN", "the IBAN app", "IBAN has a small i"))
+        assertEquals("Make an F-Droid client", result("CHANGE: CORRECT: F Droid => F-Droid\nNOTE:\nMake an f-droid client", "", "Make an F droid client", "F Droid has a hyphen").body)
+        // The letters win over the word that was not said, and aren't shouted
+        assertEquals(listOf("Jem" to "Gemma"), renames("Jem => Jam", "by Jem", "I didn't say jam, I said jamma. G-E-M-M-A."))
+        assertEquals(listOf("Jam" to "Gemma"), renames("Jam => GEMMA", "by Jam", "I didn't say jam. G E M M A is what I said."))
+        assertEquals(listOf("Jam" to "Gemma"), result("CHANGE: CORRECT: Jam => GEMMA\nNOTE:\nby GEMMA", "", "by Jam", "G E M M A").spellings)
+    }
+
+    @Test
+    fun theWrongWordMayBeMisheardAgain() {
+        fun renames(line: String, note: String, change: String) = ChangePrompt.renames("CHANGE: CORRECT: $line\n", "", note, change)
+        assertEquals(listOf("Jemma" to "Gemma"), renames("Jamma => Gemma", "the Jemma model", "It's not Jamma, it's G-E-M-M-A"))
+        assertEquals(listOf("Trans Portami" to "TrasportaMi"), renames("Trasportami => TrasportaMi", "l'app Trans Portami", "Non Trasportami, TrasportaMi"))
+        // Two such words, or none near enough: not touched
+        assertEquals(emptyList<Any>(), renames("Jamma => Gemma", "Jemma and Jimma", "It's not Jamma, it's Gemma"))
+        assertEquals(emptyList<Any>(), renames("Claude => Claudius", "ask Cloud", "It was Claude, as in Claudius"))
+    }
+
+    @Test
+    fun aWholeSentenceCorrectedIsTheWordsThatDiffer() {
+        val body = "Ho installato trasporta mi sul telefono nuovo, e funziona."
+        val right = "Ho installato TrasportaMi sul telefono nuovo, e funziona."
+        val r = result("CHANGE: CORRECT: $body => $right\nNOTE:\n$right", "", body, "Non trasporto mi, TrasportaMi.")
+        assertEquals(listOf("trasporta mi" to "TrasportaMi"), r.renames)
+        assertEquals(right, r.body)
+    }
+
+    @Test
+    fun theGlossarySaysTheProperWay() {
+        val body = "Look into the cloud nine code base."
+        val known = listOf(Mishearing("cloud nine", "CloudNine"))
+        fun body(pair: String, text: String, change: String) = ChangePrompt.result("CHANGE: CORRECT: $pair\nNOTE:\n$text", "T", "Work", emptyList(), body, change, known)!!.body
+        val right = "Look into the CloudNine code base."
+        assertEquals(right, body("cloud nine => cloud ten", "Look into the cloud ten code base.", "Can you correct cloud nine the proper way?"))
+        assertEquals(right, body("cloud nine => cloud nine", "Look into the cloud nine codebase. Remember, cloud nine is a single word.", "Remember, cloud nine is a single word."))
+        // What the author says now counts more
+        assertEquals("Look into the Cloudine code base.", body("cloud nine => Cloudine", "Look into the Cloudine code base.", "It's Cloudine"))
+    }
+
+    @Test
+    fun whatAnUntrustedCorrectionChangedIsNotKept() {
+        val body = "Tell Cloud about the LGL app."
+        val r = result("CHANGE: CORRECT: LGL => LJL, CORRECT: Claude => Claudius\nNOTE:\nTell Claudius about the LJL app.", "", body, "That was LJL, not LGL. And it was Claude. As in Claudius.")
+        assertEquals("Tell Cloud about the LJL app.", r.body)
+        assertEquals("corrected: LGL => LJL\nnot trusted: Claude => Claudius\ndidn't use the text the model wrote", r.report)
+        assertEquals("Costa 5.000 euro", result("CHANGE: CORRECT: 4.000 => 5.000\nNOTE:\nCosta 5.000 euro", "", "Costa 4.000 euro", "Cinquemila, non quattromila").body)
     }
 
     @Test

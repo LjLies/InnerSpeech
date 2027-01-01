@@ -78,32 +78,74 @@ def check(answer, must, mustnot):
     return wrong + [f"has {m}" for m in mustnot if re.search(m, text)]
 
 
+def near(a, b):
+    """How many letters to add, drop or change to make b of a."""
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a):
+        new = [i + 1]
+        for j, y in enumerate(b):
+            new.append(min(new[j] + 1, row[j + 1] + 1, row[j] + (x != y)))
+        row = new
+    return row[-1]
+
+
 def renamed(answer, title, text, change):
     """
-    Applies the answer's RENAME line wherever the model forgot to, as the app does
-    (ChangePrompt.parse): only words that are in the note, to words the author said or spelled out.
+    What the app makes of the answer's corrections (ChangePrompt.pairs and result), without a
+    glossary: applies those it trusts wherever the model forgot to, and if it was only to correct
+    but announced one that can't be trusted, keeps the old text but for them.
     """
-    line = re.search(r"(?m)^(?:RENAME|CHANGE: *CORRECT):(.*)$", answer)
-    if not line:
+    line = re.search(r"(?m)^CHANGE:(.*)$", answer)
+    if not line or "CORRECT" not in line[1]:
         return answer
     head, rest = answer[:line.end()], answer[line.end():]
+    note = title + "\n" + text
+    bare = lambda w: "".join(c for c in w if c.isalnum()).lower()
     # "TransportAmy" for the note's "Transport Amy": spaces don't count
     word = lambda w: r"(?<!\w)" + r"\s*".join(re.escape(c) for c in re.sub(r"\s", "", w)) + r"(?!\w)"
-    joined = re.sub(r"(?<=\b\w)[-. ]+(?=\w\b)", "", change)
-    for pair in line[1].split(","):
-        if "=>" not in pair:
-            continue
-        # Spelled out, "J-O-H-N": written as a word, with the case of the one it replaces
-        old, new = (w.strip().strip("\"'").strip() for w in pair.split("=>", 1))
-        if re.fullmatch(r"\w(?:[-. ]+\w)+", new):
-            spelled, new = new, re.sub(r"[-. ]+", "", new)
-            new = new.upper() if old.isupper() else new[0].upper() + new[1:].lower() if old[:1].isupper() else new.lower()
-            rest = rest.replace(spelled, new)
-        if not old or not new or old.lower() == new.lower():
-            continue
-        if re.search(word(old), title + "\n" + text, re.I) and re.search(word(new), change + "\n" + joined, re.I):
-            rest = re.sub(word(old), lambda _: new, rest, flags=re.I)
-    return head + rest
+    loose = lambda w: r"(?<!\w)" + r"[\W_]*".join(bare(w)) + r"(?!\w)"
+    letters = r"(?<![\w'’])(?:[A-Z](?:[-. ]+[A-Z]){2,}|[a-z](?:[-. ]+[a-z]){2,})(?!\w)"
+    spelled = list({bare(m): re.sub(r"[-. ]+", "", m) for m in re.findall(letters, change)}.values())
+    said = change + "\n" + re.sub(letters, lambda m: re.sub(r"[-. ]+", "", m[0]), change)
+    correct = re.sub(r"\bCORRECT\b\s*:", "", line[1])
+    sides = [x.strip() for x in correct.split("=>")]
+    if len(sides) == 2 and sides[0].count(" ") >= 4 and sides[0] in note:
+        old, new = (x.split() for x in sides)
+        while len(old) > 1 and len(new) > 1 and old[0] == new[0]:
+            old, new = old[1:], new[1:]
+        while len(old) > 1 and len(new) > 1 and old[-1] == new[-1]:
+            old, new = old[:-1], new[:-1]
+        found = [(" ".join(old), " ".join(new))]
+    else:
+        found = re.findall(r"([^,]+?)\s*=>\s*([^,]+)", correct)
+    pairs, guessed = [], False
+    for old, model in ([w.strip().strip("\"'“”").strip() for w in p] for p in found):
+        if old and not re.search(word(old), note, re.I):
+            n, tokens = len(re.split(r"\W+", old)), list(re.finditer(r"\w+", note))
+            close = {bare(w): w for k in range(max(1, n - 1), n + 2) for i in range(len(tokens) - k + 1)
+                     for w in [note[tokens[i].start():tokens[i + k - 1].end()]]
+                     if "\n" not in w and len(bare(old)) >= 4 and near(bare(w), bare(old)) <= len(bare(old)) / 4}
+            old = next(iter(close.values())) if len(close) == 1 and bare(model) not in close else ""
+        new = None
+        if old:
+            s = next((w for w in spelled if bare(w) == bare(model)), None) or (
+                spelled[0] if len(spelled) == 1 and len(found) == 1 and bare(spelled[0]) != bare(old) and not re.search(word(spelled[0]), note, re.I) else None)
+            if s and (model == model.upper() or bare(s) != bare(model)):
+                new = s.upper() if len(old) > 1 and old.isupper() else s[0].upper() + s[1:].lower() if old[0].isupper() else s.lower()
+            elif s or bare(model) and re.search(loose(model), said, re.I):
+                new = model
+            new = None if new == old else new
+        guessed |= new != model and not re.search(r"\d", model)
+        if new:
+            pairs.append((old, new))
+
+    def fix(t):
+        for old, new in pairs:
+            t = re.sub(loose(new) if bare(old) == bare(new) else word(old), lambda _: new, t, flags=re.I)
+        return t
+    if not re.search(r"\b(ADD|REMOVE|REWRITE)\b", line[1]) and (guessed or change.strip() in rest and change.strip() not in text):
+        return f"{head}\nTITLE: {fix(title)}\nNOTE:\n{fix(text)}"
+    return head + fix(rest)
 
 
 def request(language, title, category, text, change):

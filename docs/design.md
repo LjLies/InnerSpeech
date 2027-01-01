@@ -414,7 +414,13 @@ start (`App.recoverInterrupted`).
     about the writing skips it.
   - **The app checks the answer**, which the CHANGE line makes possible. A correction is applied
     everywhere (title, text, tags, to-dos, reminders), if the wrong word is in the note and the
-    right one was said. Title and tags stay unless the request was about the writing; the category
+    right one was said, whatever its hyphens, spaces and capitals. What the author said settles
+    what the model got wrong: letters said one by one win over the word it chose, and are
+    written with the capitals of the word they replace; a word of the glossary is written as there,
+    unless the author now says another. If the wrong word isn't in the note, the one that is nearly
+    the same is meant, if there is only one: spoken corrections are misheard too. When an answer was
+    only to correct and a correction can't be trusted, or the author's sentence got into the note,
+    the model's text isn't used, only the corrections that can. Title and tags stay unless the request was about the writing; the category
     changes only to one that was named. An answer that was to add or correct but lost much of a
     line isn't used: the app corrects the word, or puts the addition at the end as it was said.
   - **Times.** "Tomorrow" counts from when the change was said, not from the note's day. What
@@ -450,6 +456,7 @@ start (`App.recoverInterrupted`).
     the "Note changed" bar offers to remember it. Never silently (LjL agreed): a wrong pair would be
     asked about in every later note with that word. Settings › Glossary shows them all, to add, change
     or remove.
+    Words spelled out, or only written another way (a hyphen, capitals), are offered without asking.
   - **Used inside the tidying request** (LjL's idea, instead of a request of its own). The app looks
     for the known misheard words in the transcript. Only the pairs found are added to the request, so a
     long glossary costs nothing, and a note without any is tidied as before. A pair caught this way

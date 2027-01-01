@@ -1629,6 +1629,47 @@ the CPU they came back in English too.
 - **"Have a dentist tomorrow at 5"** got `REMIND: {"day": "tomorrow", "clock": "5", …}` with no
   text, which was dropped; it is now kept with the note's title.
 
+### Changing a finished note by saying so (2027-01-01)
+
+For plan.md H4. Gemma 4 E2B, LiteRT-LM 0.21.0, desktop CPU, greedy. Two requests: the note written
+again, and its open reminders and to-dos brought up to date. Prompts and answers:
+[results/change](results/change/README.md); tests: `tools/change_test.py`, `tools/change_items_test.py`.
+
+**The text.** Notes in English and Italian with an addition, a correction, a removal or a request;
+right when everything that must be in the title and text is there, and nothing that mustn't.
+
+| Instructions | 14 to develop | 14 held out | 14 written afterwards |
+|---|---:|---:|---:|
+| p0, December's wording (H4's first try) | 9 | 6 | 9 |
+| p3, the answer starts with RENAME lines | 14 | 10 | |
+| p4 | 21 of these 28 | | |
+| p5, adopted: starts with CHANGE: ADD, REMOVE, CORRECT or REWRITE | 21 of these 28 | | **12** |
+
+- The held-out cases were used to choose between p3, p4 and p5, so only the last column is unseen.
+- The scores are the model's alone. The app corrects names itself from the CHANGE line, and doesn't
+  use an answer that lost a line; with that, 24 or 25 of the 28 come out right, counted by hand.
+- RENAME lines got names right everywhere, but lists lost items. The CHANGE line keeps the lists and
+  says which word became which, so the app can do the "everywhere".
+- Long notes (1,450 and 2,913 characters, three changes each): only what was asked changed in 6 of
+  6. 15–35 s on the desktop, since the whole note is written again.
+
+**Reminders and to-dos.** The model gets the open items, numbered, and only the words said now.
+
+| Instructions | 22 to develop | 10 written afterwards |
+|---|---:|---:|
+| i1 | 12 | |
+| i2 | 10 | |
+| i3, adopted | 20 | **7** |
+
+- i1 and i2 let it reword items as well, and it reworded ones that nobody had mentioned. i3 leaves
+  that out, and the app applies the corrected names to the items.
+- One of the three failures invents a to-do from a request about the writing ("a shorter title"); the
+  app skips this step for those, so 8 of 10.
+- InTime read "it's at 4 pm" as saying what time it is now, and found nothing. Fixed there: only
+  "it's 4 pm", with no "at", is the time now. Its answers on all its batteries stayed the same.
+
+Not measured: the phone's speed, and its answers, which may differ (ci499 above).
+
 ### CPU against GPU on LjL's phone (2026-12-21, ci542, compare mode)
 
 LjL's Timings log with the comparison debug mode (design.md, "Comparing the processors"); the

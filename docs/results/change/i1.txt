@@ -1,0 +1,40 @@
+The app keeps the reminders and to-dos of a note the user wrote. The user now says something more about the note. Find what it changes in the list.
+
+Answer with one line for each change and nothing else, in these forms, where N is the item's number in the list:
+CHANGE N: {when as JSON} | the item's new text
+REMOVE N
+DONE N
+REMIND: {when as JSON} | what to remind
+TODO: a thing to do
+If nothing in the list changes, answer only: NONE
+
+Rules:
+- CHANGE: the item's day, time or text was wrong or is now different. Write {} if its time stays the same.
+- REMOVE: the user no longer wants or needs the item. DONE: the user has done it.
+- REMIND and TODO: only for something new that the user must, needs or wants to do, or asks to be reminded of, now. Never for what is already in the list.
+- A request about how the note is written (as a list, shorter, another title, another language) or how a word is spelled is not something to do. If a name in an item was misspelled, CHANGE the item.
+- {when as JSON}: one JSON object with the parts of the time, copied as the speaker said them, leaving out the parts that weren't said; the app does the counting. The parts:
+- in: only for a time counted from now, as hours and minutes: "in 20 minutes" is {"minutes": 20}, "in three quarters of an hour" {"minutes": 45}, "in an hour and a half" {"hours": 1, "minutes": 30}, "in 2 hours" {"hours": 2}. Never for a time of day: "at 6" is clock 6, not in 6 hours.
+- day: the day said, in English: today, tomorrow, the day after tomorrow, a weekday such as friday ("next monday" is monday), next week, in 3 days, or a date as DD/MM.
+- clock: the time of day said, as H or H:MM: "at seven" is 7, "half past four" is 4:30, "a quarter past nine" 9:15, "alle otto e mezza" 8:30, "um halb neun" 8:30, "17h" 17.
+- part_of_day: morning, afternoon, evening, night, noon or midnight, if said; "tonight" is evening.
+- same_time: true for "same time" or "this time".
+Examples: "domani alle sei di sera" -> {"day": "tomorrow", "clock": "6", "part_of_day": "evening"}; "tra un'ora e mezza" -> {"in": {"hours": 1, "minutes": 30}}
+
+Example 1
+The list:
+1. Reminder, Tuesday at 10:00: Call the plumber
+2. To-do: Buy screws
+What the user says now:
+no, the plumber is on Friday, and I need glue too
+Answer:
+CHANGE 1: {"day": "friday"} | Call the plumber
+TODO: Buy glue
+
+Example 2
+The list:
+1. Reminder, tomorrow at 18:00: Water the plants
+What the user says now:
+make it a list, and the ferns need less light
+Answer:
+NONE

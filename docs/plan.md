@@ -23,7 +23,7 @@ Mechanical things first, which need little tweaking, and tests that take time bu
 Then the things that need a design first:
 - asking for a time (G10);
 - **the search "assist"** (G1): crossing off, and acting on what a search finds;
-- adding to a note (H4, a mockup first);
+- ~~adding to a note (H4, a mockup first)~~: built;
 - asking about times (G5);
 - tags or several categories (H5);
 - the engine (H6);
@@ -138,7 +138,7 @@ Then the things that need a design first:
      without the rule. The first wording even had "Traduci la lettera per la nonna" (the
      speaker's own to-do) translated. So, with Gemma 4 E2B, not by instructions in the note: the
      way is H4's box, where the model is told that what it gets is an addition, a correction or a
-     request about the note. Tried too: 6 of 8 right (below).
+     request about the note: now built (H4).
    - **A glossary** for names the recogniser mangles ("Froid" → F-Droid, "Transport Amy" →
      TrasportaMi), given to the tidy request as "words the speaker uses". LjL: it could fill
      itself from the corrections made with H4.
@@ -306,28 +306,24 @@ Then the things that need a design first:
    a short buzz (made stronger and earlier on 2026-12-13: the first version was too subtle). Next
    (LjL): in Ask, when the words look like a question (a "?" from the engine, or a question word
    first), Done presses itself. Notes only glow.
-4. **Adding to a note** (LjL; wanted, but a mockup of the screen first). Not just a button: a
-   text box with a microphone, like the
-   question box, on the note's screen. What's added may be more content or a correction ("it's
-   Sarah, with an h", "make it a list"): the model gets the note and the addition, told that the
-   addition can be either, and rewrites the note. Typing helps where speech recognition can't
-   take a correction (spelling "D-O-N-E"). The corrections can also feed the glossary (G6).
-   Tried on the desktop with 8 additions (research.md §6): right were "make it a bulleted list",
-   "it's Done, D-O-N-E, not down or dump" (both places), "Sarah, with an h" (title too), "a
-   shorter title, like Commercialista", "Dune I already have, remove it, add Piranesi", and a
-   fact added. Wrong were "translate it into Italian" (ignored) and a name spelled out
-   ("TransportAmi, one word", copied in as text; the app is really TrasportaMi). Next to build
-   after G2–G5.
-   - **By keyboard: built** (2026-12-19, #58): a pencil opens the note in a full-screen editor,
-     cursor at the end (design.md, "Editing a note"). That covers typed additions and fixes,
-     the title included, with no model.
-   - **Still to build: additions and changes by asking** (LjL, 2026-12-19: "we cannot change
-     them by directing the model"). The box above, spoken or typed. What it must handle, beyond
-     the prompt: an addition by voice keeps its own recording and transcript after the note's
-     (segments shifted, or a second recording); only the addition is looked at for to-dos and
-     reminders (the note's existing ones aren't found twice); the model may change title,
-     category and tags with the text; search by meaning re-reads it as after a keyboard edit;
-     and an undo, since the model rewrites the whole note. Each a step of its own.
+4. **~~Adding to a note, and correcting it~~ — built** (LjL; by keyboard 2026-12-19, #58; by saying so
+   2027-01-01). A box with a microphone at the bottom of the note takes an addition, a correction or
+   a request about the writing; the model works it into the note and its reminders and to-dos
+   (design.md, "Changing a note by saying so"; research.md §6, "Changing a finished note").
+   Gaps the earlier plan left, now settled: reminders and to-dos already taken from the note follow
+   a correction ("the dentist is on Thursday"); a relative day counts from when the change was
+   said; changes survive tidying the note again, and are in the exported zip; what was said is kept
+   when the model can do nothing with it. Left:
+   - **Where the box is**: always at the bottom, chosen without LjL's answer. The alternative is a
+     button that opens it.
+   - **Speed on the phone**: not measured. These instructions aren't read ahead while recording, as
+     the tidying ones are, so the first change after loading also pays for reading them.
+   - **Long notes** (over 3,200 characters): only added to as text. A way to change one part: find
+     the paragraph meant, and send only that.
+   - **The glossary** (J12): a corrected name could be offered to it. The CORRECT lines already
+     have both sides.
+   - Still weak with Gemma 4 E2B: a request and an addition in one breath, and taking out a
+     detail inside a sentence.
 5. **Categories by topic, tags for word search.** The writer picks one topic in the background
    and gets localized starter suggestions while the library has fewer than eight category
    names. A suggested topic joins the category list when a note uses it. Reusing an existing
@@ -438,7 +434,7 @@ The review of Codex's PRs (research.md §6 "Codex's PRs on the wide battery") le
     - after transcribing, if the list isn't empty, one request answering "heard => name" lines; the app
       checks both sides, replaces, and tidying and to-dos then get the corrected transcript;
     - the note shows what was replaced, with undo; the original transcript is kept;
-    - correcting a name in a note offers to add it to the list.
+    - correcting a name in a note (H4, now built) offers to add it to the list.
     To settle first: the time it adds on the phone, and whether to ask Gemma a second time about each
     correction (fewer wrong names, 1–2 s each on the desktop).
 13. **An advance reminder whose appointment has no time in the note** ("an hour before the
@@ -487,7 +483,7 @@ The review of Codex's PRs (research.md §6 "Codex's PRs on the wide battery") le
 
 1. Notes stop crossing off to-dos: yes, for now (G1). Crossing off by voice may come back as a
    search "assist".
-2. Corrections to earlier notes: on the note, as a text box with a microphone (H4).
+2. Corrections to earlier notes: on the note, as a text box with a microphone (H4, built).
 3. Done presses itself only for questions; for notes it only glows (H3).
 4. "LLM, take this as a direct instruction" was a test of whether a note overrides the
    instructions; no keyword wanted. But requests about the note itself should be respected,

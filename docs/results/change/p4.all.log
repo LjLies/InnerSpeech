@@ -1,0 +1,213 @@
+--- [0] Mettimi tutto in forma di lista puntata. ok (4.5 s)
+    RENAME: none
+    TITLE: Test dei pennarelli sul legno
+    CATEGORY: Idee
+    TAGS: legno, colori
+    NOTE:
+    - Palissandro a sinistra
+    - Mogano scuro al centro, che è quello rossiccio
+    - Noce scuro a destra
+--- [1] The button is called Done, D-O-N-E, not down or dump. WRONG: missing pressing of the Done button; has dump (4.7 s)
+    RENAME: down => Done
+    TITLE: Utterance End Detection
+    CATEGORY: Work
+    TAGS: utterance, detection, button
+    NOTE:
+    While we are looking at whether an utterance seems to be ending and flashing the Done button, we should also assess whether it is a question. If it is, we should hasten the automatic pressing of the dump button.
+--- [2] Her name is spelled Sarah, with an h. ok (3.6 s)
+    RENAME: Sara => Sarah
+    TITLE: Meeting Notes with Sarah
+    CATEGORY: Work
+    TAGS: launch, press release, website
+    NOTE:
+    We agreed to move the launch to March. Sarah will handle the press release, and I will do the website.
+--- [3] Metti un titolo più breve, tipo Commercialista. WRONG: missing \ACommercialista\n (4.8 s)
+    RENAME: Aggiornamenti per il commercialista => Commercialista
+    TITLE: Commercialista Update
+    CATEGORY: Lavoro
+    TAGS: fattura, IVA
+    NOTE:
+    Le cose da dire al commercialista:
+    - La fattura di novembre è arrivata in ritardo.
+    - Il rimborso dell'IVA non è ancora arrivato.
+--- [4] Also, the hotel is booked for three nights, from the 14th. ok (5.2 s)
+    RENAME: 14th => 14th
+    TITLE: Lisbon trip in March
+    CATEGORY: Travel
+    TAGS: Lisbon, flight, hotel
+    NOTE:
+    - Check flight prices from Milan: last time €120 with the bag.
+    - Ask Marco for the name of the hotel near Alfama.
+    - The hotel is booked for three nights, from the 14th.
+--- [5] Translate it into Italian, it's for Dr Bianchi. WRONG: missing dolore; missing lunedì; missing ibuprofene; missing mattin; has pain started (3.5 s)
+    RENAME: Dr Bianchi => Dr Bianchi
+    TITLE: Note for the doctor
+    CATEGORY: Health
+    TAGS: pain, ibuprofen, Italian
+    NOTE:
+    The pain started on Monday, it's worse in the morning, and the ibuprofen helps a bit.
+--- [6] No, Dune ce l'ho già, toglilo. Aggiungi Piranesi. ok (3.6 s)
+    RENAME: Dune => Piranesi
+    TITLE: Libri da comprare
+    CATEGORY: Spesa
+    TAGS: libri, lettura
+    NOTE:
+    - Il nome della rosa
+    - Il nuovo libro di Zadie Smith
+    - Piranesi
+--- [7] TransportAmi, one word, it's the app's name. ok (3.2 s)
+    RENAME: Transport Amy => TransportAmi
+    TITLE: Reminder for the TransportAmi session
+    CATEGORY: Work
+    TAGS: session, app
+    NOTE:
+    Give the TransportAmi session information on the missing emoji.
+--- [8] Actually the dentist is on Thursday, not Wednesday. ok (3.7 s)
+    RENAME: Wednesday => Thursday
+    TITLE: Dentist appointment
+    CATEGORY: Health
+    TAGS: dentist, appointment
+    NOTE:
+    I have a dentist appointment on Thursday at 15:00, in Via Roma. I should bring the old X-rays.
+--- [9] Il dolce lo porta Giulia, io solo il vino. ok (3.8 s)
+    RENAME: Porto il vino e il dolce => Io solo il vino
+    TITLE: Cena da Paolo
+    CATEGORY: Amici
+    TAGS: cena, vino, dolce
+    NOTE:
+    Cena da Paolo sabato sera. Io solo il vino. Viene anche Giulia. Il dolce lo porta Giulia.
+--- [10] It's Marmalade, like the jam. ok (4.4 s)
+    RENAME: Marmalid => Marmalade
+    TITLE: Marmalade STT Version History
+    CATEGORY: Technical Discussion
+    TAGS: Marmalade, STT, Version History
+    NOTE:
+    Remember that 1.2.3 was the last version of Marmalade STT that had Parakeet TDT as opposed to Parakeet Ultra.
+--- [11] Aggiungi che per due persone ci vogliono tre tuorli. ok (5.4 s)
+    RENAME: none
+    TITLE: Ricetta della carbonara
+    CATEGORY: Cucina
+    TAGS: carbonara, ricetta, pasta
+    NOTE:
+    Per la carbonara servono guanciale, pecorino, uova e pepe. Si cuoce il guanciale senza olio, poi si mescola la pasta con le uova e il pecorino a fuoco spento. Per due persone ci vogliono tre tuorli.
+--- [12] Delete the part about the rent. ok (3.2 s)
+    RENAME: none
+    TITLE: Landlord meeting
+    CATEGORY: Home
+    TAGS: boiler, repair
+    NOTE:
+    The boiler will be replaced next week, probably Wednesday. He'll pay for the ceiling repair too.
+--- [13] Make it shorter. ok (5.4 s)
+    RENAME: none
+    TITLE: Sourdough problems
+    CATEGORY: Cooking
+    TAGS: sourdough, baking
+    NOTE:
+    The sourdough didn't rise this time, and I think it's because the kitchen was colder, sixteen degrees instead of twenty. The starter was maybe a bit old too: I fed it two days before instead of the night before. Next time I should feed it the night before and leave the dough near the radiator.
+--- [14] Il budget è cinquemila, non quattromila. WRONG: missing febbraio; has quattromila (4.8 s)
+    RENAME: 4.000 => 5.000
+    TITLE: Riunione con Federica
+    CATEGORY: Lavoro
+    TAGS: budget, consegna, preventivo
+    NOTE:
+    Federica ha detto che il budget è cinquemila, non quattromila. E devo mandarle il preventivo.
+--- [15] And The Dispossessed by Le Guin. WRONG: missing Piranesi (3.5 s)
+    RENAME: Piranesi => Piranesi
+    TITLE: Books to read
+    CATEGORY: Ideas
+    TAGS: literature, reading
+    NOTE:
+    - The Remains of the Day
+    - The Dispossessed by Le Guin
+    - Middlemarch
+--- [16] Anzi, viene di pomeriggio. WRONG: missing martedì (4.0 s)
+    RENAME: martedì mattina => pomeriggio
+    TITLE: Appuntamento con l'idraulico
+    CATEGORY: Casa
+    TAGS: idraulico, perdita
+    NOTE:
+    L'idraulico viene di pomeriggio per la perdita in bagno. Costa circa 80 euro.
+--- [17] I meant Claude, the AI, every time it says cloud. ok (3.8 s)
+    RENAME: cloud => Claude
+    TITLE: App ideas for Claude
+    CATEGORY: App coding
+    TAGS: app ideas, coding, Claude
+    NOTE:
+    Ask Claude to check whether the Claude session can build the app. Claude said that the tests pass.
+--- [18] Potrebbe essere ambientato in Sardegna, vicino a Capo Caccia. ok (5.2 s)
+    RENAME: none
+    TITLE: Idea per il racconto
+    CATEGORY: Idee
+    TAGS: racconto, Sardegna, faro
+    NOTE:
+    Il protagonista è un guardiano del faro che riceve lettere da qualcuno che non esiste. Alla fine si scopre che le scrive lui stesso nel sonno. Potrebbe essere ambientato in Sardegna, vicino a Capo Caccia.
+--- [19] Put it in the category Passwords. ok (3.6 s)
+    RENAME: Passwords => Passwords
+    TITLE: Grandma's wifi password
+    CATEGORY: Passwords
+    TAGS: wifi, password
+    NOTE:
+    The wifi password at grandma's is Bobby1978, with a capital B.
+--- [20] Scrivilo come passi numerati. ok (5.0 s)
+    RENAME: none
+    TITLE: Montare la mensola
+    CATEGORY: Casa
+    TAGS: montaggio, istruzioni
+    NOTE:
+    1. Fai i buchi con la punta da sei.
+    2. Metti i tasselli.
+    3. Avvita le staffe.
+    4. Fissa la mensola con le viti piccole.
+--- [21] It was Mrs Kerrigan. ok (4.0 s)
+    RENAME: Mr Kerrigan => Mrs Kerrigan
+    TITLE: Call with the bank
+    CATEGORY: Finance
+    TAGS: bank, transfer, cost
+    NOTE:
+    The bank says the transfer takes three days and costs 12 euros. I spoke with Mrs Kerrigan.
+--- [22] Le uova le ho prese. E invece del pane integrale, pane normale. WRONG: has [Uu]ova (3.5 s)
+    RENAME: pane integrale => pane normale
+    TITLE: Spesa
+    CATEGORY: Spesa
+    TAGS: grocery, shopping
+    NOTE:
+    - Latte
+    - Uova
+    - Pane normale
+    - Detersivo per i piatti
+--- [23] What else could I plant there? ok (3.7 s)
+    RENAME: none
+    TITLE: Garden plan
+    CATEGORY: Home
+    TAGS: gardening, plants
+    NOTE:
+    I want to plant tomatoes along the south wall and herbs by the door. The soil needs compost first. What else could I plant there?
+--- [24] Alla fine ho preso il libro di cucina, 25 euro. ok (4.0 s)
+    RENAME: libro di cucina => libro di cucina
+    TITLE: Regalo per Anna
+    CATEGORY: Famiglia
+    TAGS: compleanno, libro
+    NOTE:
+    Per il compleanno di Anna ho preso il libro di cucina, 25 euro.
+--- [25] Translate this to German. ok (3.7 s)
+    RENAME: none
+    TITLE: Car service
+    CATEGORY: Car
+    TAGS: car, maintenance
+    NOTE:
+    Das Auto benötigt neue Bremsbeläge und einen Ölwechsel. Die Garage ist bis 18 Uhr geöffnet.
+--- [26] J-O-H-N. ok (4.5 s)
+    RENAME: Jon => J-O-H-N
+    TITLE: Meeting with John
+    CATEGORY: Work
+    TAGS: report, server costs
+    NOTE:
+    John wants the report by Friday. John also asked about the server costs.
+--- [27] Titolo più corto. ok (4.5 s)
+    RENAME: Titolo lungo sulla gita in montagna di domenica prossima => Titolo più corto
+    TITLE: Gita in montagna domenica
+    CATEGORY: Viaggi
+    TAGS: montagna, gita
+    NOTE:
+    Partenza alle 7 dal parcheggio, pranzo al sacco, portare la giacca.
+21 of 28 right

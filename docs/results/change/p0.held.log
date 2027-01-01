@@ -1,0 +1,95 @@
+--- [0] Il budget è cinquemila, non quattromila. WRONG: has quattromila (4.4 s)
+    TITLE: Riunione con Federica
+    CATEGORY: Lavoro
+    TAGS: budget, consegna, preventivo
+    NOTE:
+    Federica ha detto che il budget è cinquemila, non quattromila e che la consegna è a fine febbraio. Devo mandarle il preventivo.
+--- [1] And The Dispossessed by Le Guin. WRONG: has (?m)^[-*] And  (2.9 s)
+    TITLE: Books to read
+    CATEGORY: Ideas
+    TAGS: reading, literature, books
+    NOTE:
+    - The Remains of the Day
+    - Piranesi
+    - Middlemarch
+    - And The Dispossessed by Le Guin
+--- [2] Anzi, viene di pomeriggio. WRONG: has mattina (3.2 s)
+    TITLE: Appuntamento con l'idraulico
+    CATEGORY: Casa
+    TAGS: idraulico, riparazione, costo
+    NOTE:
+    L'idraulico viene di pomeriggio martedì mattina per la perdita in bagno. Costa circa 80 euro.
+--- [3] I meant Claude, the AI, every time it says cloud. WRONG: has [Cc]loud (2.7 s)
+    TITLE: App ideas for Claude AI
+    CATEGORY: App coding
+    TAGS: AI, Cloud, App ideas
+    NOTE:
+    Ask Claude to check whether the cloud session can build the app. Claude said that the tests pass.
+--- [4] Potrebbe essere ambientato in Sardegna, vicino a Capo Caccia. ok (3.8 s)
+    TITLE: Idea per il racconto
+    CATEGORY: Idee
+    TAGS: racconto, Sardegna, faro
+    NOTE:
+    Il protagonista è un guardiano del faro che riceve lettere da qualcuno che non esiste. Alla fine si scopre che lo scrive lui stesso nel sonno. Potrebbe essere ambientato in Sardegna, vicino a Capo Caccia.
+--- [5] Put it in the category Passwords. ok (2.8 s)
+    TITLE: Grandma's wifi password
+    CATEGORY: Passwords
+    TAGS: wifi, password, grandma, home
+    NOTE:
+    The wifi password at grandma's is Bobby1978, with a capital B.
+--- [6] Scrivilo come passi numerati. ok (3.8 s)
+    TITLE: Montare la mensola
+    CATEGORY: Casa
+    TAGS: montaggio, mensola, istruzioni
+    NOTE:
+    1. Fare i buchi con la punta da sei.
+    2. Mettere i tasselli.
+    3. Avvitare le staffe.
+    4. Fissare la mensola con le viti piccole.
+--- [7] It was Mrs Kerrigan. ok (2.7 s)
+    TITLE: Call with the bank
+    CATEGORY: Finance
+    TAGS: bank, transfer, cost
+    NOTE:
+    The bank says the transfer takes three days and costs 12 euros. I spoke with Mrs Kerrigan.
+--- [8] Le uova le ho prese. E invece del pane integrale, pane normale. WRONG: has [Uu]ova; has integrale (3.0 s)
+    TITLE: Spesa
+    CATEGORY: Spesa
+    TAGS: grocery, shopping, food
+    NOTE:
+    - Latte
+    - Uova (le ho prese)
+    - Pane normale (invece del pane integrale)
+    - Detersivo per i piatti
+--- [9] What else could I plant there? ok (2.9 s)
+    TITLE: Garden plan
+    CATEGORY: Home
+    TAGS: gardening, plants, soil, tomatoes
+    NOTE:
+    I want to plant tomatoes along the south wall and herbs by the door. The soil needs compost first. What else could I plant there?
+--- [10] Alla fine ho preso il libro di cucina, 25 euro. ok (3.2 s)
+    TITLE: Regalo per Anna
+    CATEGORY: Famiglia
+    TAGS: regalo, cucina, libro, Anna
+    NOTE:
+    Per il compleanno di Anna pensavo a una sciarpa o a un libro di cucina. Alla fine ho preso il libro di cucina, 25 euro.
+--- [11] Translate this to German. WRONG: missing Auto|Wagen; missing Brems; missing Öl; has brake pads; has [Tt]ranslat (2.8 s)
+    TITLE: Car service
+    CATEGORY: Car
+    TAGS: car, maintenance, service
+    NOTE:
+    The car needs new brake pads and an oil change. The garage is open until 6 pm.
+    Translate this to German.
+--- [12] J-O-H-N. WRONG: missing (?s)John.*John wants.*John also; has \bJon\b; has J-O-H-N (2.7 s)
+    TITLE: Meeting with Jon
+    CATEGORY: Work
+    TAGS: report, server costs, deadline
+    NOTE:
+    Jon wants the report by Friday. Jon also asked about the server costs. J-O-H-N.
+--- [13] Titolo più corto. WRONG: missing \A.{3,40}\n; has corto; has Titolo (3.1 s)
+    TITLE: Titolo più corto sulla gita in montagna di domenica prossima
+    CATEGORY: Viaggi
+    TAGS: gita, montagna, domenica, viaggio
+    NOTE:
+    Partenza alle 7 dal parcheggio, pranzo al sacco, portare la giacca.
+6 of 14 right

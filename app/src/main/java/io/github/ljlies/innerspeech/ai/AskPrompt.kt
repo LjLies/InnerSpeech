@@ -3,6 +3,7 @@
 
 package io.github.ljlies.innerspeech.ai
 
+import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Night
 import io.github.ljlies.innerspeech.data.Note
 import java.time.Instant
@@ -82,16 +83,17 @@ object AskPrompt {
      */
     fun user(
         question: String, notes: List<Note>, today: LocalDate, zone: ZoneId = ZoneId.systemDefault(), about: String? = null,
-        night: Night.Window = Night.Window.DEFAULT,
+        night: Night.Window = Night.Window.DEFAULT, changes: List<Change> = emptyList(),
     ): String = buildString {
         val chars = noteChars(notes.size)
         append("Today: ").append(day.format(today)).append("\n\nNotes:\n")
         notes.forEachIndexed { i, n ->
             val said = Instant.ofEpochMilli(n.created).atZone(zone).toLocalDateTime()
+            val later = NamedDays.later(n, changes, zone)
             append('[').append(i + 1).append("] ").append(day.format(said))
             if (n.category.isNotBlank()) append(" · ").append(n.category.trim())
-            append(": ").append(NamedDays.dated(n.displayTitle, said, night)).append('\n')
-            append(NamedDays.dated(n.displayBody.take(chars).trim(), said, night)).append("\n\n")
+            append(": ").append(NamedDays.dated(n.displayTitle, said, night, later)).append('\n')
+            append(NamedDays.dated(n.displayBody.take(chars).trim(), said, night, later)).append("\n\n")
         }
         if (about != null) append(about).append("\n\n")
         append("Question: ").append(question.trim())

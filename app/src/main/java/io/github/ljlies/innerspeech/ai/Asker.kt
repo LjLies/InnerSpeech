@@ -163,7 +163,7 @@ object Asker {
             val byId = store.notes.value.associateBy { it.id }
             val candidates = ids.asSequence().mapNotNull { byId[it] }
                 // Of the other notes, not those about another day, whose "tomorrow" passes for the question's
-                .filterNot { n -> nothing != null && NamedDays.elsewhere(n, nothing.readings.map { it.range }, night) }
+                .filterNot { n -> nothing != null && NamedDays.elsewhere(n, nothing.readings.map { it.range }, night, changes = store.changes.value) }
                 .take(AskPrompt.MAX_NOTES).toList()
             if (candidates.isEmpty()) {
                 _state.value = State.NotFound(question, time)
@@ -176,7 +176,7 @@ object Asker {
                 if (first) _state.value = State.Answering(question, "", time)
                 val out = Timings.about(Timings.About(notes.map { it.id }, askedAt)) {
                     m.generate(
-                        AskPrompt.SYSTEM, AskPrompt.user(question, notes, LocalDate.now(), about = about, night = night), Timings.Kind.ASK,
+                        AskPrompt.SYSTEM, AskPrompt.user(question, notes, LocalDate.now(), about = about, night = night, changes = store.changes.value), Timings.Kind.ASK,
                         logged = AskPrompt.logged(question, notes, about = about),
                     ) { text ->
                         // Later rounds write over the earlier answer only once they're done

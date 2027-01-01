@@ -5,6 +5,7 @@ package io.github.ljlies.innerspeech
 
 import intime.TimeRange
 import io.github.ljlies.innerspeech.ai.NamedDays
+import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.Stage
 import org.junit.Assert.assertEquals
@@ -65,5 +66,22 @@ class NamedDaysTest {
     @Test
     fun aNoteThatNamesNoDayCanAnswerAboutAny() {
         assertFalse(elsewhere(note("Giulia would like a blue wool scarf."), day(30)))
+    }
+
+    @Test
+    fun aDaySaidInAChangeCountsFromTheChange() {
+        val before = Change.Snapshot("Dentist", "The dentist is on Wednesday at 15:00. Buy shoes today.", "", emptyList(), true, false, emptyList(), emptyList())
+        val change = Change(
+            1, 1, said.plusDays(9).toInstant(ZoneOffset.UTC).toEpochMilli(), "No, the dentist is tomorrow.", state = Change.State.DONE, before = before,
+        )
+        val note = note("The dentist is tomorrow at 15:00. Buy shoes today.")
+        assertEquals(
+            "The dentist is tomorrow at 15:00 (Wednesday 30 December 2026). Buy shoes today (Sunday 20 December 2026).",
+            NamedDays.dated(note.body, said, later = NamedDays.later(note, listOf(change), ZoneOffset.UTC)),
+        )
+        assertFalse(NamedDays.elsewhere(note, listOf(day(30)), zone = ZoneOffset.UTC, changes = listOf(change)))
+        // The note said "tomorrow" before the change too: its own day
+        val already = change.copy(before = before.copy(body = "The dentist is tomorrow."))
+        assertTrue(NamedDays.elsewhere(note("The dentist is tomorrow at 15:00."), listOf(day(30)), zone = ZoneOffset.UTC, changes = listOf(already)))
     }
 }

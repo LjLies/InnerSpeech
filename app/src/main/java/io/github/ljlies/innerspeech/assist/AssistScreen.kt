@@ -4,6 +4,7 @@
 package io.github.ljlies.innerspeech.assist
 
 import android.os.SystemClock
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -17,22 +18,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +69,9 @@ import io.github.ljlies.innerspeech.voice.RequestDetector
 import io.github.ljlies.innerspeech.voice.RequestDetector.Kind
 import io.github.ljlies.innerspeech.voice.Speaker
 import io.github.ljlies.innerspeech.work.Warmup
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** A request ends by itself once the words have stopped this long. */
 private const val REQUEST_END_MS = 1500L
@@ -80,8 +93,16 @@ fun AssistScreen(
     onOpenNote: (Long) -> Unit,
     onSaved: () -> Unit,
     onClose: () -> Unit,
+    /** Opens the camera; null while the phone is locked. */
+    onCamera: (() -> Unit)? = null,
+    /** The camera is open: a request mustn't end meanwhile. */
+    away: Boolean = false,
 ) {
     val context = LocalContext.current
+    val glimpse by Look.current.collectAsState()
+    var pointed by remember(glimpse) { mutableStateOf(Glimpse.Pointed()) }
+    var pointedAt by remember { mutableLongStateOf(0L) }
+    val scope = rememberCoroutineScope()
     val rec by RecordingService.state.collectAsState()
     var detected by remember { mutableStateOf(Kind.UNSURE) }
     // The user's own choice, by tapping the label: it wins over what was detected
@@ -121,7 +142,19 @@ fun AssistScreen(
     val done: () -> Unit = {
         val now = chosen ?: detected
         ended = now
-        if (now.isRequest) RecordingService.request(context) else RecordingService.stop(context)
+        val looking = glimpse
+        if (now.isRequest) RecordingService.request(context)
+        else if (looking == null) RecordingService.stop(context)
+        else {
+            val at = pointed
+            val note = rec.noteId
+            scope.launch {
+                // Before the recording ends: the note is written from both
+                runCatching { withContext(Dispatchers.IO) { Look.save(context.store, note, looking, at) } }
+                    .onFailure { Log.w("AssistScreen", "Couldn't keep what was seen", it) }
+                RecordingService.stop(context)
+            }
+        }
     }
 
     val request = rec.request
@@ -133,7 +166,11 @@ fun AssistScreen(
                 onDone = done,
                 onDiscard = { RecordingService.discard(context) },
                 top = {
-                    KindChip(kind) {
+                    AssistChips(
+                        kind, compact = glimpse?.picture != null, whole = pointed.whole,
+                        onWhole = if (glimpse?.picture == null || glimpse?.camera == true) null else ({ pointed = Glimpse.Pointed(whole = !pointed.whole) }),
+                        onCamera = onCamera,
+                    ) {
                         chosen = if (kind.isRequest) {
                             Kind.NOTE
                         } else {
@@ -141,21 +178,43 @@ fun AssistScreen(
                         }
                     }
                 },
-                autoDoneMs = if (kind.isRequest) REQUEST_END_MS else null,
+                // Touching something is still asking: the end is counted from the last touch
+                autoDoneMs = if (kind.isRequest && !away) REQUEST_END_MS else null,
+                busyAt = pointedAt,
+                stage = glimpse?.takeIf { it.picture != null }?.let { g ->
+                    { modifier ->
+                        LookStage(g, pointed, { pointed = it; pointedAt = SystemClock.elapsedRealtime() }, modifier)
+                    }
+                },
             )
         }
         request != null -> {
             BackHandler(onBack = onClose)
-            RequestView(request, if (ended.isRequest) ended else Kind.QUESTION, unlock, onOpenNote, onSaved, onClose)
+            RequestView(request, if (ended.isRequest) ended else Kind.QUESTION, glimpse, pointed, unlock, onOpenNote, onSaved, onClose)
         }
         micRefused -> Message(stringResource(R.string.error_no_mic_permission), onClose)
         else -> Surface(Modifier.fillMaxSize()) {}
     }
 }
 
+/** Under what is being looked at: what the words look like so far, the whole screen, the camera. */
+@Composable
+internal fun AssistChips(
+    kind: Kind, compact: Boolean, whole: Boolean, onWhole: (() -> Unit)?, onCamera: (() -> Unit)?, onKind: () -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+        KindChip(kind, hint = !compact, onClick = onKind)
+        if (onWhole != null) FilterChip(selected = whole, onClick = onWhole, label = { Text(stringResource(R.string.look_whole)) })
+        if (onCamera != null) AssistChip(
+            onClick = onCamera, label = { Text(stringResource(R.string.look_camera)) },
+            leadingIcon = { Icon(Icons.Filled.PhotoCamera, contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) },
+        )
+    }
+}
+
 /** What the words look like so far; a tap switches between a note and a request. */
 @Composable
-internal fun KindChip(kind: Kind, onClick: () -> Unit) {
+internal fun KindChip(kind: Kind, hint: Boolean = true, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         FilterChip(
             selected = kind.isRequest,
@@ -172,7 +231,7 @@ internal fun KindChip(kind: Kind, onClick: () -> Unit) {
                 )
             },
         )
-        Text(
+        if (hint) Text(
             stringResource(R.string.assist_kind_hint), style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -185,6 +244,8 @@ internal fun KindChip(kind: Kind, onClick: () -> Unit) {
 private fun RequestView(
     request: HeldRequest,
     kind: Kind,
+    glimpse: Glimpse?,
+    pointed: Glimpse.Pointed,
     unlock: (then: () -> Unit, failed: () -> Unit) -> Unit,
     onOpenNote: (Long) -> Unit,
     onSaved: () -> Unit,
@@ -197,6 +258,8 @@ private fun RequestView(
     var unlocked by remember { mutableStateOf<Boolean?>(null) }
     var results by remember { mutableStateOf<Search.Results?>(null) }
     var searched by remember { mutableStateOf(false) }
+    // From what is on the screen or the photo, or from the notes; null: the model is finding out
+    var fromSeen by remember { mutableStateOf<Boolean?>(if (glimpse == null || !asQuestion) false else if (pointed.any || glimpse.camera) true else null) }
     val askState by Asker.state.collectAsState()
     LaunchedEffect(request) { unlock({ unlocked = true }, { unlocked = false }) }
     val found = remember(results, notes) {
@@ -208,8 +271,13 @@ private fun RequestView(
     } else {
         pluralStringResource(R.plurals.assist_found_spoken, found.size, found.size, found.take(SPOKEN_TITLES).joinToString(", ") { it.displayTitle })
     }
-    LaunchedEffect(unlocked) {
+    LaunchedEffect(unlocked, fromSeen) {
         if (unlocked != true || request.text.isBlank()) return@LaunchedEffect
+        if (fromSeen != false && glimpse != null) {
+            val picture = withContext(Dispatchers.Default) { glimpse.jpeg(pointed) }
+            Asker.askSeen(context, request.text, glimpse.seen(pointed), picture, sure = fromSeen == true) { fromSeen = false }
+            return@LaunchedEffect
+        }
         val query = if (kind == Kind.SEARCH) RequestDetector.query(request.text) else request.text
         val r = Search.run(context, query)
         results = r
@@ -241,6 +309,7 @@ private fun RequestView(
                         Text(stringResource(R.string.assist_unlock), style = MaterialTheme.typography.bodyLarge)
                         Button(onClick = { unlock({ unlocked = true }, { unlocked = false }) }) { Text(stringResource(R.string.assist_unlock_button)) }
                     }
+                    asQuestion && fromSeen != false -> AnswerCard(askState?.takeIf { it.question == request.text }, notes, onAsk = {}, onOpen = onOpenNote)
                     !searched -> CircularProgressIndicator()
                     asQuestion -> AnswerCard(askState?.takeIf { it.question == request.text }, notes, onAsk = {}, onOpen = onOpenNote)
                     else -> {
@@ -254,13 +323,24 @@ private fun RequestView(
                         }
                     }
                 }
+                // The model's guess, or the finger's, may be wrong: the other place to look is one tap away
+                if (asQuestion && glimpse != null && unlocked == true && request.text.isNotBlank()) TextButton(
+                    onClick = {
+                        Asker.clear()
+                        searched = false
+                        // Found out already: said again, this time surely
+                        fromSeen = fromSeen == false
+                    },
+                ) {
+                    Text(stringResource(if (fromSeen != false) R.string.look_ask_notes else if (glimpse.camera) R.string.look_ask_photo else R.string.look_ask_screen))
+                }
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 OutlinedButton(
                     onClick = {
                         Speaker.stop()
-                        request.keep(context)
+                        request.keep(context) { id -> if (glimpse != null) runCatching { Look.save(context.store, id, glimpse, pointed) } }
                         RecordingService.clearRequest()
                         onSaved()
                     },

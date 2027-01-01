@@ -68,7 +68,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 data class Work(
     val noteId: Long, val step: Step, val title: String = "", val body: String = "",
 ) {
-    enum class Step { TRANSCRIBING, LOADING_MODEL, UNDERSTANDING, TIDYING, CHANGING }
+    enum class Step { TRANSCRIBING, LOOKING, LOADING_MODEL, UNDERSTANDING, TIDYING, CHANGING }
 }
 
 /** A swipe finishes the card in the store. Cancel just the child doing inference, not the queue. */
@@ -314,8 +314,13 @@ class ProcessingService : Service() {
         return command
     }
 
-    private suspend fun tidy(store: NoteStore, note: Note): Boolean {
+    private suspend fun tidy(store: NoteStore, queued: Note): Boolean {
         val settings = Settings(this)
+        // What it was said about, if it was said looking at something
+        val note = if (store.seen.value[queued.id]?.waiting != true || !Model.writer(this).installed(this)) queued else {
+            _work.value = Work(queued.id, Work.Step.LOOKING)
+            Seeing.run(this, store, queued)
+        }
         val understand = settings.actions && !note.understood
         val write = settings.tidy && !note.tidied
         if (note.transcript.isBlank() || !(understand || write) || !Model.writer(this).installed(this)) {
@@ -325,7 +330,8 @@ class ProcessingService : Service() {
             return true
         }
         return try {
-            val parts = NotePrompt.chunks(note.transcript)
+            val seen = store.seen.value[note.id]?.takeIf { !it.waiting }
+            val parts = NotePrompt.chunks(seen?.with(note.transcript) ?: note.transcript)
             val language = Understand.languageOf(this, store, note)
             val counting = understand && write && parts.size == 1
             val actionsFirst = understand && !counting

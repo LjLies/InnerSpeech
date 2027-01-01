@@ -49,6 +49,8 @@ class NoteModel private constructor(
     val name: String,
     /** Records no PRIME or request timings: a copy that only checks answers ([Compare]). */
     private val quiet: Boolean = false,
+    /** Loaded with the part that reads pictures ([generate]'s picture). */
+    val sees: Boolean = false,
 ) : AutoCloseable {
 
     val onGpu: Boolean get() = processor == Processor.GPU
@@ -78,8 +80,15 @@ class NoteModel private constructor(
         logged: String = prompt,
         /** Stops the answer after this many tokens ([onText] calls): for the speed test. */
         maxTokens: Int = Int.MAX_VALUE,
+        /** A picture (JPEG) that goes before [prompt]; only if the model [sees]. */
+        picture: ByteArray? = null,
         onText: (String) -> Unit = {},
-    ): String = answer(system, prompt, kind, logged, maxTokens, onText).also { text ->
+    ): String = (
+        if (picture == null) answer(system, prompt, kind, logged, maxTokens, onText)
+        else withContext(Dispatchers.IO) { generateFresh(system, prompt, kind, logged, maxTokens, onText, picture) }
+    ).also { text ->
+        // A picture can't be sent again to compare
+        if (picture != null) return@also
         onAnswer?.invoke(Compare.Asked(system, prompt, kind, logged, text, processor, Timings.currentAbout))
     }
 
@@ -203,10 +212,13 @@ class NoteModel private constructor(
     }
 
     private suspend fun generateFresh(
-        system: String, prompt: String, kind: Timings.Kind, logged: String, maxTokens: Int, onText: (String) -> Unit,
+        system: String, prompt: String, kind: Timings.Kind, logged: String, maxTokens: Int, onText: (String) -> Unit, picture: ByteArray? = null,
     ): String {
+        check(picture == null || sees) { "The model was loaded without the part that reads pictures" }
         val startedAt = System.currentTimeMillis()
         var firstAt: Long? = null
+        // Read when the conversation is made, and only there
+        ExperimentalFlags.visualTokenBudget = if (picture == null) null else PICTURE_TOKENS
         val conversation = engine.createConversation(
             ConversationConfig(
                 systemInstruction = Contents.of(system),
@@ -219,7 +231,8 @@ class NoteModel private constructor(
         var tokens = 0
         try {
             withTimeout(TIMEOUT_MS) {
-                conversation.sendMessageStream(prompt)
+                (if (picture == null) conversation.sendMessageStream(prompt)
+                else conversation.sendMessageStream(Contents.of(Content.ImageBytes(picture), Content.Text(prompt))))
                     .takeWhile { message ->
                         for (c in message.contents.contents) if (c is Content.Text) out.append(c.text)
                         if (firstAt == null && out.isNotEmpty()) firstAt = System.currentTimeMillis()
@@ -259,6 +272,12 @@ class NoteModel private constructor(
     companion object {
         private const val TAG = "NoteModel"
         private const val MAX_TOKENS = 4096
+
+        /**
+         * How finely a picture is read: enough for the small print of a phone's screen, in half the
+         * time of the next step up (docs/research.md §9).
+         */
+        private const val PICTURE_TOKENS = 280
         private const val MAX_OUTPUT_TOKENS = 1024
 
         /** About [MAX_OUTPUT_TOKENS] tokens: sessions have no output limit of their own. */
@@ -287,15 +306,15 @@ class NoteModel private constructor(
          * takes several times as long, and LjL's shared Timings are how that shows. [quiet]: see
          * the constructor (the LOAD entry is still recorded).
          */
-        fun load(context: Context, on: Processor, quiet: Boolean = false): NoteModel {
+        fun load(context: Context, on: Processor, quiet: Boolean = false, sees: Boolean = false): NoteModel {
             val startedAt = System.currentTimeMillis()
             val how = mutableListOf<String>()
-            val model = loadEngine(context, on, how, quiet)
+            val model = loadEngine(context, on, how, quiet, sees)
             Timings.record(Timings.Kind.LOAD, startedAt, gpu = model.onGpu, model = model.name, answer = how.joinToString("\n"))
             return model
         }
 
-        private fun loadEngine(context: Context, on: Processor, how: MutableList<String>, quiet: Boolean): NoteModel {
+        private fun loadEngine(context: Context, on: Processor, how: MutableList<String>, quiet: Boolean, sees: Boolean): NoteModel {
             val model = Model.writer(context)
             val path = model.file(context).absolutePath
             fun load(processor: Processor): NoteModel {
@@ -307,13 +326,17 @@ class NoteModel private constructor(
                 val before = model.cacheWritten(context)
                 if (cache == Model.NO_CACHE && !ynnpack) tellNoCacheRoom(context, model)
                 val engine = Engine(
-                    EngineConfig(modelPath = path, backend = if (onGpu) Backend.GPU() else Backend.CPU(), maxNumTokens = MAX_TOKENS, cacheDir = cache),
+                    EngineConfig(modelPath = path, backend = if (onGpu) Backend.GPU() else Backend.CPU(), maxNumTokens = MAX_TOKENS, cacheDir = cache,
+                        // Pictures always on the CPU, which is where it was tried
+                        visionBackend = if (sees) Backend.CPU() else null, maxNumImages = if (sees) 1 else null,
+                    ),
                 ).apply {
                     initialize()
                     model.cacheOk(context, cache, onGpu)
                 }
+                if (sees) how += "with the part that reads pictures"
                 how += if (ynnpack) "YNNPACK, which keeps no cache" else cacheReport(model, context, cache, ready, before)
-                return NoteModel(engine, processor, name = model.title + if (ynnpack) " (YNNPACK)" else "", quiet = quiet)
+                return NoteModel(engine, processor, name = model.title + if (ynnpack) " (YNNPACK)" else "", quiet = quiet, sees = sees)
             }
             if (on != Processor.CPU) {
                 try {

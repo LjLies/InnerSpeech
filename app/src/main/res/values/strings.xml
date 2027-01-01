@@ -514,4 +514,26 @@
     <string name="glossary_remember">Remember</string>
     <string name="glossary_remembered">In the glossary: “%1$s” can be “%2$s”</string>
     <string name="glossary_replaced">“%1$s” was heard, “%2$s” written</string>
+
+    <!-- What the assistant is shown: the screen, or a photo -->
+    <string name="look_hint">Speak, and touch what you mean</string>
+    <string name="look_whole">Whole screen</string>
+    <string name="look_camera">Photo</string>
+    <string name="look_screen">The screen you were looking at</string>
+    <string name="look_photo">The photo you took</string>
+    <string name="look_no_camera">No camera app was found</string>
+    <string name="look_ask_notes">Look in my notes instead</string>
+    <string name="look_ask_screen">It was about the screen</string>
+    <string name="look_ask_photo">It was about the photo</string>
+    <string name="look_caution">From what was shown; the assistant can misread it.</string>
+    <string name="look_from">You were looking at this</string>
+    <string name="look_open">Open the page</string>
+    <string name="look_remove">Remove it from the note</string>
+    <string name="look_remove_confirm">Remove what it was about? The note’s text stays as it is.</string>
+    <string name="look_remove_yes">Remove</string>
+    <string name="status_looking">Looking at what you pointed at…</string>
+    <string name="timings_seen">Looking at the screen or a photo</string>
+    <string name="assistant_step_see">Seeing the screen</string>
+    <string name="assistant_step_see_ok">When you call it, touch what you mean on the screen while you speak: “remind me about this on Thursday”. It looks only when you call it, and keeps a picture only with a note about it. You can turn this off in Android’s settings for the assistant app.</string>
+    <string name="assistant_step_see_no">Not yet: under “Digital assistant app”, choose None and then Inner Speech again.</string>
 </resources>

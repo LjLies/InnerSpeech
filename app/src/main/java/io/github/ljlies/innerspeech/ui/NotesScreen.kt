@@ -551,6 +551,7 @@ fun NoteCard(note: Note, work: Work?, todos: Pair<List<Todo>, List<Reminder>> = 
 fun StatusLine(note: Note, work: Work?) {
     val text = when {
         work?.step == Work.Step.TRANSCRIBING -> stringResource(R.string.status_transcribing)
+        work?.step == Work.Step.LOOKING -> stringResource(R.string.status_looking)
         work != null -> null // In-place writing and action placeholders
         note.problem == RecordingService.NO_ENGINE -> stringResource(R.string.status_no_engine)
         note.problem != null -> note.problem
@@ -641,7 +642,7 @@ fun AnswerCard(
             if (state.searching) CompositionLocalProvider(LocalContentColor provides on) {
                 PendingLines(1, stringResource(R.string.ask_more), Modifier.width(180.dp))
             }
-            Text(stringResource(R.string.ask_caution), style = MaterialTheme.typography.labelSmall, color = on)
+            Text(stringResource(if (state.seen) R.string.look_caution else R.string.ask_caution), style = MaterialTheme.typography.labelSmall, color = on)
         }
     }
 }

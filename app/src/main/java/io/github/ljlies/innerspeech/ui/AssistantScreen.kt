@@ -5,6 +5,7 @@ package io.github.ljlies.innerspeech.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,7 @@ fun AssistantScreen(onBack: () -> Unit) {
     var micGranted by remember { mutableStateOf<Boolean?>(null) }
     val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { micGranted = it }
     val chosen = remember(resumed, on) { Assistant.isDefault(context) }
+    val sees = remember(resumed, on) { Assistant.seesScreen(context) }
 
     Scaffold(topBar = { BackTopBar(stringResource(R.string.settings_phone_assistant), onBack) }) { padding ->
         Column(
@@ -90,6 +92,14 @@ fun AssistantScreen(onBack: () -> Unit) {
                     FilledTonalButton(onClick = { Assistant.openSystemPage(context) }) {
                         Text(stringResource(R.string.assistant_step_role_button))
                     }
+                }
+                // Chosen before the assistant could see the screen: Android has to be told again
+                if (chosen && Build.VERSION.SDK_INT >= Assistant.SEES_FROM) Step(
+                    stringResource(R.string.assistant_step_see),
+                    stringResource(if (sees) R.string.assistant_step_see_ok else R.string.assistant_step_see_no),
+                    done = sees,
+                ) {
+                    FilledTonalButton(onClick = { Assistant.openSystemPage(context) }) { Text(stringResource(R.string.assistant_step_role_button)) }
                 }
                 val sample = stringResource(R.string.assistant_voice_sample)
                 Step(stringResource(R.string.assistant_step_voice), stringResource(R.string.assistant_step_voice_desc), done = null, alwaysShow = true) {

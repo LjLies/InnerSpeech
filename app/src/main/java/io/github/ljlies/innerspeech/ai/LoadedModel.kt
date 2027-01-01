@@ -75,21 +75,22 @@ object LoadedModel {
 
     /**
      * Runs [block] with the model, loading it first if needed ([onLoading] is told), after any
-     * other user is done with it. It stays loaded [KEEP_LOADED_MS] after the last use.
+     * other user is done with it. It stays loaded [KEEP_LOADED_MS] after the last use. [seeing]: with
+     * the part that reads pictures, which takes 0.7 GB more once used, so then it's unloaded at once.
      */
-    suspend fun <T> use(context: Context, onLoading: () -> Unit = {}, block: suspend (NoteModel) -> T): T = lock.withLock {
+    suspend fun <T> use(context: Context, onLoading: () -> Unit = {}, seeing: Boolean = false, block: suspend (NoteModel) -> T): T = lock.withLock {
         unload?.cancel()
         val app = context.applicationContext
         val on = Bench.processor(app)
         val wanted = Model.writer(app).file(app).absolutePath + " " + on.name
-        if (model != null && loadedAs != wanted) closeModel()
+        if (model != null && (loadedAs != wanted || model?.sees != seeing)) closeModel()
         val m = model ?: run {
             onLoading()
             // Not two copies of the model at once: the speed test's ends within minutes
             while (Bench.running(app)) delay(2000)
             if (on == Processor.YNNPACK) Bench.usingYnnpack(app)
             try {
-                NoteModel.load(app, on).also { model = it; loadedAs = wanted }
+                NoteModel.load(app, on, sees = seeing).also { model = it; loadedAs = wanted }
             } catch (e: Exception) {
                 Bench.usedYnnpack(app)
                 throw e
@@ -111,6 +112,7 @@ object LoadedModel {
             block(m)
         } finally {
             m.onAnswer = null
+            if (seeing) closeModel()
             if (on == Processor.YNNPACK) Bench.usedYnnpack(app)
             unload = scope.launch {
                 delay(KEEP_LOADED_MS)

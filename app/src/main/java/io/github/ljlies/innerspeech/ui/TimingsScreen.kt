@@ -168,6 +168,7 @@ private fun kindName(kind: Timings.Kind, reused: Boolean?): String {
             Timings.Kind.WHEN -> R.string.timings_when
             Timings.Kind.ASK -> R.string.timings_ask
             Timings.Kind.KEYWORDS -> R.string.timings_keywords
+            Timings.Kind.SEEN -> R.string.timings_seen
             Timings.Kind.DICTATE -> R.string.timings_dictate
             Timings.Kind.TRANSCRIBE -> R.string.timings_transcribe
             Timings.Kind.INDEX -> R.string.timings_index

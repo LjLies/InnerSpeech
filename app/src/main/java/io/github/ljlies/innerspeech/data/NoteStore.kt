@@ -41,6 +41,11 @@ class NoteStore(context: Context, name: String? = "notes.db") {
     /** What was said about notes after they were written, oldest first. */
     val changes: StateFlow<List<Change>> = _changes.asStateFlow()
 
+    private val _seen = MutableStateFlow<Map<Long, Seen>>(emptyMap())
+
+    /** What was looked at when a note was said to the assistant, by note. */
+    val seen: StateFlow<Map<Long, Seen>> = _seen.asStateFlow()
+
     private val _glossary = MutableStateFlow<List<GlossaryEntry>>(emptyList())
 
     /** Words that the speech engine mishears, by what was said. */
@@ -54,6 +59,9 @@ class NoteStore(context: Context, name: String? = "notes.db") {
 
     /** Where the recordings are kept. */
     val audioDir: File = File(context.applicationContext.filesDir, "audio").apply { mkdirs() }
+
+    /** Where the pictures of what was seen are kept. */
+    val seenDir: File = File(context.applicationContext.filesDir, "seen").apply { mkdirs() }
 
     init {
         reload()
@@ -73,6 +81,8 @@ class NoteStore(context: Context, name: String? = "notes.db") {
     fun audioFile(note: Note): File? = note.audio?.let { File(audioDir, it) }
 
     fun audioFile(change: Change): File? = change.audio?.let { File(audioDir, it) }
+
+    fun picture(seen: Seen): File? = seen.picture?.let { File(seenDir, it) }
 
     fun get(id: Long): Note? = synchronized(lock) {
         helper.readableDatabase.query("notes", null, "id = ?", arrayOf(id.toString()), null, null, null).use {
@@ -116,12 +126,14 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         synchronized(lock) {
             get(id)?.let { audioFile(it)?.delete() }
             for (c in changes.value) if (c.noteId == id) audioFile(c)?.delete()
+            seen.value[id]?.let { picture(it)?.delete() }
             helper.writableDatabase.transaction {
                 val arg = arrayOf(id.toString())
                 delete("notes", "id = ?", arg)
                 delete("notes_fts", "docid = ?", arg)
                 delete("vectors", "note_id = ?", arg)
                 delete("changes", "note_id = ?", arg)
+                delete("seen", "note_id = ?", arg)
                 delete("todos", "note_id = ?", arg)
                 delete("reminders", "note_id = ?", arg)
                 execSQL("UPDATE todos SET done_by = NULL WHERE done_by = ?", arg)
@@ -266,6 +278,19 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         val id = write { insertOrThrow("changes", null, change.values()) }
         reindex(change.noteId)
         return id
+    }
+
+    /** Keeps [s] as what its note is about, in place of what it had. */
+    fun setSeen(s: Seen) {
+        write { insertWithOnConflict("seen", null, s.values(), SQLiteDatabase.CONFLICT_REPLACE) }
+        reindex(s.noteId)
+    }
+
+    /** The note isn't about it: forgets what was seen, and its picture. */
+    fun deleteSeen(noteId: Long) {
+        seen.value[noteId]?.let { picture(it)?.delete() }
+        write { delete("seen", "note_id = ?", arrayOf(noteId.toString())) }
+        reindex(noteId)
     }
 
     /** Remembers that [heard] stands for [right]; what it stood for before, if anything, is forgotten. */
@@ -495,6 +520,17 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             }
         }
         _changes.value = changes
+        _seen.value = helper.readableDatabase.query("seen", null, null, null, null, null, null).use { c ->
+            buildMap {
+                while (c.moveToNext()) put(
+                    c.getLong(1),
+                    Seen(
+                        c.getLong(0), c.getLong(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5), c.getString(6),
+                        c.getInt(7) != 0, c.getInt(8) != 0, c.getString(9), c.getInt(10) != 0,
+                    ),
+                )
+            }
+        }
         _glossary.value = helper.readableDatabase.query("glossary", null, null, null, null, null, "correct COLLATE NOCASE, heard COLLATE NOCASE").use { c ->
             buildList { while (c.moveToNext()) add(GlossaryEntry(c.getLong(0), c.getString(1), c.getString(2), c.getLong(3))) }
         }
@@ -513,7 +549,7 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             put("title", note.title)
             put("body", note.body)
             // With what was said about it later: part of what the speaker may remember saying
-            put("transcript", (listOf(note.transcript) + changeTexts(db, note.id)).joinToString("\n"))
+            put("transcript", (listOf(note.transcript) + changeTexts(db, note.id) + listOfNotNull(seen.value[note.id]?.searchText?.ifBlank { null })).joinToString("\n"))
             put("category", note.category)
             put("tags", note.tags.joinToString(" "))
         })
@@ -535,6 +571,19 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         put("seen", if (seen) 1 else 0)
         put("problem", problem)
         put("learn", Glossary.toJson(learn.map { Replaced(it.heard, it.right) }))
+    }
+
+    private fun Seen.values() = ContentValues().apply {
+        put("note_id", noteId)
+        put("app", app)
+        put("title", title)
+        put("uri", uri)
+        put("text", text)
+        put("picture", picture)
+        put("pointed", if (pointed) 1 else 0)
+        put("camera", if (camera) 1 else 0)
+        put("about", about)
+        put("waiting", if (waiting) 1 else 0)
     }
 
     private fun Note.values() = ContentValues().apply {
@@ -586,7 +635,7 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         )
     }
 
-    private class Helper(context: Context, name: String?) : SQLiteOpenHelper(context, name, null, 6) {
+    private class Helper(context: Context, name: String?) : SQLiteOpenHelper(context, name, null, 7) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 """CREATE TABLE notes (
@@ -621,6 +670,25 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             addCardColumns(db)
             createChanges(db)
             createGlossary(db)
+            createSeen(db)
+        }
+
+        private fun createSeen(db: SQLiteDatabase) {
+            db.execSQL(
+                """CREATE TABLE seen (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    note_id INTEGER NOT NULL UNIQUE,
+                    app TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    uri TEXT NOT NULL,
+                    text TEXT NOT NULL,
+                    picture TEXT,
+                    pointed INTEGER NOT NULL,
+                    camera INTEGER NOT NULL,
+                    about TEXT NOT NULL,
+                    waiting INTEGER NOT NULL
+                )""",
+            )
         }
 
         private fun createGlossary(db: SQLiteDatabase) {
@@ -672,6 +740,7 @@ class NoteStore(context: Context, name: String? = "notes.db") {
             if (oldVersion < 4) addCardColumns(db)
             if (oldVersion < 5) createChanges(db)
             if (oldVersion < 6) createGlossary(db)
+            if (oldVersion < 7) createSeen(db)
         }
 
         private fun createActions(db: SQLiteDatabase) {

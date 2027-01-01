@@ -3,13 +3,11 @@
 
 package io.github.ljlies.innerspeech.audio
 
-import java.io.DataInputStream
 import java.io.File
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -62,15 +60,56 @@ object Pcm {
     /**
      * Why [copy] can't stand for [original], or null if it can: it has to be as long, and its
      * waveform has to follow the original's. Both are 16-bit mono WAV files at the same rate.
+     * [lateMs]: the copy may start with this much of an encoder's delay, and have as much again
+     * at its end.
      */
-    fun difference(original: File, copy: File): String? {
+    fun difference(original: File, copy: File, lateMs: Int = 0): String? {
         val a = Wav.read(original) ?: return "the recording can't be read"
         val b = Wav.read(copy) ?: return "the copy can't be read"
         if (a.sampleRate != b.sampleRate || a.channels != 1 || b.channels != 1) return "the copy has another format"
-        if (abs(a.durationMs - b.durationMs) > MAX_LENGTH_MS) return "the copy lasts ${b.durationMs} ms, not ${a.durationMs}"
-        val (likeness, loud) = likeness(original, a, copy, b)
+        val late = if (lateMs == 0) 0 else delay(original, a, copy, b, lateMs * a.sampleRate / 1000)
+        val extra = b.durationMs - late * 1000L / b.sampleRate - a.durationMs
+        if (extra < -MAX_LENGTH_MS || extra > MAX_LENGTH_MS + lateMs) return "the copy lasts ${b.durationMs} ms, not ${a.durationMs}"
+        val (likeness, loud) = likeness(original, a, copy, b.copy(dataOffset = b.dataOffset + late * 2L, dataBytes = b.dataBytes - late * 2L))
         return if (likeness >= (if (loud) MIN_LIKENESS else MIN_LIKENESS_QUIET)) null
         else "the copy sounds different (%.2f)".format(java.util.Locale.ROOT, likeness)
+    }
+
+    /** How many samples later the sound is in [copy], at most [most]: where its loudest half second fits best. */
+    private fun delay(original: File, a: Wav.Info, copy: File, b: Wav.Info, most: Int): Int {
+        val size = a.sampleRate / 2
+        var loudest = ShortArray(0)
+        var energy = -1.0
+        var at = 0L
+        samples(original, a).use { input ->
+            var position = 0L
+            while (true) {
+                val block = input.readShorts(size)
+                val sum = block.sumOf { it.toDouble() * it }
+                if (sum > energy) { energy = sum; loudest = block; at = position }
+                position += block.size
+                if (block.size < size) break
+            }
+        }
+        val around = samples(copy, b).use { input ->
+            input.skipAll(at * 2)
+            input.readShorts(loudest.size + most)
+        }
+        return (0..maxOf(0, around.size - loudest.size)).maxByOrNull { late ->
+            var xy = 0.0
+            var yy = 1.0
+            for (i in 0 until minOf(loudest.size, around.size - late)) {
+                xy += loudest[i].toDouble() * around[late + i]
+                yy += around[late + i].toDouble() * around[late + i]
+            }
+            xy / sqrt(yy)
+        } ?: 0
+    }
+
+    private fun InputStream.readShorts(count: Int): ShortArray {
+        val bytes = ByteArray(count * 2)
+        val size = readNBytesInto(bytes) / 2
+        return ShortArray(size).also { ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it) }
     }
 
     /**
@@ -109,12 +148,12 @@ object Pcm {
 
     /** The samples of [file], up to the end that its header gives. */
     private fun samples(file: File, info: Wav.Info): InputStream {
-        val input = DataInputStream(file.inputStream().buffered(BLOCK))
-        input.skipFully(info.dataOffset)
+        val input = file.inputStream().buffered(BLOCK)
+        input.skipAll(info.dataOffset)
         return Limited(input, info.dataBytes)
     }
 
-    private fun DataInputStream.skipFully(bytes: Long) {
+    private fun InputStream.skipAll(bytes: Long) {
         var left = bytes
         while (left > 0) {
             val skipped = skip(left)
@@ -130,6 +169,8 @@ object Pcm {
             if (left <= 0) return -1
             return input.read(buf, offset, minOf(length.toLong(), left).toInt()).also { if (it > 0) left -= it }
         }
+
+        override fun skip(bytes: Long): Long = input.skip(minOf(bytes, left)).also { left -= it }
 
         override fun close() = input.close()
     }

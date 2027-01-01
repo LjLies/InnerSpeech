@@ -79,6 +79,21 @@ class PcmTest {
     }
 
     @Test
+    fun findsALateCopy() {
+        val sound = ShortArray(48_000) { (Random(it / 5).nextInt(-3000, 3000) * sin(it / 9000.0)).toInt().toShort() }
+        val original = wav("sound.wav", sound)
+        fun copy(name: String, samples: ShortArray) = Pcm.difference(original, wav(name, samples), lateMs = 200)
+        assertNull(copy("late.wav", ShortArray(2048) + sound + ShortArray(3000)))
+        assertNull(copy("ontime.wav", sound))
+        // Later than an encoder makes it, without its end, or something else altogether
+        assertNotNull(copy("later.wav", ShortArray(5000) + sound))
+        assertNotNull(copy("cut.wav", ShortArray(2048) + sound.copyOf(40_000)))
+        assertNotNull(copy("other.wav", ShortArray(2048) + ShortArray(48_000) { Random(-it).nextInt(-3000, 3000).toShort() }))
+        // Without being told that it may be late
+        assertNotNull(Pcm.difference(original, wav("late2.wav", ShortArray(2048) + sound)))
+    }
+
+    @Test
     fun silenceIsLikeSilence() {
         // A faint voice, where rounding weighs, is still told from nothing at all
         val faint = wav("faint.wav", tone(300, 16_000, 16_000, loud = 28.0))

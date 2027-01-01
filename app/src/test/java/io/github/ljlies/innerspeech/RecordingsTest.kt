@@ -108,10 +108,19 @@ class RecordingsTest {
     }
 
     @Test
-    fun withoutAnEncoderTheyStay() {
-        note("o1.wav")
-        assertEquals(0, Recordings.compress(context, store, null) { false }.count)
-        assertEquals(setOf("o1.wav"), names())
+    fun aacStartsLate() {
+        val id = note("a1.wav")
+        fun late(ms: Int) = Recordings.Codec(copying.encode, { file, wav, _ ->
+            val sound = file.readBytes().drop(44).toByteArray()
+            WavWriter(wav, 16_000, 1).use { w -> (ByteArray(ms * 32) + sound + ByteArray(3200)).let { w.write(it, it.size) } }
+        }, "AAC", "m4a", lateMs = 200)
+        val result = Recordings.compress(context, store, late(128)) { false }
+        assertTrue(result.report(), result.report().endsWith("kB as AAC"))
+        assertEquals("a1.m4a", store.get(id)!!.audio)
+        assertEquals(setOf("a1.m4a"), names())
+        note("a2.wav")
+        assertEquals(1, Recordings.compress(context, store, late(700)) { false }.kept.size)
+        assertTrue("a2.wav" in names())
     }
 
     @Test

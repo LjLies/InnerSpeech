@@ -44,12 +44,12 @@ start (`App.recoverInterrupted`).
 
 | Package | What |
 |---|---|
-| `audio` | `Recorder` (AudioRecord thread, 100 ms buffers, level), `Wav`/`WavWriter` (header synced every 2 s, repair after a crash) |
+| `audio` | `Recorder` (AudioRecord thread, 100 ms buffers, level), `Wav`/`WavWriter` (header synced every 2 s, repair after a crash), `Compression` (the phone's encoders and decoders), `OggOpusWriter` (the file around it), `Pcm` (is the copy the same recording?) |
 | `record` | `RecordingService`: microphone foreground service; tees audio to the file and the live session; finishes the note |
 | `transcribe` | `Transcriber` (live + file), `QueuedSession` (queue + writer thread, so the mic never waits), `RecognizerTranscriber` (SpeechRecognizer + `EXTRA_AUDIO_SOURCE`, pipe live / file afterwards, segmented session), `OpenTranscribeTranscriber` (AIDL, `openStream` or `transcribe`), `Engines` (discovery), `EngineTest` (TTS sentence → engine, watching for a microphone opened meanwhile) |
 | `ai` | `Bench` + `BenchService` (the CPU/GPU speed test in its own process), `Model` (the pinned `.litertlm` files: Gemma 4 E2B, EmbeddingGemma 2; SHA-256), `ModelDownloadService` (queued, resumable), `NoteModel` (LiteRT-LM engine; fresh conversation per request, greedy, loop guard, timeout), `NotePrompt` (fixed format + editable writing rules, answer parser, chunking, loop detection), `ChangePrompt` and `ChangeItemsPrompt` (a change to a finished note, and to its to-dos and reminders), `SearchModel` (LiteRT-LM `EmbeddingEngine`, shared, closed when idle) |
 | `work` | `ProcessingService`: transcription from files, then the model's part (`Understand`: to-dos and reminders; then tidying), newest note first; then what was said about finished notes (`Changing`); then the search vectors of new or edited notes; the writing model is `ai/LoadedModel`'s, shared with questions |
-| `data` | `Note` (with timed `Segment`s and `Word`s), `Timing` (pieces of the transcript in the recording), `NoteStore` (SQLite + FTS4 unicode61 index + `vectors`, `todos`, `reminders`, `changes` tables; StateFlows), `Search` (hybrid ranking), `When` (the reminder's time from the parts the model read), `Backup` (export/import zip) |
+| `data` | `Note` (with timed `Segment`s and `Word`s), `Timing` (pieces of the transcript in the recording), `NoteStore` (SQLite + FTS4 unicode61 index + `vectors`, `todos`, `reminders`, `changes` tables; StateFlows), `Search` (hybrid ranking), `When` (the reminder's time from the parts the model read), `Backup` (export/import zip), `Recordings` (compressing them, and back to WAV for the engines) |
 | `remind` | `Reminders`: exact alarms kept in step with the `reminders` table, the ringing notification (Done, In 15 minutes), the notification of what a note gave (Undo, Confirm, or Pin for suggestions) |
 | `ui` | Compose, Material 3, the family's look (soft cards, rounded shapes, own palette: teal) |
 
@@ -57,8 +57,22 @@ start (`App.recoverInterrupted`).
 
 - **The app owns the microphone**, and the speech engine gets a copy of the audio: that's what
   lets it record and transcribe at once, and keep the recording.
-- **WAV, not a compressed format**: nothing to lose if the app is killed mid-note; about 2 MB a
-  minute. Compressing old recordings (Opus) is a possible later step.
+- **Recorded as WAV, kept as Opus** (AAC on Android 8 and 9) (LjL: no reason to keep WAV forever, nor for a setting if
+  there's no difference). WAV loses nothing if the app is killed mid-note, but is 1.9 MB a minute.
+  Once the words are written down and no note is waiting, `ProcessingService` turns the WAV files
+  into Opus at 64 kbit/s, 0.5 MB a minute (`Recordings.compress`): those of new notes, of changes
+  to notes, and of older notes too, newest first.
+  - Right away, without waiting for the charger: some 5 seconds of work for a minute of speech
+    on a phone, which no note waits for.
+  - The WAV is deleted only after the Opus file, decoded again, turned out as long as it and with
+    the same waveform (`Pcm.difference`); if not, the WAV stays and Timings says why.
+  - It gives way to a new recording, a waiting note and the speech model comparison, and leaves a
+    recording that is being listened to for the next time.
+  - Speech engines take WAV: to transcribe again, `Recordings.asWav` makes a temporary one.
+  - Android 8 and 9 have no Opus encoder: AAC (.m4a) there, at the same rate, with the phone's own
+    encoder. Not an unencumbered format, but those phones are the likelier ones to be short of
+    space (LjL). Android's .m4a doesn't tell the encoder's delay, so the sound starts about a
+    tenth of a second late in it, which the check before deleting the WAV allows for.
 - **Two transcription routes** (Android's API with an allowlist by test; Open Transcribe), because
   neither alone covers the engines people have (research.md §1).
 - **Gemma 4 E2B on LiteRT-LM**, CPU or GPU, with fallback to the CPU (research.md §2).

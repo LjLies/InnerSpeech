@@ -25,7 +25,7 @@ object Backup {
 
     data class Result(val added: Int, val skipped: Int)
 
-    fun export(store: NoteStore, out: OutputStream, withAudio: Boolean = true): Int {
+    fun export(store: NoteStore, out: OutputStream, withAudio: Boolean = true): Int = synchronized(store.audioLock) {
         val notes = store.notes.value.filter { it.stage != Stage.RECORDING }
         val ids = notes.map { it.id }.toSet()
         val json = JSONObject()
@@ -47,7 +47,7 @@ object Backup {
                 zip.closeEntry()
             }
         }
-        return notes.size
+        notes.size
     }
 
     /** Reads a file made by [export]. Throws [IllegalArgumentException] if it isn't one. */
@@ -124,12 +124,8 @@ object Backup {
     }
 
     /** Copies a recording in, under a name not taken, which it returns. */
-    private fun copyIn(store: NoteStore, src: File): String {
-        var dest = File(store.audioDir, src.name)
-        var k = 1
-        while (dest.exists()) dest = File(store.audioDir, src.nameWithoutExtension + "-" + k++ + "." + src.extension)
-        src.copyTo(dest)
-        return dest.name
+    private fun copyIn(store: NoteStore, src: File): String = synchronized(store.audioLock) {
+        store.freeName(src.name).also { src.copyTo(File(store.audioDir, it)) }
     }
 
     private fun changeJson(c: Change) = JSONObject().put("note", c.noteId).put("at", c.at).put("text", c.text)

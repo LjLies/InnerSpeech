@@ -31,12 +31,15 @@ import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Doable
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
+import io.github.ljlies.innerspeech.data.Recordings
 import io.github.ljlies.innerspeech.data.Kind
 import io.github.ljlies.innerspeech.data.Language
 import io.github.ljlies.innerspeech.data.Stage
 import io.github.ljlies.innerspeech.remind.Reminders
 import io.github.ljlies.innerspeech.record.RecordingService
+import io.github.ljlies.innerspeech.record.RecordingState
 import io.github.ljlies.innerspeech.store
+import io.github.ljlies.innerspeech.transcribe.CompareService
 import io.github.ljlies.innerspeech.transcribe.Engines
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -111,6 +114,8 @@ class ProcessingService : Service() {
                     again = false
                     runQueue()
                     index()
+                    if (again) continue
+                    compress()
                     if (again) continue
                     // Kept loaded for a while, with the instructions it has read, so the next note
                     // doesn't load it and read them again (docs/research.md §6)
@@ -187,6 +192,18 @@ class ProcessingService : Service() {
         }
     }
 
+    /** Compresses the recordings of what's written, now that no note is waiting. */
+    private fun compress() {
+        _work.value = null
+        val startedAt = System.currentTimeMillis()
+        // The comparison of speech models reads the recordings itself; the next note comes first
+        val result = Recordings.compress(this, store) {
+            again || RecordingService.state.value.phase != RecordingState.Phase.IDLE || CompareService.progress.value != null ||
+                job?.isActive == false
+        }
+        if (result.report().isNotEmpty()) Timings.record(Timings.Kind.COMPRESS, startedAt, answer = result.report())
+    }
+
     private suspend fun transcribe(store: NoteStore, note: Note): Boolean {
         val settings = Settings(this)
         val engine = Engines.find(this, settings.engine)
@@ -198,8 +215,10 @@ class ProcessingService : Service() {
         _work.value = Work(note.id, Work.Step.TRANSCRIBING)
         return try {
             val startedAt = System.currentTimeMillis()
-            val result = Engines.open(this, engine).transcribeFile(file, settings.noteLanguage.ifBlank { null }) { text ->
-                _work.value = Work(note.id, Work.Step.TRANSCRIBING, body = text)
+            val result = Recordings.asWav(this, file) { wav ->
+                Engines.open(this, engine).transcribeFile(wav, settings.noteLanguage.ifBlank { null }) { text ->
+                    _work.value = Work(note.id, Work.Step.TRANSCRIBING, body = text)
+                }
             }
             Timings.record(Timings.Kind.TRANSCRIBE, startedAt, chars = result.text.length)
             store.update(note.id) {
@@ -228,7 +247,9 @@ class ProcessingService : Service() {
             if (engine == null && file != null) return false
             _work.value = Work(change.noteId, Work.Step.CHANGING)
             val text = try {
-                if (engine == null || file == null) "" else Engines.open(this, engine).transcribeFile(file, Settings(this).noteLanguage.ifBlank { null }) {}.text
+                if (engine == null || file == null) "" else Recordings.asWav(this, file) { wav ->
+                    Engines.open(this, engine).transcribeFile(wav, Settings(this).noteLanguage.ifBlank { null }) {}.text
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

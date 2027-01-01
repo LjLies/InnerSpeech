@@ -212,6 +212,48 @@ thinly covered: the Nano's lead holds on LjL's voice in English, but its edge in
 rests on the benchmarks above. Current pick: **Cohere Transcribe 2 Nano** in Marmalade STT, with
 Parakeet Ultra as the fallback (phones under 4 GB, languages the Nano lacks).
 
+### Opus or WAV: does compressing a recording change what is heard? (ours, 2027-01-01)
+
+Parakeet TDT 0.6B v3 (int8, sherpa-onnx, on a desktop) transcribed recordings of
+[FLEURS](https://huggingface.co/datasets/google/fleurs) from the 16 kHz WAV, and again after
+libopus with the settings of Android's encoder (`OPUS_APPLICATION_AUDIO`, constrained VBR, 20 ms,
+complexity 10), decoded at 48 kHz and brought back to 16 with the app's filter. "Noisy": quiet
+speech with noise 8 dB below it. Word error rate, and in brackets the 95% interval of the
+difference from WAV (bootstrap over recordings):
+
+| | Italian (110) | English (110) | Italian, noisy (110) | English, noisy (207) |
+|---|---|---|---|---|
+| WAV | 3.28% | 5.13% | 3.78% | 7.20% |
+| WAV, inaudible noise added | | | 3.78% (−0.34 to +0.30) | 7.06% (−0.36 to +0.07) |
+| Opus 64 kbit/s | 3.28% (−0.36 to +0.36) | 5.09% (−0.22 to +0.13) | 3.74% (−0.40 to +0.32) | 7.36% (−0.16 to +0.49) |
+| Opus 48 kbit/s | 3.32% (−0.33 to +0.42) | 5.09% (−0.35 to +0.26) | 3.74% (−0.40 to +0.35) | 7.74% (−0.04 to +1.16) |
+| AAC 64 kbit/s | 3.39% (−0.18 to +0.40) | 4.88% (−0.66 to +0.09) | 4.06% (−0.15 to +0.74) | 7.56% (−0.18 to +0.92) |
+| Opus 32 kbit/s | 3.42% (−0.26 to +0.58) | 4.79% (−0.72 to 0.00) | 3.88% (−0.32 to +0.58) | not run on all |
+| Opus 24 kbit/s | 3.14% (−0.41 to +0.11) | 5.09% (−0.44 to +0.34) | | |
+
+- No difference shown at any bitrate on clean speech. In noise, 48 kbit/s may cost about half a
+  point in English (not quite significant); 64 doesn't show it. **64 kbit/s** it is: 0.49 MB a
+  minute against 1.92.
+- Single words do change, in roughly one recording in six, for better as often as for worse. They
+  also change when inaudible noise is added to the WAV, though in fewer recordings (21 of the 207
+  noisy English ones had more or fewer errors then, 30 with Opus at 64).
+- AAC, for Android 8 and 9, shows no significant difference either, but leans worse in noise. Done
+  with ffmpeg's encoder, not Android's (Fraunhofer's).
+- Android 9's `MPEG4Writer` writes no edit list and its decoder doesn't drop the encoder's delay, so
+  an AAC copy comes back late, and its encoder isn't drained at the end: the app adds silence there.
+- Not covered: the phone's own encoder (for Opus, the same library), Cohere Nano, a real phone microphone.
+- Time: 5 minutes of sound took 4.4 s to encode and 0.9 s to decode on one desktop core.
+- On a phone (LjL, 2027-01-01): every recording of an export was converted, 62 MB in all, so about
+  two hours; the encoder kept to 64 kbit/s (16.9 MB for 35 minutes). It took 632.9 s, some 5 s a
+  minute of sound, with the decoding and comparing. The export went from 97 to 62 MB: less than on
+  the phone itself, since a zip already makes WAV smaller.
+- Android's `MediaMuxer` writes Ogg from Android 10, but puts each 20 ms packet in a page of its
+  own (11 kbit/s of headers), doesn't mark the last page and gives the start of each packet as its
+  position ([OggWriter.cpp](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/android10-release/media/libstagefright/OggWriter.cpp)).
+  And the encoder's `OpusHead` counts the delay to skip at the recording's sample rate, where the
+  format wants 48 kHz ([C2SoftOpusEnc.cpp](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/media/codec2/components/opus/C2SoftOpusEnc.cpp)).
+  So the app writes the Ogg file itself (`OggOpusWriter`; ffmpeg reads it back right).
+
 ### Names the recogniser mishears
 
 *2026-12-22. LjL's log: "Ayuta Me" and "iotomy" (AiutaMi), "LGL droid" (LjL-Droid), "Cloud"

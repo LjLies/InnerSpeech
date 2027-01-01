@@ -16,7 +16,7 @@ Mechanical things first, which need little tweaking, and tests that take time bu
 2. ~~**Night hours** (G3)~~: built (PR on `claude/night-hours`, stacked on alpha7).
 3. **Only method F** (G2): remove B–E, `WhenPrompt` and the "Reminder times (test)" setting.
 4. **Spoken answers** (G5): every answer read aloud, not the notes it cites.
-5. **Compressed recordings** (H2).
+5. ~~Compressed recordings~~ (H2): built.
 6. ~~**The slow CPU-against-GPU debug mode** (Later)~~: built (design.md, "Comparing the
    processors"); LjL to turn it on and share a Timings log.
 
@@ -280,29 +280,9 @@ Then the things that need a design first:
      - Train on a rented or free cloud GPU (QLoRA E2B ~7 GB); I'd write the notebook.
      - Never train on outputs of Gemma 2 or 3 models: their terms cover models trained on their
        outputs.
-2. **Compress recordings** (LjL: replace the WAV, the compression needn't be extreme; an
-   unencumbered format, and nothing that hurts transcribing the recording again). Recording
-   stays WAV, the format that survives a crash. Once the note is transcribed, the WAV is
-   re-encoded and deleted. Playback, following the recording, export/import and re-transcribing
-   (which decodes first) then read the new format. WAV is ~1.9 MB a minute. Fifth in order.
-   - **Opus in Ogg** (Android 10 and later: `MediaCodec`'s Opus encoder and `MediaMuxer`'s Ogg
-     output, API 29). "Ogg" here means Opus in Ogg: Android has no Vorbis encoder.
-     - Opus isn't for voice only. It has a speech mode (SILK) and a music mode (CELT), and is
-       used for music at 64–128 kbit/s. It is royalty-free (RFC 6716).
-     - At 32–48 kbit/s mono, speech sounds the same as the original, at 0.25–0.35 MB a minute.
-       Speech recognition is reported to lose accuracy only well below that (around 12 kbit/s and
-       less): to confirm on the phone, by transcribing the same note again from WAV and from Opus.
-   - **AAC in .m4a**, from Android 8. Every Android has an AAC encoder (a software one,
-     `c2.android.aac.encoder`, and often a hardware one), so no encoder of our own is needed.
-     The app would ship no codec, only use the phone's. But AAC is a licensed format, not an
-     unencumbered one, even if the basic AAC-LC patents are largely expired.
-   - **Android 8 and 9:** neither Opus nor Ogg. Choices: keep WAV there, or use AAC there only.
-   - Both stay options (LjL, 2026-12-13). Opus is the unencumbered one, if the transcription check
-     passes. LjL's doubt was that Opus is meant for voice only and low quality, which it isn't.
-   - **Hardware encoders:** phones often encode AAC in hardware, Opus rarely: Android's Opus
-     encoder is the software `c2.android.opus.encoder`. For notes this doesn't matter. Encoding
-     a minute of speech in software takes well under a second, once, after transcription, so
-     hardware AAC is no reason to choose it.
+2. **~~Compress recordings~~ — built** (design.md "Recorded as WAV, kept as Opus"; research.md §1
+   for the comparison), to AAC on Android 8 and 9. Tried on a phone with Opus. Left: trying the AAC
+   one on Android 8 or 9.
 3. **~~The Done button glows~~ — built (alpha6).** Once something was said and then nothing more
    for 2.5 s, Done breathes: a glow swelling every 2 s with a wave going out, and the first time
    a short buzz (made stronger and earlier on 2026-12-13: the first version was too subtle). Next

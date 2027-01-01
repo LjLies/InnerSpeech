@@ -54,6 +54,17 @@ class NoteStore(context: Context, name: String? = "notes.db") {
         reload()
     }
 
+    /** Held while recordings are replaced, or read one after the other for an export. */
+    val audioLock = Any()
+
+    /** [name], or if there's already such a recording, the same with a number. */
+    fun freeName(name: String): String {
+        var free = name
+        var k = 1
+        while (File(audioDir, free).exists()) free = name.substringBeforeLast('.') + "-" + k++ + "." + name.substringAfterLast('.')
+        return free
+    }
+
     fun audioFile(note: Note): File? = note.audio?.let { File(audioDir, it) }
 
     fun audioFile(change: Change): File? = change.audio?.let { File(audioDir, it) }

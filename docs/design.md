@@ -409,7 +409,8 @@ start (`App.recoverInterrupted`).
     wasn't said stays: "on Thursday" keeps the hour, "at five" keeps the day. "An hour before" is
     before the time the reminder has. InTime reads the time in the words; if it finds none, in a
     language it reads, the reminder doesn't move, whatever the model says. Several times at once,
-    or one in the past, wait to be checked.
+    or one in the past, wait to be checked. When a question is asked, a day that came into the
+    note with a change is dated from the change too, not from the note (`NamedDays.later`).
   - **What changed is shown.** The text shows the old words crossed out and the new ones
     coloured, until the bar that says "Note changed" is closed; the bar also names the reminders
     that moved. Nothing is marked when most of the text is new.

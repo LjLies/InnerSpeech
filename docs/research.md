@@ -2118,6 +2118,9 @@ trials with `tools/seen_test.py` on 4 x86 cores, output in `docs/results/seen`.*
 - With "Use text from screen" off, no screenshot comes either.
 - The system keeps the chosen service bound, so the app's process stays alive all the time.
 
+- Tried on emulators with Android 12 and 15 (Google's images, GitHub's runners): the service is chosen with the role, the
+  screenshot and the texts with their places arrive, and the camera app opens and returns while the recording goes on.
+
 **Seeing, measured.** One picture at 280 tokens: the first words of the answer after 2.1–2.5 s; at 140,
 1.1 s; at 70, 0.5 s. At 70 and 140 small text was misread (a wrong date, a wrong subject); at 280 it was
 right. 560 printed nothing. Loading the model with vision adds about 35 MB, the first picture about

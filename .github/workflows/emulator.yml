@@ -1,0 +1,75 @@
+# Temporary: tries the assistant on an emulator
+name: Emulator
+on:
+  push:
+    branches: ["claude/project-thread-s43z9z"]
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 35]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # Maven Central rate-limits GitHub's shared runners (HTTP 429): fetch through Google's
+      # public mirror of it. Same files, so the APK doesn't change.
+      - name: Fetch Maven Central through Google's mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/central-mirror.gradle <<'EOF'
+            def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+            def redirect = { RepositoryHandler repos ->
+                repos.withType(MavenArtifactRepository).configureEach { repo ->
+                    if (repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                        repo.url = mirror
+                    }
+                }
+            }
+            def mirrorFirst = { RepositoryHandler repos ->
+                def m = repos.maven { name = "CentralMirror"; url = mirror }
+                repos.remove(m)
+                repos.addFirst(m)
+            }
+            beforeSettings { settings ->
+                mirrorFirst(settings.buildscript.repositories)
+            }
+            settingsEvaluated { settings ->
+                mirrorFirst(settings.pluginManagement.repositories)
+                redirect(settings.dependencyResolutionManagement.repositories)
+            }
+            allprojects {
+                mirrorFirst(buildscript.repositories)
+            }
+          EOF
+      - name: Build
+        run: |
+          pipx install sdkmanager==0.7.2
+          ANDROID_HOME=$PWD/../sdk sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+          ANDROID_SDK_ROOT=$PWD/../sdk ANDROID_HOME=$PWD/../sdk ./gradlew --no-daemon -q assembleDebug
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          disable-animations: false
+          script: bash ci/emulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-${{ matrix.api }}
+          path: out

@@ -338,8 +338,12 @@ LiteRT-LM 0.21.0, desktop CPU. `tools/glossary_test.py`; output in `docs/results
 | a request of its own, "A or B?" | 17 | 5 | +0.4 s |
 | the same asked both ways round, both must agree | 4 | 11 | +0.8 s |
 | in the request: "is probably…, unless" | 12 | 8 | about the same |
-| **in the request, the answer starts with "HEARD cloud: Claude"** (adopted) | **15** | **8** | +0.5 s |
+| in the request, the answer starts with "HEARD cloud: Claude", and the app goes by that line | 15 | 8 | +0.5 s |
+| **the same, but the app replaces only if the note has the right word too** (adopted) | **15** | **10** | +0.5 s |
 
+- The line and the note can disagree: "HEARD lose habits: Loop Habits", and then a note that rightly kept
+  "lose habits" (also "note red wine"). Going by the line put those two mistakes in. What the app adds
+  is small: in one note the word was changed in one place and not in another.
 - One of the adopted way's two misses is "kiwis" for "kiwi", right in fact: 16 of 17.
 - Unlike December's whole list in the instructions, this isn't ignored: it's about a word that is there.
 - The request of its own nearly always answers B, whichever that is, so it decides little.

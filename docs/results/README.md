@@ -108,7 +108,8 @@ to-do with a time, with and without hint T1.
 ## glossary/hint/ — known mishearings, inside the tidying request (research.md §1, 2027-01-01)
 
 Output of `tools/glossary_test.py`. `first-wordings.log`: the first round on 14 notes, scored more strictly than
-later (tags, "aiutami"); `twice-short-line.log`, `choose-none-line.log`: all 28 notes; `keep.log`: which
+later (tags, "aiutami"); `twice-short-line.log`, `choose-none-line.log`: all 28 notes; `line-agreeing.log`:
+the adopted way, with the note and the line having to agree; `keep.log`: which
 corrections are worth remembering.
 
 ## glossary/ — names the recogniser mishears (research.md §1, "Names the recogniser mishears", 2026-12-22)

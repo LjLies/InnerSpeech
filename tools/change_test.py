@@ -5,7 +5,7 @@
 Tries the prompt that changes a finished note with what its author says later (docs/plan.md H4) on
 Gemma 4 E2B with the LiteRT-LM Python package (pip install litert-lm==0.21.0).
 
-    python tools/change_test.py MODEL.litertlm PROMPT.txt [dev|held|new|all] [-v]
+    python tools/change_test.py MODEL.litertlm PROMPT.txt [dev|held|new|all|lists] [-v]
 
 Each case is a note, what is said later, and what the new note must and must not contain (regular
 expressions, over the title and the text). The wording was settled on "dev" and then "held"; "new" came after it.
@@ -66,6 +66,23 @@ NEW = [
     ("Spanish", "Lista de la compra", "Compras", "- Leche\n- Huevos\n- Pan", "Añade tomates y quita el pan.", ["Leche", "Huevos", "(?m)^[-*] [Tt]omates"], ["(?m)^[-*] Pan", "[Aa]ñade"]),
     ("English", "Valitudo on the vacuum", "Home", "Valitudo runs on the robot vacuum without the cloud. I need a UART cable to install Valitudo.", "Valetudo, V-A-L-E-T-U-D-O.", ["(?s)Valetudo.*Valetudo runs.*install Valetudo", "UART"], ["Valitudo", "V-A"]),
     ("Italian", "Film da vedere", "Tempo libero", "Marco mi ha consigliato Perfect Days e Past Lives. Il primo è su un uomo che pulisce i bagni a Tokyo.", "Titolo: film consigliati da Marco.", [r"(?i)\Afilm consigliati da marco\n", "Perfect Days", "Past Lives", "Tokyo"], ["Titolo"]),
+]
+
+
+# Lists that shouldn't be: the first five to choose how to ask, the rest written afterwards
+NO = [r"(?m)^\s*[-*•] "]
+LISTS = [
+    ("English", "Engine comparison", "Work", "- Remind me to test the old engine against the new one.\n- Also understand why it is being replaced.", "No need to make this a bulleted list.", ["old engine", "replaced"], NO),
+    ("English", "Engine comparison", "Work", "- Remind me to test the old engine against the new one.\n- Also understand why it is being replaced.", "This shouldn't be a bulleted list.", ["old engine", "replaced"], NO),
+    ("Italian", "Cose per il trasloco", "Casa", "- Chiamare la ditta dei traslochi.\n- Disdire il contratto della luce.\n- Comprare scatole robuste.", "Toglimi i punti elenco, scrivilo come testo normale.", ["ditta", "luce", "scatole"], NO),
+    ("English", "Trip ideas", "Travel", "- We could take the night train to Vienna.\n- The museum is closed on Tuesdays.\n- Paul wants to see the market.", "Write it as a paragraph.", ["Vienna", "Tuesdays", "market"], NO),
+    ("Italian", "Idee per la cena", "Cucina", "- Risotto con la zucca\n- Insalata di finocchi\n- Torta di mele", "Non voglio una lista.", ["zucca", "finocchi", "mele"], NO),
+    ("English", "Call with the landlord", "Home", "- The boiler gets replaced in March.\n- He will also pay for the ceiling.\n- I should send him the photos.", "I don't want bullets here.", ["boiler", "ceiling", "photos"], NO),
+    ("Italian", "Appunti sul corso", "Studio", "- La lezione di martedì è spostata a giovedì.\n- Inoltre il libro non serve più.", "Togli i pallini.", ["giovedì", "libro"], NO),
+    ("English", "Bug in the player", "Work", "- The player stops when the screen turns off.\n- It only happens on Android 14.\n- Maybe the service gets killed.", "Turn the list back into normal text.", ["screen", "Android 14", "killed"], NO),
+    ("Italian", "Regali", "Famiglia", "- Un libro per Anna\n- Una sciarpa per Paolo", "Non farne un elenco, scrivilo in una frase.", ["Anna", "Paolo"], NO),
+    ("English", "Things to do for the move", "Home", "- Call the movers\n- Cancel the electricity contract\n- Buy strong boxes", "A shorter title please.", ["(?m)^- .*movers", "boxes"], []),
+    ("Italian", "Lista della spesa di sabato", "Spesa", "- Latte\n- Uova fresche dal contadino\n- Pane integrale", "Traducila in inglese.", ["(?m)^- .*[Ee]ggs", "[Bb]read"], []),
 ]
 
 
@@ -153,19 +170,42 @@ def request(language, title, category, text, change):
     return f"The note, in {language}:\nTITLE: {title}\nCATEGORY: {category}\nNOTE:\n{text}\n\nWhat the author says now:\n{change}"
 
 
+# LLM PROMPT: added to a list's request the second time (ChangePrompt.LIST)
+LIST = "\n\nThe note is a list. If the author doesn't want a list, write it as sentences, without \"- \"."
+
+
+def unlist(ask, answer, case):
+    """A list that came back as it was, for a request about the writing: asks again (ChangePrompt.sameList)."""
+    items = lambda t: [x.strip() for x in t.splitlines() if x.strip()]
+    listed = lambda t: bool(items(t)) and all(x.startswith("- ") for x in items(t))
+    note = lambda a: re.split(r"(?m)^NOTE:\s*", a, maxsplit=1)[-1]
+    language, title, category, text, change = case
+    kinds = re.findall(r"\b(?:ADD|REMOVE|CORRECT|REWRITE)\b", (re.search(r"(?m)^CHANGE:(.*)$", answer) or ["", ""])[1])
+    new, old = re.findall(r"\w+", note(answer)), set(re.findall(r"\w+", text))
+    if kinds != ["REWRITE"] or not listed(text) or not listed(note(answer)) or len(items(text)) != len(items(note(answer))) or sum(w in old for w in new) < 0.6 * len(new):
+        return answer
+    again = ask(request(language, title, category, text + LIST, change))
+    there = set(re.findall(r"\w+", note(again).lower()))
+    lost = any(sum(w in there for w in ws) < 0.6 * len(ws) for ws in (re.findall(r"\w+", x.lower()) for x in items(text)) if ws)
+    return answer if lost or any(x.startswith("- ") for x in items(note(again))) else again
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "-v"]
     which = args[2] if len(args) > 2 else "dev"
-    cases = {"dev": DEV, "held": HELD, "new": NEW, "all": DEV + HELD + NEW}[which]
+    cases = {"dev": DEV, "held": HELD, "new": NEW, "lists": LISTS, "all": DEV + HELD + NEW}[which]
     system = open(args[1]).read().strip()
     engine = litert_lm.Engine(args[0], backend=litert_lm.Backend.CPU(), max_num_tokens=4096)
     right = 0
     for i, (language, title, category, text, change, must, mustnot) in enumerate(cases):
-        conv = engine.create_conversation(
-            system_message=system, sampler_config=litert_lm.SamplerConfig(top_k=1, top_p=1.0, temperature=0.0), max_output_tokens=800)
+        def ask(user):
+            conv = engine.create_conversation(
+                system_message=system, sampler_config=litert_lm.SamplerConfig(top_k=1, top_p=1.0, temperature=0.0), max_output_tokens=800)
+            out = "".join(c.get("text", "") for c in conv.send_message(user)["content"]).strip()
+            conv.close()
+            return out
         start = time.time()
-        answer = "".join(c.get("text", "") for c in conv.send_message(request(language, title, category, text, change))["content"]).strip()
-        conv.close()
+        answer = unlist(ask, ask(request(language, title, category, text, change)), (language, title, category, text, change))
         answer = renamed(answer, title, text, change)
         wrong = check(answer, must, mustnot)
         right += not wrong

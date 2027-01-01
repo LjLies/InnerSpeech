@@ -60,9 +60,6 @@ import io.github.ljlies.innerspeech.voice.RequestDetector.Kind
 import io.github.ljlies.innerspeech.voice.Speaker
 import io.github.ljlies.innerspeech.work.Warmup
 
-/** A request ends by itself once the words have stopped this long. */
-private const val REQUEST_END_MS = 1500L
-
 /** How many notes found a search shows. */
 private const val MAX_FOUND = 10
 
@@ -141,7 +138,7 @@ fun AssistScreen(
                         }
                     }
                 },
-                autoDoneMs = if (kind.isRequest) REQUEST_END_MS else null,
+                autoDoneMs = if (kind.isRequest) RecordingState.REQUEST_END_MS else null,
             )
         }
         request != null -> {

@@ -52,6 +52,10 @@ instruction (`c0`…`c6`) and their output. `range-before-2026-12-24.txt`, `rang
 `range-two-readings-2026-12-24.txt`: how the last and the next Friday are told apart.
 `empty-before-2026-12-24.txt`, `empty-2026-12-24.txt`: times with nothing due or written then, without and with a line saying
 so (tried, then held out). `crowded-2026-12-24.txt`: a week with too many reminders to give (`tools/ask_crowded_test.py`).
+`other-days-before-2027-01-01.txt`, `other-days-after-2027-01-01.txt`: old notes that say "tomorrow"
+(`tools/ask_other_days_test.py`, all five sets). `topic-5-notes-2027-01-01.txt`,
+`topic-5-notes-dated-2027-01-01.txt`: the topic questions with the notes as they are, and with the
+date written after "tomorrow" (a scratch copy of the script added the dates).
 
 ## phone/ — shared Timings from the phones
 

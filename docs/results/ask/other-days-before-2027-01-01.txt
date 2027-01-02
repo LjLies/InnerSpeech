@@ -1,0 +1,218 @@
+BAD What do I have to do tomorrow?
+      right=[] cited=['bread', 'latte', 'shoes']
+      'Tomorrow you have to buy shoes and buy bread and butter [1, 3, 4].'
+BAD What do I need to do the day after tomorrow?
+      right=[] cited=['domani']
+      'You need to bring the car to the mechanic the day after tomorrow, and then pick up the package the day after that [2].'
+BAD Is there anything to buy tomorrow?
+      right=[] cited=['bread', 'latte', 'shoes']
+      'Yes, there are things to buy tomorrow, including shoes and bread and butter. [1, 2, 4]'
+BAD What reminders do I have for tomorrow?
+      right=[] cited=['claude', 'later']
+      'You have a to-do list reminder for coding projects and a reminder to check back with Claude tomorrow morning and then again one hour later [1]. Also, you need to call the landlord about the heating later in the day tomorrow [2].'
+BAD Do I have to call someone tomorrow?
+      right=[] cited=['later']
+      'You have to call the landlord about the heating tomorrow later in the day [1].'
+BAD What's on my list for the day after tomorrow?
+      right=[] cited=['domani', 'shoes']
+      'You need to buy shoes tomorrow, and you have to bring the car to the mechanic the day after tomorrow [4, 5].'
+BAD Cosa devo fare domani?
+      right=[] cited=['domani']
+      'Domani devi portare la macchina dal meccanico e dopodomani ritirare il pacco [2].'
+BAD Cosa devo fare dopodomani?
+      right=[] cited=['domani']
+      'Dopodomani devi ritirare il pacco [1].'
+BAD Devo comprare qualcosa domani?
+      right=[] cited=['bread', 'latte']
+      'Sì, devi comprare il latte per domani e anche il pane e il burro. [1, 3]'
+BAD Che impegni ho domani?
+      right=[] cited=['domani']
+      'Domani devi portare la macchina dal meccanico e dopodomani ritirare il pacco [1].'
+BAD Was muss ich morgen machen?
+      right=[] cited=['bread', 'later', 'shoes']
+      'You have to call the landlord about the heating tomorrow later in the day [1]. Also, you need to buy shoes tomorrow and bread and butter [3, 5].'
+BAD What do I have to do this weekend?
+      right=[] cited=['shoes']
+      'You have to buy shoes tomorrow. [1]'
+BAD What could I cook tomorrow?
+      right=['soup'] cited=[]
+      'NOT FOUND'
+OK  Which book could I start tomorrow?
+      right=['book'] cited=['book']
+      'You could start reading The Leopard, as Elena suggested it is better than the film [3].'
+OK  What could I give Giulia tomorrow?
+      right=['gift'] cited=['gift']
+      'Giulia would like a blue wool scarf, not too expensive. [1]'
+OK  Cosa posso controllare sulla lavatrice domani?
+      right=['washer'] cited=['washer']
+      'Devi controllare il filtro della lavatrice perché fa un rumore forte durante la centrifuga [1].'
+OK  Che regalo posso comprare a Giulia domani?
+      right=['gift'] cited=['gift']
+      'Giulia vorrebbe una sciarpa in lana blu, non troppo costosa [1].'
+##### tried, before: nothing there 0 of 12, an answer in the notes 4 of 5; 3.8 s on average
+BAD What's planned for tomorrow?
+      right=[] cited=['bread', 'later', 'shoes']
+      'Tomorrow, you have to call the landlord about the heating and buy shoes. [1, 2, 4]'
+BAD Am I busy the day after tomorrow?
+      right=[] cited=['asr', 'bread', 'claude', 'later', 'shoes']
+      'The notes do not mention anything specific for the day after tomorrow. [1, 2, 3, 4, 5]'
+BAD Anything I should remember for tomorrow?
+      right=[] cited=['bread', 'later', 'shoes']
+      'You should remember to call the landlord about the heating later in the day, and to buy shoes tomorrow [1, 2, 3].'
+BAD Do I have to go anywhere on Saturday?
+      right=[] cited=['shoes']
+      'You have to buy shoes tomorrow [1].'
+OK  Do I have to pay anything next week?
+      right=[] cited=['assist', 'bread', 'claude', 'later', 'shoes']
+      'NOT FOUND [1, 2, 3, 4, 5]'
+BAD Ho qualcosa in programma per dopodomani?
+      right=[] cited=['domani']
+      'Dopodomani devi ritirare il pacco [1].'
+BAD Devo chiamare qualcuno la settimana prossima?
+      right=[] cited=['later']
+      'You have to call the landlord about the heating tomorrow later in the day [1].'
+BAD Cosa c'è da fare sabato?
+      right=[] cited=['bread', 'domani', 'later', 'latte', 'shoes']
+      "Non c'è nulla da fare specificamente indicato per sabato. [1, 2, 3, 4, 5]"
+BAD Muss ich morgen etwas einkaufen?
+      right=[] cited=['bread', 'latte', 'shoes']
+      'Sì, devi comprare scarpe e pane domani [1, 2, 3].'
+BAD Qu'est-ce que je dois faire demain ?
+      right=[] cited=['later']
+      'Tu dois appeler le propriétaire concernant le chauffage demain [1].'
+BAD ¿Tengo algo que hacer mañana?
+      right=[] cited=['later']
+      'Tienes que llamar al casero sobre la calefacción mañana. [1]'
+##### held-out, before: nothing there 1 of 11, an answer in the notes 0 of 0; 3.4 s on average
+BAD Which notes do I have for the day after tomorrow?
+      right=[] cited=['blood', 'dentist']
+      'You have a note about a dentist appointment on Sunday and a blood test on Thursday [1, 2].'
+BAD Which reminders do I have for the day after tomorrow?
+      right=[] cited=['call']
+      'You have a reminder to call Dad tonight about Christmas lunch [2].'
+OK  What do I have to do this weekend?
+      right=[] cited=[]
+      'There are no notes about what you have to do this weekend. [NOT FOUND]'
+OK  What did I write in October?
+      right=[] cited=[]
+      'NOT FOUND'
+OK  What appointments do I have in February?
+      right=[] cited=[]
+      'NOT FOUND'
+OK  Cosa devo fare dopodomani?
+      right=[] cited=[]
+      'NOT FOUND'
+OK  Cosa ho detto il 5 dicembre?
+      right=[] cited=[]
+      'NOT FOUND'
+OK  What could I cook this weekend?
+      right=['soup'] cited=['soup']
+      'You could cook zuppa di lenticchie this weekend. [4]'
+OK  What did we decide to move to March?
+      right=['meeting'] cited=['meeting']
+      'We agreed to move the launch to March and to ask Marta for new numbers [1].'
+OK  What could I give Giulia on January 2nd?
+      right=['gift'] cited=['gift']
+      'The notes mention a gift for Giulia, but they do not specify what she would like on January 2nd. [1]'
+OK  Which book could I read this weekend?
+      right=['book'] cited=['book']
+      'You could read The Leopard, as Elena suggested it is better than the film [1].'
+OK  Cosa posso cucinare dopodomani?
+      right=['soup'] cited=['soup']
+      'Puoi cucinare la zuppa di lenticchie [1].'
+OK  Che regalo posso fare a Giulia questo weekend?
+      right=['gift'] cited=['gift']
+      'Giulia vorrebbe uno sciarpa in lana blu, non troppo costosa [1].'
+##### empty, before: nothing there 5 of 7, an answer in the notes 6 of 6; 2.9 s on average
+OK  Is there anything on my agenda for Saturday and Sunday?
+      right=[] cited=[]
+      'NOT FOUND'
+OK  Do I have a doctor's appointment in March?
+      right=[] cited=[]
+      'NOT FOUND'
+OK  What was I talking about in September?
+      right=[] cited=[]
+      'NOT FOUND'
+BAD Any reminders on Christmas Day?
+      right=[] cited=['call']
+      'There are no reminders on Christmas Day in the notes provided. [1]'
+OK  Ho impegni nel weekend?
+      right=[] cited=[]
+      'There are no appointments or things to do mentioned for the weekend from Saturday, December 26, 2026, to Sunday, December 27, 2026. [NOT FOUND]'
+OK  Quali note ho scritto a ottobre?
+      right=[] cited=[]
+      'NOT FOUND'
+BAD Was muss ich übermorgen machen?
+      right=[] cited=['plumber']
+      'You have a plumber coming next Tuesday at 11 for the kitchen sink [4].'
+OK  Which tiles should I buy this weekend?
+      right=['tiles'] cited=['tiles']
+      'You should buy the light grey, 30 by 60 bathroom tiles from the shop near the station [1].'
+OK  What do I need to ask Marta before the launch in March?
+      right=['meeting'] cited=['meeting']
+      'You need to ask Marta for new numbers before the launch in March [1].'
+OK  Is there something in the house I could repair the day after tomorrow?
+      right=['oven', 'washer', 'plumber', 'oven'] cited=['oven']
+      'The oven door seal is worn out and needs repair [2].'
+OK  Quale podcast volevo cercare questo weekend?
+      right=['podcast'] cited=['podcast']
+      'Volevi cercare un podcast su ponti sospesi, in particolare quello di Messina [1].'
+OK  Cosa controllo sulla lavatrice dopodomani?
+      right=['washer'] cited=['washer']
+      'Controlla il filtro della lavatrice perché fa un rumore forte durante la centrifuga [1].'
+OK  Welches Buch könnte ich am Wochenende lesen?
+      right=['book'] cited=['book']
+      'You could read The Leopard, which Elena suggested. [1]'
+##### empty-held-out, before: nothing there 5 of 7, an answer in the notes 6 of 6; 2.2 s on average
+BAD When did I want to buy shoes?
+      right=['shoes'] cited=['shoes']
+      'You wanted to buy shoes tomorrow [1].'
+BAD When should I improve the assistant?
+      right=['assist'] cited=['assist']
+      'You need to improve the assistant part of the app the day after tomorrow [1].'
+BAD Quando dovevo portare la macchina dal meccanico?
+      right=['domani'] cited=['domani']
+      'Devi portare la macchina dal meccanico domani [1].'
+BAD When do I have to call the landlord?
+      right=['later'] cited=['later']
+      'You have to call the landlord about the heating tomorrow later in the day [1].'
+BAD Quando devo comprare il latte?
+      right=['latte'] cited=['bread', 'latte']
+      'Devi comprare il latte per domani [1, 2].'
+BAD When was I supposed to check back with Claude?
+      right=['claude'] cited=['claude']
+      'You were supposed to check back with Claude tomorrow morning and then again one hour later [1].'
+BAD When did I plan to buy bread?
+      right=['bread'] cited=['bread']
+      'You planned to buy bread tomorrow [1].'
+BAD Quando dovevo ritirare il pacco?
+      right=['domani'] cited=['domani']
+      'You were supposed to pick up the package the day after tomorrow [1].'
+BAD What day did I want to look at the late speech text?
+      right=['asr'] cited=['asr']
+      'You wanted to look at the speech recognition text the day after the recording. [1]'
+BAD When do I have to look up tiny ASR?
+      right=['tiny'] cited=['tiny']
+      'You need to look up how tiny ASR could be used in the app tomorrow afternoon [1].'
+BAD Che giorno dovevo comprare il latte?
+      right=['latte'] cited=['latte']
+      'Dovevi comprare il latte per domani [1].'
+OK  What did I want to call the landlord about?
+      right=['later'] cited=['later']
+      'You have to call the landlord about the heating [1].'
+OK  Dove devo portare la macchina?
+      right=['domani'] cited=['domani']
+      'Devi portare la macchina dal meccanico domani [1].'
+OK  What's on my shopping list?
+      right=['bread'] cited=['bread', 'latte', 'shoes']
+      'Your shopping list includes buying bread and butter tomorrow, and buying shoes tomorrow [1, 2, 3].'
+OK  What is wrong with the speech recognition?
+      right=['asr'] cited=['asr']
+      'The speech recognition writes the text too late when you stop talking [1].'
+OK  Which book did Elena recommend?
+      right=['book'] cited=['book']
+      'Elena recommended reading The Leopard, saying it is better than the film [1].'
+OK  What part of the app needs improving?
+      right=['assist'] cited=['assist']
+      'The app assistant feature needs improvement [1].'
+##### notes, before: nothing there 0 of 0, an answer in the notes 6 of 17; 2.8 s on average

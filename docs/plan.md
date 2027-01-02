@@ -103,7 +103,9 @@ Then the things that need a design first:
      they aren't listed; an appointment only mentioned in a note, with no reminder, is found by
      the search alone. From LjL's phone log (24 December):
      - ~~When nothing is due or written in the range, the ordinary question that follows answers
-       about other days~~: the model is told that the range is empty (built, to try on the phone).
+       about other days~~: the model is told that the range is empty. Not enough with old notes that say
+       "tomorrow" (LjL's log, 29 December): it's now asked first whether that's all the question
+       asks, and notes naming other days are left out (built 2027-01-01, to try on the phone).
      - ~~Of many reminders in a past range, the 10 nearest to now all fall on its last day~~:
        kept as it is (LjL, 24 December): the closest in time is the safe choice, above all for
        what's to come, and the card says that there are more.

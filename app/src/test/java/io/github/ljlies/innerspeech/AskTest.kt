@@ -87,10 +87,17 @@ class AskTest {
         val m = Note(2, day, title = "Bread", body = "Flour, butter, salt", category = "Cooking", stage = Stage.DONE)
         val u = AskPrompt.user("quando è il dentista?", listOf(n, m), LocalDate.of(2026, 12, 11), ZoneOffset.UTC)
         assertEquals(
-            "Today: Friday 11 December 2026\n\nNotes:\n[1] Wednesday 9 December 2026: Dentista\nMartedì prossimo alle 10\n\n" +
+            "Today: Friday 11 December 2026\n\nNotes:\n[1] Wednesday 9 December 2026: Dentista\nMartedì prossimo alle 10 (Tuesday 15 December 2026)\n\n" +
                 "[2] Wednesday 9 December 2026 · Cooking: Bread\nFlour, butter, salt\n\nQuestion: quando è il dentista?",
             u,
         )
+    }
+
+    @Test
+    fun onlyAClearYesSkipsTheNotes() {
+        assertTrue(AskPrompt.saidYes("YES"))
+        assertTrue(AskPrompt.saidYes(" Yes.\n"))
+        for (other in listOf("NO", "", "TO-DO", "The answer is yes")) assertFalse(AskPrompt.saidYes(other))
     }
 
     @Test

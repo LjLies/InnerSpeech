@@ -50,7 +50,19 @@ class SeenTest {
     @Test
     fun thePromptsAreTheOnesTried() {
         val tried = javaClass.getResource("/seen-tested-prompt.txt")!!.readText().trim()
-        assertEquals(tried, listOf(SeenPrompt.IS_IT, SeenPrompt.WHAT, SeenPrompt.ANSWER).joinToString("\n\n"))
+        assertEquals(tried, listOf(SeenPrompt.IS_IT, SeenPrompt.WHAT, SeenPrompt.ANSWER, SeenPrompt.WHAT_PICTURE, SeenPrompt.ANSWER_PICTURE).joinToString("\n\n"))
+    }
+
+    @Test
+    fun aPictureIsAskedAboutAsOne() {
+        val photo = Glimpse(page.picture, camera = true).seen(Glimpse.Pointed())
+        assertEquals(SeenPrompt.ANSWER_PICTURE, SeenPrompt.answerSystem(photo))
+        assertEquals(SeenPrompt.WHAT_PICTURE, SeenPrompt.whatSystem(photo))
+        assertEquals("Now. They are looking at the picture.\n\nThe question: What is it?", SeenPrompt.question(photo, " What is it? ", "Now"))
+        assertEquals("Their words: Ask Marco about this", SeenPrompt.what(photo, "Ask Marco about this"))
+        val text = page.seen(Glimpse.Pointed(setOf(0)))
+        assertEquals(SeenPrompt.ANSWER, SeenPrompt.answerSystem(text))
+        assertEquals(SeenPrompt.WHAT, SeenPrompt.whatSystem(text))
     }
 
     @Test

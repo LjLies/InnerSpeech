@@ -127,7 +127,7 @@ object Asker {
                     val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH))
                     _state.value = State.Answering(question, "")
                     val out = lock.withLock {
-                        Seeing.ask(app, seen, picture, SeenPrompt.ANSWER, SeenPrompt.question(seen, question, now)) { _state.value = State.Answering(question, it) }
+                        Seeing.ask(app, seen, picture, SeenPrompt.answerSystem(seen), SeenPrompt.question(seen, question, now)) { _state.value = State.Answering(question, it) }
                     }
                     _state.value = State.Answered(question, out.trim(), emptyList(), seen = true)
                     if (Speaker.wanted(app, byVoice = true)) Speaker.speak(app, out.trim())

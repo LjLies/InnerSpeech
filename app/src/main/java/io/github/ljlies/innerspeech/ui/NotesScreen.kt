@@ -590,6 +590,8 @@ fun AnswerCard(
     state: Asker.State?, notes: List<Note>, onAsk: () -> Unit, onOpen: (Long) -> Unit,
     /** Whether the card shows that Gemma is reading; not where the search box has its spinner. */
     showProgress: Boolean = true,
+    /** What it says it is reading. */
+    progress: Int = R.string.ask_thinking,
 ) {
     SoftCard(container = MaterialTheme.colorScheme.primaryContainer) {
         val on = MaterialTheme.colorScheme.onPrimaryContainer
@@ -603,13 +605,13 @@ fun AnswerCard(
                 if (showProgress) Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.ask_thinking), style = MaterialTheme.typography.labelLarge, color = on)
+                    Text(stringResource(progress), style = MaterialTheme.typography.labelLarge, color = on)
                 }
                 val text = (state as? Asker.State.Answering)?.text.orEmpty()
                 if (text.isNotBlank()) {
                     Text(text, style = MaterialTheme.typography.bodyLarge, color = on)
                 } else if (!showProgress) {
-                    CompositionLocalProvider(LocalContentColor provides on) { PendingLines(2, stringResource(R.string.ask_thinking)) }
+                    CompositionLocalProvider(LocalContentColor provides on) { PendingLines(2, stringResource(progress)) }
                 }
             }
             is Asker.State.Answered -> {

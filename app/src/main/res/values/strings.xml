@@ -526,6 +526,8 @@
     <string name="look_ask_screen">It was about the screen</string>
     <string name="look_ask_photo">It was about the photo</string>
     <string name="look_caution">From what was shown; the assistant can misread it.</string>
+    <string name="look_thinking_screen">Looking at the screen…</string>
+    <string name="look_thinking_photo">Looking at the photo…</string>
     <string name="look_from">You were looking at this</string>
     <string name="look_open">Open the page</string>
     <string name="look_remove">Remove it from the note</string>

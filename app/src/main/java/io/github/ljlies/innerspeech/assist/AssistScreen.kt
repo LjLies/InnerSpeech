@@ -112,9 +112,14 @@ fun AssistScreen(
     var ended by remember { mutableStateOf(Kind.UNSURE) }
     var listened by remember { mutableStateOf(false) }
 
+    var spokeAt by remember { mutableLongStateOf(0L) }
     LaunchedEffect(rec.text) {
-        if (rec.phase == RecordingState.Phase.RECORDING) {
-            detected = RequestDetector.next(detected, rec.text, SystemClock.elapsedRealtime() - rec.startedAt)
+        if (rec.phase == RecordingState.Phase.RECORDING && rec.text.isNotBlank()) {
+            val now = SystemClock.elapsedRealtime()
+            if (spokeAt == 0L) spokeAt = now
+            // From the first words, and not at all with something to look at: finding what to ask about, or
+            // taking the photo, takes long without the words being a note (LjL's first test, 2 January 2027)
+            detected = RequestDetector.next(detected, rec.text, if (glimpse != null || away) 0 else now - spokeAt)
         }
     }
     // The model starts loading as soon as it looks like a question, so the answer comes sooner. Once
@@ -309,7 +314,8 @@ private fun RequestView(
                         Text(stringResource(R.string.assist_unlock), style = MaterialTheme.typography.bodyLarge)
                         Button(onClick = { unlock({ unlocked = true }, { unlocked = false }) }) { Text(stringResource(R.string.assist_unlock_button)) }
                     }
-                    asQuestion && fromSeen != false -> AnswerCard(askState?.takeIf { it.question == request.text }, notes, onAsk = {}, onOpen = onOpenNote)
+                    asQuestion && fromSeen != false -> AnswerCard(askState?.takeIf { it.question == request.text }, notes, onAsk = {}, onOpen = onOpenNote,
+                        progress = if (glimpse?.camera == true) R.string.look_thinking_photo else R.string.look_thinking_screen)
                     !searched -> CircularProgressIndicator()
                     asQuestion -> AnswerCard(askState?.takeIf { it.question == request.text }, notes, onAsk = {}, onOpen = onOpenNote)
                     else -> {

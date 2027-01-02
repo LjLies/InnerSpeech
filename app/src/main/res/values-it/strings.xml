@@ -537,6 +537,8 @@
     <string name="look_ask_screen">Riguardava lo schermo</string>
     <string name="look_ask_photo">Riguardava la foto</string>
     <string name="look_caution">Da quello che si vedeva; l’assistente può leggere male.</string>
+    <string name="look_thinking_screen">Guardo lo schermo…</string>
+    <string name="look_thinking_photo">Guardo la foto…</string>
     <string name="look_from">Stavi guardando questo</string>
     <string name="look_open">Apri la pagina</string>
     <string name="look_remove">Toglilo dalla nota</string>

@@ -38,12 +38,12 @@ adb shell dumpsys media.camera | grep -iE "active camera|Client package|Device.*
 tap Done; sleep 5; shot done
 adb shell dumpsys media.camera | grep -iE "active camera|Client package" | head -5
 adb shell input keyevent KEYCODE_ASSIST; sleep 5; tap Photo; sleep 6; shot live2
-tap "What the camera sees"; sleep 2; shot frozen
+tap "What the camera sees"; shot taking; sleep 4; shot frozen
 adb shell input swipe 400 500 700 900 600; sleep 1; shot frozen-circled
 tap Photo; sleep 5; tap Note; sleep 1; shot live-question
 tap Done; sleep 5; shot question-done
 tap Close; sleep 2
 adb shell am start -W -n $P/io.github.ljlies.innerspeech.MainActivity; sleep 5; shot app
 adb logcat -d > $O/logcat.txt
-grep -E "AssistSession|AssistScreen|FATAL|AndroidRuntime|CameraX|Seeing" $O/logcat.txt | grep -v ' D ' | head -60
+grep -E "AssistSession|AssistScreen|LiveCamera|OutOfMemory|FATAL|AndroidRuntime|CameraX|Seeing" $O/logcat.txt | grep -v ' D ' | head -60
 exit 0

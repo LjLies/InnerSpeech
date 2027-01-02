@@ -95,6 +95,7 @@ fun RecordScreen(
     autoDoneMs: Long? = null,
     busyAt: Long = 0,
     stage: (@Composable (Modifier) -> Unit)? = null,
+    stageHint: Int = R.string.look_hint,
 ) {
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     // When the voice was last heard, and the engine last wrote something: for Done's glow
@@ -197,7 +198,7 @@ fun RecordScreen(
                     val hint = when {
                         state.text.isNotBlank() -> null
                         !state.transcribing && recording -> stringResource(R.string.record_audio_only)
-                        recording -> stringResource(if (stage == null) R.string.record_hint else R.string.look_hint)
+                        recording -> stringResource(if (stage == null) R.string.record_hint else stageHint)
                         else -> stringResource(R.string.record_finishing_hint)
                     }
                     Text(

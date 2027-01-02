@@ -82,10 +82,12 @@ class NoteModel private constructor(
         maxTokens: Int = Int.MAX_VALUE,
         /** A picture (JPEG) that goes before [prompt]; only if the model [sees]. */
         picture: ByteArray? = null,
+        /** How finely [picture] is read: [PICTURE_TOKENS] or [PICTURE_TOKENS_QUICK]. */
+        detail: Int = PICTURE_TOKENS,
         onText: (String) -> Unit = {},
     ): String = (
         if (picture == null) answer(system, prompt, kind, logged, maxTokens, onText)
-        else withContext(Dispatchers.IO) { generateFresh(system, prompt, kind, logged, maxTokens, onText, picture) }
+        else withContext(Dispatchers.IO) { generateFresh(system, prompt, kind, logged, maxTokens, onText, picture, detail) }
     ).also { text ->
         // A picture can't be sent again to compare
         if (picture != null) return@also
@@ -213,12 +215,13 @@ class NoteModel private constructor(
 
     private suspend fun generateFresh(
         system: String, prompt: String, kind: Timings.Kind, logged: String, maxTokens: Int, onText: (String) -> Unit, picture: ByteArray? = null,
+        detail: Int = PICTURE_TOKENS,
     ): String {
         check(picture == null || sees) { "The model was loaded without the part that reads pictures" }
         val startedAt = System.currentTimeMillis()
         var firstAt: Long? = null
-        // Read when the conversation is made, and only there
-        ExperimentalFlags.visualTokenBudget = if (picture == null) null else PICTURE_TOKENS
+        // Read when the conversation is made; no more than the engine was made for ([load])
+        ExperimentalFlags.visualTokenBudget = if (picture == null) null else detail
         val conversation = engine.createConversation(
             ConversationConfig(
                 systemInstruction = Contents.of(system),
@@ -277,7 +280,10 @@ class NoteModel private constructor(
          * How finely a picture is read: enough for the small print of a phone's screen, in half the
          * time of the next step up (docs/research.md §9).
          */
-        private const val PICTURE_TOKENS = 280
+        const val PICTURE_TOKENS = 280
+
+        /** Half of it, in half the time: small print may be misread, unless it was pointed at. */
+        const val PICTURE_TOKENS_QUICK = 140
         private const val MAX_OUTPUT_TOKENS = 1024
 
         /** About [MAX_OUTPUT_TOKENS] tokens: sessions have no output limit of their own. */
@@ -325,6 +331,8 @@ class NoteModel private constructor(
                 val cache = if (ynnpack) Model.NO_CACHE else model.cacheSetting(context, onGpu)
                 val before = model.cacheWritten(context)
                 if (cache == Model.NO_CACHE && !ynnpack) tellNoCacheRoom(context, model)
+                // Read here too, as the most a picture may ever have: what the last picture had would stay the limit
+                ExperimentalFlags.visualTokenBudget = if (sees) PICTURE_TOKENS else null
                 val engine = Engine(
                     EngineConfig(modelPath = path, backend = if (onGpu) Backend.GPU() else Backend.CPU(), maxNumTokens = MAX_TOKENS, cacheDir = cache,
                         // Pictures always on the CPU, which is where it was tried

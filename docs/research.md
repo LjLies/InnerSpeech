@@ -2127,7 +2127,19 @@ right. 560 printed nothing. Loading the model with vision adds about 35 MB, the 
 0.7 GB, which stay. So the app uses 280 tokens, loads vision only when there is a picture
 and no text, and unloads it right after. On a OnePlus 8T (CPU, YNNPACK, 2 January 2027) the first words about a picture came after
 13.8 and 14.2 s with Android reporting no heat at all, and 16.2 s with severe heat; loading with vision took 0.8–2.4 s. So it is
-slow there also when cool, and heat adds a little. At 140 tokens it would probably take half as long, and misread small text.
+slow there also when cool, and heat adds a little. At 140 tokens: 6.7–8.2 s in seven questions.
+`ExperimentalFlags.visualTokenBudget` is read twice: for a conversation, and when the engine is made, as the most any picture may have. Left at 140
+from the last question, it made the next engine refuse 280. An engine made for 280 reads at 140 too.
+
+**Detail and the part pointed at (2 January 2027).** A picture is scaled, up or down, to fill the tokens it may have (48×48 pixels each), so the
+time depends on their number and not on the picture's size. Two questions about small print in a scanned letter of 977×1280 pixels, on a
+computer, about the whole page and about the part with the answer cut out of it:
+
+| Tokens | First words | Whole page right | Cut out right |
+| --- | --- | --- | --- |
+| 280 | 2.6–3.0 s | 2 of 2 | 2 of 2 |
+| 140 | 1.2–1.3 s | 1 of 2 | 2 of 2 |
+| 70 | 0.9 s | 0 of 2 | 2 of 2 |
 
 **What Gemma is asked** (`SeenPrompt`), and how often it was right:
 

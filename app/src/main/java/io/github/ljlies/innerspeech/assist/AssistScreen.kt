@@ -3,6 +3,18 @@
 
 package io.github.ljlies.innerspeech.assist
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.material3.FilledTonalButton
+import kotlinx.coroutines.CancellationException
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.Image
+import android.widget.Toast
 import android.os.SystemClock
 import android.util.Log
 import androidx.activity.compose.BackHandler
@@ -24,8 +36,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -73,6 +83,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** To bring the camera to something, if the question was asked before opening it. */
+private const val AIM_MS = 2000L
+
 /** A request ends by itself once the words have stopped this long. */
 private const val REQUEST_END_MS = 1500L
 
@@ -93,9 +106,11 @@ fun AssistScreen(
     onOpenNote: (Long) -> Unit,
     onSaved: () -> Unit,
     onClose: () -> Unit,
-    /** Opens the camera; null while the phone is locked. */
-    onCamera: (() -> Unit)? = null,
-    /** The camera is open: a request mustn't end meanwhile. */
+    /** Looks through the camera, or no longer; null if it can't. */
+    onCamera: ((Boolean) -> Unit)? = null,
+    /** Looking through the camera: the picture is taken by itself when the words end. */
+    live: Boolean = false,
+    /** Something is in front of the assistant: a request mustn't end meanwhile. */
     away: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -113,20 +128,40 @@ fun AssistScreen(
     var listened by remember { mutableStateOf(false) }
 
     var spokeAt by remember { mutableLongStateOf(0L) }
+    var wordsAt by remember { mutableLongStateOf(0L) }
+    val camera = remember { LiveCamera() }
+    val owner = LocalLifecycleOwner.current
+    var taking by remember { mutableStateOf(false) }
+    val stillLive by rememberUpdatedState(live && rec.phase == RecordingState.Phase.RECORDING)
+    LaunchedEffect(live) {
+        if (!live) return@LaunchedEffect
+        // Words said before opening it: time to bring it to what they mean
+        pointedAt = SystemClock.elapsedRealtime() + if (rec.text.isBlank()) 0 else AIM_MS
+        try {
+            camera.run(context, owner)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("AssistScreen", "No camera", e)
+            Toast.makeText(context, R.string.look_no_camera, Toast.LENGTH_SHORT).show()
+            onCamera?.invoke(false)
+        }
+    }
     LaunchedEffect(rec.text) {
         if (rec.phase == RecordingState.Phase.RECORDING && rec.text.isNotBlank()) {
             val now = SystemClock.elapsedRealtime()
             if (spokeAt == 0L) spokeAt = now
+            wordsAt = now
             // From the first words, and not at all with something to look at: finding what to ask about, or
             // taking the photo, takes long without the words being a note (LjL's first test, 2 January 2027)
-            detected = RequestDetector.next(detected, rec.text, if (glimpse != null || away) 0 else now - spokeAt)
+            detected = RequestDetector.next(detected, rec.text, if (glimpse != null || live || away) 0 else now - spokeAt)
         }
     }
     // The model starts loading as soon as it looks like a question, so the answer comes sooner. Once
     // it looks like a note, it also reads what a note needs, which a question would only wait for
     LaunchedEffect(kind) {
         if (kind.isRequest) Warmup.stop()
-        if (kind == Kind.QUESTION) LoadedModel.warm(context)
+        if (kind == Kind.QUESTION) LoadedModel.warm(context, seeing = live || glimpse?.camera == true)
         if (kind == Kind.NOTE && rec.phase == RecordingState.Phase.RECORDING) Warmup.start(context)
     }
     LaunchedEffect(rec.phase) { if (rec.phase != RecordingState.Phase.IDLE) listened = true }
@@ -147,11 +182,16 @@ fun AssistScreen(
     val done: () -> Unit = {
         val now = chosen ?: detected
         ended = now
-        val looking = glimpse
+        val looking = if (!live) glimpse else {
+            val shot = camera.picture(wordsAt)?.let { Glimpse(it, camera = true) }
+            Look.set(shot)
+            onCamera?.invoke(false)
+            shot
+        }
+        val at = if (looking === glimpse) pointed else Glimpse.Pointed()
         if (now.isRequest) RecordingService.request(context)
         else if (looking == null) RecordingService.stop(context)
         else {
-            val at = pointed
             val note = rec.noteId
             scope.launch {
                 // Before the recording ends: the note is written from both
@@ -172,9 +212,9 @@ fun AssistScreen(
                 onDiscard = { RecordingService.discard(context) },
                 top = {
                     AssistChips(
-                        kind, compact = glimpse?.picture != null, whole = pointed.whole,
-                        onWhole = if (glimpse?.picture == null || glimpse?.camera == true) null else ({ pointed = Glimpse.Pointed(whole = !pointed.whole) }),
-                        onCamera = onCamera,
+                        kind, compact = live || glimpse?.picture != null, whole = pointed.whole,
+                        onWhole = if (live || glimpse?.picture == null || glimpse?.camera == true) null else ({ pointed = Glimpse.Pointed(whole = !pointed.whole) }),
+                        live = live, onCamera = onCamera?.let { { it(!live) } },
                     ) {
                         chosen = if (kind.isRequest) {
                             Kind.NOTE
@@ -184,9 +224,29 @@ fun AssistScreen(
                     }
                 },
                 // Touching something is still asking: the end is counted from the last touch
-                autoDoneMs = if (kind.isRequest && !away) REQUEST_END_MS else null,
+                autoDoneMs = if (kind.isRequest && !away && !taking) REQUEST_END_MS else null,
                 busyAt = pointedAt,
-                stage = glimpse?.takeIf { it.picture != null }?.let { g ->
+                stageHint = if (live) R.string.look_hint_live else R.string.look_hint,
+                stage = if (live) { modifier ->
+                    LiveStage(
+                        camera,
+                        taking = taking,
+                        onFreeze = {
+                            taking = true
+                            pointedAt = SystemClock.elapsedRealtime()
+                            scope.launch {
+                                val photo = try { camera.photo() } finally { taking = false }
+                                // Unless the words ended meanwhile, with a picture of their own
+                                if (photo != null && stillLive) {
+                                    Look.set(Glimpse(photo, camera = true))
+                                    pointedAt = SystemClock.elapsedRealtime()
+                                    onCamera?.invoke(false)
+                                }
+                            }
+                        },
+                        modifier,
+                    )
+                } else glimpse?.takeIf { it.picture != null }?.let { g ->
                     { modifier ->
                         LookStage(g, pointed, { pointed = it; pointedAt = SystemClock.elapsedRealtime() }, modifier)
                     }
@@ -205,14 +265,14 @@ fun AssistScreen(
 /** Under what is being looked at: what the words look like so far, the whole screen, the camera. */
 @Composable
 internal fun AssistChips(
-    kind: Kind, compact: Boolean, whole: Boolean, onWhole: (() -> Unit)?, onCamera: (() -> Unit)?, onKind: () -> Unit,
+    kind: Kind, compact: Boolean, whole: Boolean, onWhole: (() -> Unit)?, live: Boolean, onCamera: (() -> Unit)?, onKind: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         KindChip(kind, hint = !compact, onClick = onKind)
         if (onWhole != null) FilterChip(selected = whole, onClick = onWhole, label = { Text(stringResource(R.string.look_whole)) })
-        if (onCamera != null) AssistChip(
-            onClick = onCamera, label = { Text(stringResource(R.string.look_camera)) },
-            leadingIcon = { Icon(Icons.Filled.PhotoCamera, contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) },
+        if (onCamera != null) FilterChip(
+            selected = live, onClick = onCamera, label = { Text(stringResource(R.string.look_camera)) },
+            leadingIcon = { Icon(Icons.Filled.PhotoCamera, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
         )
     }
 }
@@ -265,6 +325,8 @@ private fun RequestView(
     var searched by remember { mutableStateOf(false) }
     // From what is on the screen or the photo, or from the notes; null: the model is finding out
     var fromSeen by remember { mutableStateOf<Boolean?>(if (glimpse == null || !asQuestion) false else if (pointed.any || glimpse.camera) true else null) }
+    // A photo is first read quickly, then closely if asked to
+    var closer by remember { mutableStateOf(false) }
     val askState by Asker.state.collectAsState()
     LaunchedEffect(request) { unlock({ unlocked = true }, { unlocked = false }) }
     val found = remember(results, notes) {
@@ -276,11 +338,11 @@ private fun RequestView(
     } else {
         pluralStringResource(R.plurals.assist_found_spoken, found.size, found.size, found.take(SPOKEN_TITLES).joinToString(", ") { it.displayTitle })
     }
-    LaunchedEffect(unlocked, fromSeen) {
+    LaunchedEffect(unlocked, fromSeen, closer) {
         if (unlocked != true || request.text.isBlank()) return@LaunchedEffect
         if (fromSeen != false && glimpse != null) {
             val picture = withContext(Dispatchers.Default) { glimpse.jpeg(pointed) }
-            Asker.askSeen(context, request.text, glimpse.seen(pointed), picture, sure = fromSeen == true) { fromSeen = false }
+            Asker.askSeen(context, request.text, glimpse.seen(pointed), picture, sure = fromSeen == true, closer = closer) { fromSeen = false }
             return@LaunchedEffect
         }
         val query = if (kind == Kind.SEARCH) RequestDetector.query(request.text) else request.text
@@ -308,6 +370,12 @@ private fun RequestView(
                     request.text.ifBlank { stringResource(R.string.assist_nothing_heard) },
                     style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary,
                 )
+                // The picture was taken by itself: whether it's the right one shows at once
+                val photo = glimpse?.takeIf { it.camera }?.picture
+                if (photo != null) Image(
+                    remember(photo) { photo.asImageBitmap() }, contentDescription = stringResource(R.string.look_photo),
+                    contentScale = ContentScale.Fit, modifier = Modifier.heightIn(max = 220.dp).clip(RoundedCornerShape(16.dp)),
+                )
                 when {
                     request.text.isBlank() -> Unit
                     unlocked == false -> {
@@ -328,6 +396,10 @@ private fun RequestView(
                             Text(formatWhen(n.created), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
+                }
+                val answered = askState as? Asker.State.Answered
+                if (glimpse?.camera == true && fromSeen == true && !closer && answered?.seen == true && answered.question == request.text) {
+                    FilledTonalButton(onClick = { Speaker.stop(); closer = true }) { Text(stringResource(R.string.look_closer)) }
                 }
                 // The model's guess, or the finger's, may be wrong: the other place to look is one tap away
                 if (asQuestion && glimpse != null && unlocked == true && request.text.isNotBlank()) TextButton(

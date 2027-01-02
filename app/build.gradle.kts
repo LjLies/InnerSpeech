@@ -44,6 +44,7 @@ val appLanguages = listOf("en") + file("src/main/res").listFiles().orEmpty()
 
 /** LiteRT-LM, the language model runtime: a new version calls for a new CPU/GPU speed test. */
 val litertlm = "0.21.0"
+val camerax = "1.7.0"
 
 android {
     namespace = "io.github.ljlies.innerspeech"
@@ -159,6 +160,10 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
+    // The camera in the assistant (Apache-2.0, no Play services)
+    implementation("androidx.camera:camera-camera2:$camerax")
+    implementation("androidx.camera:camera-lifecycle:$camerax")
+    implementation("androidx.camera:camera-compose:$camerax")
     // On-device language model runtime (Google AI Edge LiteRT-LM, Apache-2.0); see docs/research.md
     // LiteRT up to 2.4 pulled in Google Play's model delivery, which is non-free: check a new
     // version's dependencies for it

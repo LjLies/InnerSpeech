@@ -110,8 +110,9 @@ object Asker {
     /**
      * Answers a question about what the speaker is looking at ([seen], with its [picture]). If [sure] is
      * false, the model first tells whether it is about that at all, and if not [otherwise] is called.
+     * A photo is read [closer] only if asked to: it takes twice as long.
      */
-    fun askSeen(context: Context, question: String, seen: Seen, picture: ByteArray?, sure: Boolean, otherwise: () -> Unit) {
+    fun askSeen(context: Context, question: String, seen: Seen, picture: ByteArray?, sure: Boolean, closer: Boolean = false, otherwise: () -> Unit) {
         val app = context.applicationContext
         job?.cancel()
         Speaker.stop()
@@ -125,9 +126,10 @@ object Asker {
                         return@about
                     }
                     val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH))
+                    val detail = if (seen.camera && !closer) NoteModel.PICTURE_TOKENS_QUICK else NoteModel.PICTURE_TOKENS
                     _state.value = State.Answering(question, "")
                     val out = lock.withLock {
-                        Seeing.ask(app, seen, picture, SeenPrompt.answerSystem(seen), SeenPrompt.question(seen, question, now)) { _state.value = State.Answering(question, it) }
+                        Seeing.ask(app, seen, picture, SeenPrompt.answerSystem(seen), SeenPrompt.question(seen, question, now), detail) { _state.value = State.Answering(question, it) }
                     }
                     _state.value = State.Answered(question, out.trim(), emptyList(), seen = true)
                     if (Speaker.wanted(app, byVoice = true)) Speaker.speak(app, out.trim())

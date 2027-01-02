@@ -4,8 +4,10 @@
 package io.github.ljlies.innerspeech.work
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.util.Log
 import io.github.ljlies.innerspeech.ai.LoadedModel
+import io.github.ljlies.innerspeech.ai.NoteModel
 import io.github.ljlies.innerspeech.ai.SeenPrompt
 import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.data.Note
@@ -57,11 +59,18 @@ object Seeing {
     }
 
     /** Sends [prompt] with the text seen, or with the picture if there is no text. */
-    suspend fun ask(context: Context, seen: Seen, picture: ByteArray?, system: String, prompt: String, onText: (String) -> Unit = {}): String {
+    suspend fun ask(context: Context, seen: Seen, picture: ByteArray?, system: String, prompt: String, detail: Int = NoteModel.PICTURE_TOKENS, onText: (String) -> Unit = {}): String {
         val needed = picture.takeIf { seen.text.isBlank() }
         return LoadedModel.use(context, seeing = needed != null) { m ->
-            m.generate(system, prompt, Timings.Kind.SEEN, picture = needed, onText = onText)
+            val logged = if (needed == null) prompt else "$prompt\n(picture: ${size(needed)}, $detail tokens)"
+            m.generate(system, prompt, Timings.Kind.SEEN, logged = logged, picture = needed, detail = detail, onText = onText)
         }
+    }
+
+    private fun size(jpeg: ByteArray): String {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, o)
+        return "${o.outWidth}×${o.outHeight}"
     }
 
     private const val SHORT = 120

@@ -615,7 +615,7 @@ answers a request aloud. Off until the user turns it on in Settings. The steps a
 
 Called over another app, the assistant shows the screen as it was, a little smaller, above the words.
 While speaking, the user touches what they mean by "this", or draws round it. What is pointed at stays
-bright and the rest dims. A photo taken from there works the same way for things that aren't on the
+bright and the rest dims. Through the camera it works the same way for things that aren't on the
 phone. What was checked is in research.md §9.
 
 - **Why pointing.** Telling from words alone whether they are about the screen fails about once in seven,
@@ -634,8 +634,8 @@ phone. What was checked is in research.md §9.
   chooses between the screen and the notes. A button under the answer looks in the other place.
   The silence that ends a question counts from the last touch.
 - **Privacy.** Android gives the screen only when the assistant is called, never from the lock screen or
-  from apps that forbid screenshots. Password fields are skipped. It stays in memory, and is saved only with a note. The camera is
-  the phone's own camera app, so no permission is needed.
+  from apps that forbid screenshots. Password fields are skipped. It stays in memory, and is saved only with a note. So is what the
+  camera sees: the pictures not chosen are dropped.
 - **The way in** is a `VoiceInteractionService` (`AssistService`) from Android 12, which only collects
   the screen and opens `AssistActivity`. Older versions open the activity directly, without the screen.
 
@@ -656,6 +656,24 @@ one, the assistant.
 - **It's left out of the note**, also when the recording is transcribed again: text that ends with the phrase
   loses it, however the recording was ended. The recording keeps it.
 - It needs an engine that writes while one speaks; with the others there's nothing to go by.
+
+### Through the camera (2027-01-02)
+
+The first version opened the phone's camera app: tap Photo, take the picture, confirm it, and only then ask. LjL found
+that more trouble than it was worth, next to how the screen works. Now Photo shows what the camera sees in the assistant itself, and
+the picture is taken by itself when the words end.
+
+- **From while the last words were said** (`Frames`), not from when the recording ends, a second and a half of
+  silence later: by then the phone may have been lowered. Of those two and a half seconds, the sharpest picture. If Done is
+  pressed long after the words, the camera was brought to the thing afterwards, and the picture is from just before.
+- **A touch takes a photo**, to point at something in it as on the screen. It is full size, up to 12 megapixels, because only
+  the part pointed at is sent to Gemma: a tenth of the live view's width is 96 pixels, of the photo's 300.
+- **Questions about photos are read at half detail** (140 tokens, not 280), in about half the time. "Look closer" under the answer
+  asks again at full detail, for small print. Notes keep full detail: nobody waits for them. So does a screen without texts.
+- **The answer shows the picture above it**, so a wrong or blurred one is seen at once.
+- **CameraX**, which knows the phones' differences; Apache-2.0, without Play services. The pictures are frames of the
+  live view, 1280×960, since Gemma sees about half a megapixel. The camera runs only while it shows.
+- It needs the camera permission, asked at the first tap on Photo.
 
 ## A hot phone (2027-01-02)
 

@@ -14,6 +14,7 @@ import android.service.voice.VoiceInteractionSessionService
 import android.speech.RecognitionService
 import android.util.Log
 import androidx.annotation.RequiresApi
+import io.github.ljlies.innerspeech.record.RecordingService
 
 /**
  * The assistant as Android 12 and newer call it: the only way to be given what is on the screen
@@ -77,7 +78,7 @@ private class AssistSession(private val service: AssistSessionService) : VoiceIn
         if (opened) return
         opened = true
         main.removeCallbacks(open)
-        Look.set(runCatching { glimpse() }.onFailure { Log.w(TAG, "Couldn't read the screen", it) }.getOrNull())
+        Look.called(runCatching { glimpse() }.onFailure { Log.w(TAG, "Couldn't read the screen", it) }.getOrNull(), RecordingService.state.value)
         service.startActivity(Intent(service, AssistActivity::class.java).setAction(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         state = null
         screenshot = null

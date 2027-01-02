@@ -5,7 +5,6 @@ package io.github.ljlies.innerspeech.assist
 
 import android.Manifest
 import android.app.KeyguardManager
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -17,8 +16,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
-import androidx.lifecycle.lifecycleScope
 import io.github.ljlies.innerspeech.MainActivity
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.ai.Model
@@ -26,9 +23,7 @@ import io.github.ljlies.innerspeech.record.RecordingService
 import io.github.ljlies.innerspeech.record.RecordingState
 import io.github.ljlies.innerspeech.ui.InnerSpeechTheme
 import io.github.ljlies.innerspeech.voice.Speaker
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * The assistant (docs/design.md, "The assistant"): what the system opens when the user calls
@@ -46,27 +41,30 @@ class AssistActivity : AppCompatActivity() {
         if (granted[Manifest.permission.RECORD_AUDIO] == true) RecordingService.start(this, assistant = true) else micRefused.value = true
     }
 
-    /** The camera app is open. */
-    private val away = mutableStateOf(false)
+    /** Android is asking whether the camera may be used: a question mustn't end meanwhile. */
+    private val asking = mutableStateOf(false)
+    private val looking = mutableStateOf(false)
     private val locked = mutableStateOf(false)
 
-    private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
-        lifecycleScope.launch {
-            if (taken) withContext(Dispatchers.IO) { Look.photo(this@AssistActivity) }?.let(Look::set)
-            away.value = false
+    private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        asking.value = false
+        looking.value = granted
+        if (!granted) Toast.makeText(this, R.string.look_camera_refused, Toast.LENGTH_LONG).show()
+    }
+
+    private val cameraAllowed get() = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    /** Looks through the camera, or stops; the listening goes on. */
+    private fun camera(on: Boolean) {
+        if (!on || cameraAllowed) {
+            looking.value = on
+        } else {
+            asking.value = true
+            askCamera.launch(Manifest.permission.CAMERA)
         }
     }
 
-    /** Opens the phone's camera app; the listening goes on, so the words can come before the photo. */
-    private fun camera() {
-        try {
-            away.value = true
-            takePhoto.launch(FileProvider.getUriForFile(this, "$packageName.files", Look.photoFile(this)))
-        } catch (e: ActivityNotFoundException) {
-            away.value = false
-            Toast.makeText(this, R.string.look_no_camera, Toast.LENGTH_SHORT).show()
-        }
-    }
+    private val hasCamera by lazy { packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
 
     override fun onResume() {
         super.onResume()
@@ -96,8 +94,10 @@ class AssistActivity : AppCompatActivity() {
                         finish()
                     },
                     onClose = ::finish,
-                    onCamera = if (locked.value) null else ::camera,
-                    away = away.value,
+                    // Android can't ask over the lock screen
+                    onCamera = if (!hasCamera || locked.value && !cameraAllowed) null else ::camera,
+                    live = looking.value,
+                    away = asking.value,
                 )
             }
         }
@@ -113,6 +113,7 @@ class AssistActivity : AppCompatActivity() {
     private fun listen() {
         if (RecordingService.state.value.phase != RecordingState.Phase.IDLE) return
         if (RecordingService.state.value.request != null) return
+        looking.value = false
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             RecordingService.start(this, assistant = true)
         } else {

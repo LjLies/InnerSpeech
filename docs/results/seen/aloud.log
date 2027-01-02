@@ -1,0 +1,40 @@
+NO [chat] When is my dentist appointment?
+    YES
+NO [chat] The heating makes a strange noise again, call the plumber
+    YES
+NO [product] Ask Paolo if he knows this one
+    NO
+NO [recipe] Too much salt last time, use less stock
+    NO
+NO [article] How long was a day back then?
+    NO
+is_it part 0/2: 28 of 33, 1.7 s each
+NO [concert] The screen of my laptop is cracked, call the repair shop
+    YES
+is_it part 0/2: 6 of 7, 1.2 s each
+NO [recipe] What did I say about the soup for Christmas?
+    YES
+NO [article] Interesting, I want to read this later
+    NO
+NO [error] Note the error code
+    NO
+NO [product] Try this app at the weekend
+    NO
+NO [chat] Who is allergic?
+    NO
+NO [german] Notier dir die Telefonnummer
+    NO
+is_it part 1/2: 27 of 33, 1.7 s each
+is_it part 1/2: 7 of 7, 1.2 s each
+NO [home] Right, so it did come out well in the end, when I went back and read it. But it also put in something I never said, and I don't want it to do that. Let's see whether it does it again now.
+    YES
+NO [home] Make a note of what the weather will be like tomorrow
+    NO
+NO [chat] Right, so it did come out well in the end, when I went back and read it. But it also put in something I never said, and I don't want it to do that. Let's see whether it does it again now.
+    YES
+NO [article] Right, so it did come out well in the end, when I went back and read it. But it also put in something I never said, and I don't want it to do that. Let's see whether it does it again now.
+    YES
+is_it part 0/1: 22 of 26, 1.9 s each
+NO [chat] Keep this for later, I want to show it to my sister
+    NO
+is_it part 0/1: 35 of 36, 1.7 s each

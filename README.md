@@ -51,7 +51,7 @@ readable note you can search for later. Everything runs on the phone.
 7. **As the phone's assistant** (Settings, optional), opened by holding the home or power button
    or swiping from a corner. It takes a note or answers a question from the notes. On Android 12+ it also shows the screen you were on:
    touch or circle what you mean while you say "remind me about this on Thursday", or ask about it.
-   Photo does the same with a picture you take.
+   Photo does the same with what the camera sees: aim, ask, and the picture is taken as you finish speaking.
 
 ## What it needs
 
@@ -71,7 +71,7 @@ readable note you can search for later. Everything runs on the phone.
 
 ## Good to know
 
-- **Permissions:** the microphone, to record; notifications and exact alarms, for reminders, which
+- **Permissions:** the microphone, to record; the camera, if you use Photo in the assistant; notifications and exact alarms, for reminders, which
   are set again after a reboot.
 - **The screen**, if Inner Speech is the phone's assistant: Android shows it to the app only when you call
   the assistant, and not in apps that forbid screenshots. The picture is kept only with a note about it. Android's settings for the assistant app

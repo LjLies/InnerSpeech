@@ -3,6 +3,8 @@
 
 package io.github.ljlies.innerspeech.ui
 
+import androidx.compose.material.icons.filled.Thermostat
+import io.github.ljlies.innerspeech.work.Heat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListScope
 import android.app.Activity
@@ -546,6 +548,17 @@ fun NoteCard(note: Note, work: Work?, todos: Pair<List<Todo>, List<Reminder>> = 
     }
 }
 
+/** That the phone is hot, so what it's doing takes longer; nothing otherwise. */
+@Composable
+fun HeatLine(color: Color, modifier: Modifier = Modifier) {
+    val level by Heat.level.collectAsState()
+    if (level.hot) Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.Thermostat, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.heat_slow), style = MaterialTheme.typography.labelLarge, color = color)
+    }
+}
+
 /** What's happening to the note, if anything. */
 @Composable
 fun StatusLine(note: Note, work: Work?) {
@@ -607,6 +620,7 @@ fun AnswerCard(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(progress), style = MaterialTheme.typography.labelLarge, color = on)
                 }
+                HeatLine(on)
                 val text = (state as? Asker.State.Answering)?.text.orEmpty()
                 if (text.isNotBlank()) {
                     Text(text, style = MaterialTheme.typography.bodyLarge, color = on)

@@ -556,4 +556,6 @@
     <string name="settings_end_phrase">Frase che chiude una nota</string>
     <string name="settings_end_phrase_none">Nessuna</string>
     <string name="settings_end_phrase_desc">Dilla per ultima e smetti di parlare: dopo due secondi Fatto si preme da solo, e la frase non finisce nella nota. Se continui a parlare non succede niente. Separane più di una con virgole; lascia vuoto per disattivare. Serve un motore vocale che scriva mentre parli.</string>
+
+    <string name="heat_slow">Il telefono è caldo: può volerci di più</string>
 </resources>

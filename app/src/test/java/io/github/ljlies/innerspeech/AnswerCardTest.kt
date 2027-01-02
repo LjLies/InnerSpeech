@@ -4,6 +4,7 @@
 package io.github.ljlies.innerspeech
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -84,5 +85,17 @@ class AnswerCardTest {
             compose.onAllNodesWithText("Reminders", substring = true).assertCountEquals(0)
         }
         compose.onAllNodesWithText(compose.activity.getString(R.string.ask_not_found)).assertCountEquals(0)
+    }
+
+    /** Told while it works, and only as long as the phone is hot. */
+    @Test
+    fun aHotPhoneIsSaid() {
+        compose.setContent { InnerSpeechTheme { io.github.ljlies.innerspeech.ui.AnswerCard(Asker.State.Answering("q", ""), emptyList(), onAsk = {}, onOpen = {}) } }
+        val line = compose.onNodeWithText("The phone is hot: this may take longer")
+        for ((status, shown) in listOf(2 to false, 3 to true, 9 to true, 0 to false)) {
+            io.github.ljlies.innerspeech.work.Heat.set(status)
+            compose.waitForIdle()
+            if (shown) line.assertExists() else line.assertDoesNotExist()
+        }
     }
 }

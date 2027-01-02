@@ -657,6 +657,18 @@ one, the assistant.
   loses it, however the recording was ended. The recording keeps it.
 - It needs an engine that writes while one speaks; with the others there's nothing to go by.
 
+## A hot phone (2027-01-02)
+
+After a quarter of an hour of questions about pictures, a phone was hot enough for its camera app to warn of it, and
+Android slows the processor down by then. Android 10 and newer tell apps how hot the phone is (`PowerManager`'s thermal status, no
+permission). From "severe" on, `Heat` has the app:
+
+- say so next to what is being worked on, since it takes longer;
+- not read the instructions ahead while a note is dictated, which can wait and would slow the speech engine;
+- still do what the user asked: nothing is refused.
+
+Timings notes the level, whenever it isn't "none", so slow steps explain themselves.
+
 ## Next
 
 The detailed plan for the next parts (asking your notes, to-dos and reminders, CPU/GPU

@@ -210,6 +210,8 @@ object Warmup {
         val model = Model.writer(app)
         if (!model.installed(app)) return "no model"
         if (Bench.running(app)) return "the speed test is running"
+        // The speech recognition needs what the phone still gives
+        if (Heat.now.hot) return "the phone is hot"
         if (LoadedModel.loaded) return null
         // Without its cache, XNNPACK and the GPU take many seconds of all the processor and twice
         // the memory to load: too much beside the speech recognition

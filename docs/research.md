@@ -2174,10 +2174,9 @@ a prompt judged on the wide battery.
 ships no voice: answers are spoken by the phone's text-to-speech engine. Same criteria as §1, plus how
 natural the Italian is, how many voices there are, and whether their speakers agreed to it.
 
-**Baseline: Kyutai's Pocket TTS, as Marmalade TTS 2.0.1 runs it.** It is the one candidate that an
-F-Droid engine app already ships, has a usable licence, and comes with an Italian voice recorded for speech
-synthesis. This is a choice on licence, provenance and availability, **not on sound**: we found no
-listening test of Italian for any of these models. Only LjL's ear can settle that.
+**No winner on sound yet: Pocket TTS and Kokoro are both candidates.** Pocket TTS (Kyutai) is the one
+LjL can use today in an F-Droid app, Marmalade TTS 2.0.1, so it is the practical starting point. That is
+not a finding that it sounds better: see "Pocket TTS against Kokoro" below.
 
 | Model | Size, licence | Italian voices | Provenance | Android |
 |---|---|---|---|---|
@@ -2205,6 +2204,25 @@ donated for speech synthesis, except Alba (CC-BY-4.0).
 can't be corrected by spelling it phonetically: it reads "scosse leggere" (light tremors) with the verb's stress (to read).
 Marmalade uses Kyutai's small Italian version; a larger one (`italian_24l`), which Kyutai calls
 better and slower, isn't offered there.
+
+**Pocket TTS against Kokoro** (2027-01-02, after LjL questioned the choice). Ours: 16 Italian and 12 English
+sentences like those the app would say, read by both and transcribed by Parakeet v3. Pocket with Marmalade's own
+Paola and Kathleen voices and Kyutai's Giovanni and Alba; Kokoro with Sara, Nicola and Heart.
+
+- **Clarity: a tie.** In Italian every voice had only one or two small differences ("a lunedì" heard as
+  "lunedì"), apart from numbers written as digits; in English none.
+- **Naturalness: not shown.** No listening test has both. An automatic score of English naturalness favours Kokoro
+  (4.44–4.46 against 4.10 for Pocket's Alba, [Neo](https://heyneo.com/blog/kokoro-supertonic-inflect-nano-pocket-tts-cpu-benchmark)).
+  Nothing was found for Italian. Kokoro's author warns that its languages other than English are thinly trained.
+- **Speed: Pocket for short answers.** On one desktop core it took 0.43 s for each second of speech against Kokoro's
+  0.70, and its first sound came after 0.14 s, where Kokoro took 3.9 s to finish a long sentence before any sound (4
+  sentences, PyTorch). On one developer's phone Pocket took 0.62–0.73 and Kokoro 1.3–1.9, too slow to keep up
+  ([LectuLibre](https://dev.to/jacob_gong/offline-text-to-speech-on-android-kokoro-vs-pocket-a-48-khz-whine-and-gapless-audio-5da4)).
+  Neo's desktop test found Kokoro slightly faster, so this depends on the setup.
+- **Control: Kokoro.** It takes phonemes, so a wrong stress can be corrected; Pocket can't.
+- **Consent isn't a clean win for Pocket.** Its offered voices come from people who agreed, but its base model
+  learned from public speech without asking each speaker. Dropping Kokoro follows Marmalade's own rule; its
+  Apache-2.0 licence is fine for us.
 
 **What to look for next:** a listening test in Italian, loudr or Pokka in an Android engine, more Italian
 voices in Marmalade.

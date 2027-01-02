@@ -3,6 +3,8 @@
 
 package io.github.ljlies.innerspeech.assist
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.material3.FilledTonalButton
 import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.layout.ContentScale
@@ -129,6 +131,8 @@ fun AssistScreen(
     var wordsAt by remember { mutableLongStateOf(0L) }
     val camera = remember { LiveCamera() }
     val owner = LocalLifecycleOwner.current
+    var taking by remember { mutableStateOf(false) }
+    val stillLive by rememberUpdatedState(live && rec.phase == RecordingState.Phase.RECORDING)
     LaunchedEffect(live) {
         if (!live) return@LaunchedEffect
         // Words said before opening it: time to bring it to what they mean
@@ -220,17 +224,24 @@ fun AssistScreen(
                     }
                 },
                 // Touching something is still asking: the end is counted from the last touch
-                autoDoneMs = if (kind.isRequest && !away) REQUEST_END_MS else null,
+                autoDoneMs = if (kind.isRequest && !away && !taking) REQUEST_END_MS else null,
                 busyAt = pointedAt,
                 stageHint = if (live) R.string.look_hint_live else R.string.look_hint,
                 stage = if (live) { modifier ->
                     LiveStage(
                         camera,
+                        taking = taking,
                         onFreeze = {
-                            camera.latest()?.let {
-                                Look.set(Glimpse(it, camera = true))
-                                pointedAt = SystemClock.elapsedRealtime()
-                                onCamera?.invoke(false)
+                            taking = true
+                            pointedAt = SystemClock.elapsedRealtime()
+                            scope.launch {
+                                val photo = try { camera.photo() } finally { taking = false }
+                                // Unless the words ended meanwhile, with a picture of their own
+                                if (photo != null && stillLive) {
+                                    Look.set(Glimpse(photo, camera = true))
+                                    pointedAt = SystemClock.elapsedRealtime()
+                                    onCamera?.invoke(false)
+                                }
                             }
                         },
                         modifier,
@@ -314,6 +325,8 @@ private fun RequestView(
     var searched by remember { mutableStateOf(false) }
     // From what is on the screen or the photo, or from the notes; null: the model is finding out
     var fromSeen by remember { mutableStateOf<Boolean?>(if (glimpse == null || !asQuestion) false else if (pointed.any || glimpse.camera) true else null) }
+    // A photo is first read quickly, then closely if asked to
+    var closer by remember { mutableStateOf(false) }
     val askState by Asker.state.collectAsState()
     LaunchedEffect(request) { unlock({ unlocked = true }, { unlocked = false }) }
     val found = remember(results, notes) {
@@ -325,11 +338,11 @@ private fun RequestView(
     } else {
         pluralStringResource(R.plurals.assist_found_spoken, found.size, found.size, found.take(SPOKEN_TITLES).joinToString(", ") { it.displayTitle })
     }
-    LaunchedEffect(unlocked, fromSeen) {
+    LaunchedEffect(unlocked, fromSeen, closer) {
         if (unlocked != true || request.text.isBlank()) return@LaunchedEffect
         if (fromSeen != false && glimpse != null) {
             val picture = withContext(Dispatchers.Default) { glimpse.jpeg(pointed) }
-            Asker.askSeen(context, request.text, glimpse.seen(pointed), picture, sure = fromSeen == true) { fromSeen = false }
+            Asker.askSeen(context, request.text, glimpse.seen(pointed), picture, sure = fromSeen == true, closer = closer) { fromSeen = false }
             return@LaunchedEffect
         }
         val query = if (kind == Kind.SEARCH) RequestDetector.query(request.text) else request.text
@@ -383,6 +396,10 @@ private fun RequestView(
                             Text(formatWhen(n.created), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
+                }
+                val answered = askState as? Asker.State.Answered
+                if (glimpse?.camera == true && fromSeen == true && !closer && answered?.seen == true && answered.question == request.text) {
+                    FilledTonalButton(onClick = { Speaker.stop(); closer = true }) { Text(stringResource(R.string.look_closer)) }
                 }
                 // The model's guess, or the finger's, may be wrong: the other place to look is one tap away
                 if (asQuestion && glimpse != null && unlocked == true && request.text.isNotBlank()) TextButton(

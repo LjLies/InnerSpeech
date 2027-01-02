@@ -532,6 +532,7 @@
     <string name="look_freeze">Keep this picture</string>
     <string name="look_hint_live">Aim and speak: the picture is taken as you finish. Touch it to take it now</string>
     <string name="look_camera_refused">Inner Speech needs the camera permission for this</string>
+    <string name="look_closer">Look closer</string>
     <string name="look_from">You were looking at this</string>
     <string name="look_open">Open the page</string>
     <string name="look_remove">Remove it from the note</string>

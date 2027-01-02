@@ -645,7 +645,10 @@ LjL's idea, for when Done can't be pressed, with gloves on for instance. It work
 one, the assistant.
 
 - **The user's own phrase, not a list of ours** (`EndPhrase`): "end of note" in English and "fine nota" in Italian until
-  it's changed in Settings, in any language, several with commas between them, or none.
+  it's changed in Settings, in any language, several with commas between them, or none. Until then both work,
+  whatever language the app is in.
+- **The recording screen tells of it** under the words, with the phrase in the language being spoken
+  (`Understand.languageOf`, on the words so far). A question has no hint, since it ends by itself.
 - **Only as the last words, then silence.** Done's ring fills for two seconds, and going on talking empties it, so
   a note that mentions the phrase isn't cut off. With the screen off the recording ends a second later.
 - **Compared by letters**, without capitals, accents, punctuation or spaces, and with one letter wrong in eight, since

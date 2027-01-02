@@ -322,7 +322,10 @@ fun ReplacedWords(replaced: List<Replaced>, onUndo: (Replaced) -> Unit) {
 private fun NoteStatus(note: Note, work: Work?, onSettings: () -> Unit) {
     when {
         // What's being written shows in place of the note's title and text: here only what's happening
-        work != null -> StatusLine(note, work)
+        work != null -> {
+            StatusLine(note, work)
+            HeatLine(MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         note.problem == RecordingService.NO_ENGINE -> SoftCard(container = MaterialTheme.colorScheme.tertiaryContainer) {
             Text(stringResource(R.string.status_no_engine_long), color = MaterialTheme.colorScheme.onTertiaryContainer)
             TextButton(onClick = onSettings) { Text(stringResource(R.string.setup_open_settings)) }

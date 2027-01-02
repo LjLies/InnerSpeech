@@ -3,6 +3,7 @@
 
 package io.github.ljlies.innerspeech.ai
 
+import io.github.ljlies.innerspeech.work.Heat
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asContextElement
@@ -61,6 +62,8 @@ object Timings {
         val about: About? = null,
         /** The length of [sent], in a copy without it. */
         val sentChars: Int? = null,
+        /** How hot the phone was at the end, if it was: it slows the processor down. */
+        val heat: Heat.Level? = null,
     )
 
     /** Steps about no note in particular, whichever note they happened for. */
@@ -103,7 +106,7 @@ object Timings {
         about: About? = currentAbout,
     ) {
         val now = System.currentTimeMillis()
-        record(Entry(now, kind, now - startedAt, firstAt?.let { it - startedAt }, chars, reused, gpu, model, sent, answer, same, about.takeIf { kind !in SHARED }))
+        record(Entry(now, kind, now - startedAt, firstAt?.let { it - startedAt }, chars, reused, gpu, model, sent, answer, same, about.takeIf { kind !in SHARED }, heat = Heat.now.takeIf { it != Heat.Level.NONE }))
     }
 
     fun clear() = synchronized(this) {
@@ -122,6 +125,7 @@ object Timings {
                 e.sent?.let { put("sent", it) }
                 e.answer?.let { put("answer", it) }
                 e.same?.let { put("same", it) }
+                e.heat?.let { put("heat", it.name) }
                 e.about?.let { a ->
                     put("notes", JSONArray(a.notes))
                     a.question?.let { put("question", it) }
@@ -147,6 +151,7 @@ object Timings {
                 answer = if (o.has("answer")) o.getString("answer") else null,
                 same = if (o.has("same")) o.getBoolean("same") else null,
                 about = aboutFrom(o),
+                heat = runCatching { Heat.Level.valueOf(o.getString("heat")) }.getOrNull(),
             )
         }
     }
@@ -175,6 +180,7 @@ object Timings {
             if (e.gpu == true) append("  GPU")
             e.reused?.let { append(if (it) "  instructions already read" else "  instructions read now") }
             e.same?.let { append(if (it) "  same" else "  DIFFERENT") }
+            e.heat?.let { append("  heat ").append(it.name) }
             e.sentChars?.let { append("  sent ").append(it).append(" characters") }
             if (e.answer == null) e.chars?.let { append("  got ").append(it).append(" characters") }
             e.sent?.let { append("\n--- sent:\n").append(it) }

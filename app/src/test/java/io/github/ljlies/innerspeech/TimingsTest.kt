@@ -37,4 +37,11 @@ class TimingsTest {
         assertEquals(250L, reused.meanFirstMs)
         assertEquals(null, s.first { it.kind == Kind.TRANSCRIBE }.meanFirstMs)
     }
+
+    @Test
+    fun howHotThePhoneWasIsKeptAndShared() {
+        val e = listOf(Entry(1, Kind.TIDY, 9000, heat = io.github.ljlies.innerspeech.work.Heat.Level.SEVERE), Entry(2, Kind.TIDY, 4000))
+        assertEquals(e, Timings.fromJson(Timings.toJson(e)))
+        assertEquals(listOf(true, false), Timings.asText(e).split("\n\n").map { "heat SEVERE" in it })
+    }
 }

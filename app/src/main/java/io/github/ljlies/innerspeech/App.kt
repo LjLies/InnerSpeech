@@ -30,6 +30,7 @@ class App : Application() {
         // The speed test's process (BenchService) needs none of this
         if (!isMainProcess()) return
         store = NoteStore(this)
+        io.github.ljlies.innerspeech.work.Heat.init(this)
         io.github.ljlies.innerspeech.ai.Timings.init(this)
         io.github.ljlies.innerspeech.ai.LoadedModel.init(this)
         io.github.ljlies.innerspeech.ai.Bench.died(this)

@@ -666,7 +666,10 @@ the picture is taken by itself when the words end.
 - **From while the last words were said** (`Frames`), not from when the recording ends, a second and a half of
   silence later: by then the phone may have been lowered. Of those two and a half seconds, the sharpest picture. If Done is
   pressed long after the words, the camera was brought to the thing afterwards, and the picture is from just before.
-- **A touch freezes it**, to point at something in it as on the screen.
+- **A touch takes a photo**, to point at something in it as on the screen. It is full size, up to 12 megapixels, because only
+  the part pointed at is sent to Gemma: a tenth of the live view's width is 96 pixels, of the photo's 300.
+- **Questions about photos are read at half detail** (140 tokens, not 280), in about half the time. "Look closer" under the answer
+  asks again at full detail, for small print. Notes keep full detail: nobody waits for them. So does a screen without texts.
 - **The answer shows the picture above it**, so a wrong or blurred one is seen at once.
 - **CameraX**, which knows the phones' differences; Apache-2.0, without Play services. The pictures are frames of the
   live view, 1280×960, since Gemma sees about half a megapixel. The camera runs only while it shows.

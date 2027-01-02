@@ -2129,6 +2129,16 @@ and no text, and unloads it right after. On a OnePlus 8T (CPU, YNNPACK, 2 Januar
 13.8 and 14.2 s with Android reporting no heat at all, and 16.2 s with severe heat; loading with vision took 0.8–2.4 s. So it is
 slow there also when cool, and heat adds a little. At 140 tokens it would probably take half as long, and misread small text.
 
+**Detail and the part pointed at (2 January 2027).** A picture is scaled, up or down, to fill the tokens it may have (48×48 pixels each), so the
+time depends on their number and not on the picture's size. Two questions about small print in a scanned letter of 977×1280 pixels, on a
+computer, about the whole page and about the part with the answer cut out of it:
+
+| Tokens | First words | Whole page right | Cut out right |
+| --- | --- | --- | --- |
+| 280 | 2.6–3.0 s | 2 of 2 | 2 of 2 |
+| 140 | 1.2–1.3 s | 1 of 2 | 2 of 2 |
+| 70 | 0.9 s | 0 of 2 | 2 of 2 |
+
 **What Gemma is asked** (`SeenPrompt`), and how often it was right:
 
 | Request | Right | Notes |

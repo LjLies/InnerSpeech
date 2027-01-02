@@ -212,6 +212,74 @@ thinly covered: the Nano's lead holds on LjL's voice in English, but its edge in
 rests on the benchmarks above. Current pick: **Cohere Transcribe 2 Nano** in Marmalade STT, with
 Parakeet Ultra as the fallback (phones under 4 GB, languages the Nano lacks).
 
+#### Check of 2027-01-02: independent Italian figures for the Nano, and two tiny newcomers
+
+**The pick stays Cohere Transcribe 2 Nano, with Parakeet Ultra as the fallback.** No engine app has
+changed its pick: Marmalade STT is still at 1.3.1, Anti-Vocale 1.19.2 changed no speech model, and
+Scrib 0.40–0.51 added TinyASR, but not for Italian.
+
+**Nano against Ultra in Italian.** The TypeWhisper benchmark (a dictation app's maker, not a model's)
+publishes every transcript. Word error rate in %, mean over clips; the difference and its 95% interval
+are ours, from a paired bootstrap on its result files (run of 2026-12-17; Nano 8-bit GGUF, Ultra in
+Core ML, on a Mac):
+
+| Italian set | Clips | Nano | Ultra | Nano − Ultra |
+|---|---|---|---|---|
+| Common Voice (ordinary people reading) | 100 | 4.43 | 4.29 | +0.14 (−1.02 … +1.38) |
+| FLEURS (Wikipedia sentences) | 100 | 1.89 | 2.61 | −0.72 (−1.51 … +0.03) |
+| MLS (old audiobooks, some Dante) | 100 | 8.64 | 12.88 | **−4.24** (−5.59 … −2.90) |
+| European Parliament | 221 | 10.56 | 10.51 | +0.05 (−0.61 … +0.71) |
+| Legal dictation (synthetic voice) | 60 | 1.88 | 3.58 | **−1.69** (−3.24 … −0.48) |
+| FLEURS with noise added | 50 | 2.76 | 3.10 | −0.34 (−1.14 … +0.43) |
+
+- Averaged over the four sets of real speech, the Nano is better by 1.19 points (−1.69 … −0.66).
+  Nearly all of that is the audiobooks: without them it is −0.18 (−0.68 … +0.35), a tie. So the Nano
+  is **never clearly worse** in Italian, better on old-fashioned and technical text, and about equal on
+  modern speech. None of the sets is spontaneous notes, and the models may have trained on some of
+  these collections.
+- A second outside test agrees in direction: Ryusei's Transcriber, 100 FLEURS clips, Nano 2.4 against
+  Ultra 3.8 (no intervals).
+- English (Common Voice and LibriSpeech, 150 clips): −0.57 (−1.79 … +0.54), a tie.
+- On an Android phone (Honor Magic5 Pro, CPU) Ultra is faster and the Nano lighter: 18 against 12 times
+  real time, 1,079 against 682 MB of memory.
+
+**New or not listed before** (Italian and English are TypeWhisper's figures, Common Voice / FLEURS
+for Italian and Common Voice / LibriSpeech for English):
+
+| Model | Size, licence | Italian | English | On a phone | Expected words |
+|---|---|---|---|---|---|
+| Cohere Nano (the pick) | 504 MB, Apache-2.0 | 4.43 / 1.89 | 5.26 / 1.77 | 12×, 682 MB | no (its card says so) |
+| Parakeet Ultra | 630 MB, CC-BY-4.0 | 4.29 / 2.61 | 6.42 / 1.74 | 18×, 1,079 MB | through sherpa-onnx, poorly (tested with v3, see below) |
+| **Kirinki-Global** (Feanor Labs, 23 Dec) | 133 MB, Apache-2.0 | 5.81 / 2.75 | 9.16 / 2.38 | 15×, 84 MB | none documented |
+| **TinyASR** (Telegram, 17 Dec) | about 31 MB per language pack, Apache-2.0 | 8.95 / 4.99 | 13.02 / 6.24 | 53×, 113 MB | **yes**, a context text; effect not measured |
+| GigaAM Multilingual v2 (Sber, Nov) | 776M parameters, MIT | 4.42 / 2.32 | 5.80 / 2.36 | not measured | none documented |
+
+- **Kirinki-Global** is the Nano squeezed to 2–4 bits, with an Android library. It is worse than the Nano
+  on every Italian set but the noisy one (−1.06 points on the real speech, −1.42 … −0.70) and about
+  level with Ultra (−0.13, −0.69 … +0.43). Interesting if an engine of our own had to be small.
+- **TinyASR** is far less accurate. In Sulat's test it also got 7 of 10 spoken Italian prices wrong,
+  dropping a zero (20,000 became 2,000), and Nous Research saw it drop whole phrases in long audio.
+  What it has that the others lack is a documented way to help with names (`tinyasr_session_set_context`,
+  meant for chat titles and captions). Worth trying on names such as "ShakePing" if that becomes a goal.
+  It was GPL-3.0-or-later until 29 December 2026; some copies still say so.
+- **GigaAM Multilingual v2** is second on the Open ASR Leaderboard's Italian column (3.02; Cohere
+  Transcribe 2 has 2.56), but in TypeWhisper it is worse than the Nano over the real speech (+0.86,
+  +0.22 … +1.54), mostly on the European Parliament. Larger, and no engine app offers it.
+- The leaderboard's Italian column (mirror) still has neither the Nano nor Ultra.
+
+Sources: [TypeWhisper benchmark](https://typewhisper.github.io/typewhisper-benchmark/) (CC BY 4.0) and
+its [Kirinki run](https://github.com/TypeWhisper/typewhisper-benchmark/pull/62),
+[Ryusei](https://transcriber.tools.ryusei.io/en/models),
+[Nous Research's benchmark](https://github.com/teknium1/local-stt-benchmark),
+[Sulat](https://news.sulat.com/2026/12/30/telegram-tinyasr/),
+[TinyASR](https://huggingface.co/TelegramMessenger/TinyASR),
+[Kirinki-Global](https://huggingface.co/FeanorLabs/Kirinki-Global),
+[GigaAM Multilingual v2](https://huggingface.co/ai-sage/GigaAM-Multilingual-v2),
+[leaderboard mirror](https://paperswithcode.co/benchmark/open-asr-leaderboard-italian),
+release notes of [Marmalade STT](https://github.com/maxwhipw/marmalade-stt-android),
+[Anti-Vocale](https://github.com/RisorseArtificiali/anti-vocale/releases) and
+[Scrib](https://github.com/23rd/Scrib/releases).
+
 ### Names the recogniser mishears
 
 *2026-12-22. LjL's log: "Ayuta Me" and "iotomy" (AiutaMi), "LGL droid" (LjL-Droid), "Cloud"
@@ -2099,3 +2167,55 @@ On the wide 183-note battery ("Codex's PRs on the wide battery" above) it was +1
 main, within the noise of any rewording, so the code was not merged. The idea stays open: a
 pronoun that only makes sense with the rest of the note is still a real failure, to retry with
 a prompt judged on the wide battery.
+
+## 11. Text-to-speech: which model the engine should run
+
+*2027-01-02, first survey; rechecked monthly with the speech recognition models (§1).* Inner Speech
+ships no voice: answers are spoken by the phone's text-to-speech engine. Same criteria as §1, plus how
+natural the Italian is, how many voices there are, and whether their speakers agreed to it.
+
+**Baseline: Kyutai's Pocket TTS, as Marmalade TTS 2.0.1 runs it.** It is the one candidate that an
+F-Droid engine app already ships, has a usable licence, and comes with an Italian voice recorded for speech
+synthesis. This is a choice on licence, provenance and availability, **not on sound**: we found no
+listening test of Italian for any of these models. Only LjL's ear can settle that.
+
+| Model | Size, licence | Italian voices | Provenance | Android |
+|---|---|---|---|---|
+| **Pocket TTS** (Kyutai) | 100M parameters, about 90 MB per language in Marmalade; CC-BY-4.0 | Marmalade: 1 (Paola); Kyutai's own: Giovanni | Paola Persico's recordings for speech synthesis (CC0); Giovanni from Common Voice. The model itself learned from large public speech collections, without each speaker's consent | Marmalade TTS; also a LiteRT version |
+| Kokoro 82M | 82M; Apache-2.0 | 2 (Sara, Nicola) | Trained partly on the output of closed commercial voices; speakers' consent not stated. Marmalade dropped it for that | sherpa-onnx, LiteRT |
+| Piper | small; each voice has its own licence | 3 (Paola, Riccardo, Serena) | Varies by voice | SherpaTTS 3.5 |
+| loudr-1 / turbo (loudkit) | over 1 GB in its Core ML form; Apache-2.0 | **6** | Best documented: source and licence listed for every voice (Paola CC0, five audiobook readers CC-BY-4.0). Distilled from Chatterbox, whose training data is not disclosed | none found |
+| Pokka (Dec 2026) | 162 or 497 MB; Apache-2.0, codec CC-BY-4.0 | 1 | One FLEURS reader, CC-BY-4.0: licensed, but not recorded for this | none found (Rust) |
+| Kitten TTS 2 mini | 48–83 MB; Apache-2.0 | 4, plus 9 English ones speaking Italian | Not stated on its card | ONNX |
+| ZONOS3-Mini (Nov 2026) | 800M parameters, 663 MB and more; Apache-2.0 | 2 (Ginevra, Lorenzo) | Not checked | its makers say real time on phones |
+| MOSS-TTS-Nano, Libra-TTS, Qwen3-TTS 0.6B | 0.1–0.6B; Apache-2.0 | copied or general voices | Not checked | Libra and Qwen3 are heavy for a phone |
+
+English in Marmalade's Pocket TTS: 8 voices, among them Kathleen and Alba; all CC0 recordings made or
+donated for speech synthesis, except Alba (CC-BY-4.0).
+
+**Out because of the licence:**
+
+- Supertonic 3 (OpenRAIL-M, although the F-Droid app "Supertonic TTS" uses it): its list of forbidden uses must
+  be passed on, which the GPL doesn't allow as an extra condition. Fairly sure.
+- NeuTTS Mini 1 (NeuTTS Open License 1.1): no commercial use above $1 million of yearly revenue. Sure.
+- Gradium Phonon Italian and Azzurra (an Italian-only model): non-commercial. Sure.
+- NVIDIA Magpie (NVIDIA Open Model License): a custom licence; not examined further.
+
+**Known limits of Pocket TTS in Italian.** It reads plain text, without phonemes, so a wrong stress or sound
+can't be corrected by spelling it phonetically: it reads "scosse leggere" (light tremors) with the verb's stress (to read).
+Marmalade uses Kyutai's small Italian version; a larger one (`italian_24l`), which Kyutai calls
+better and slower, isn't offered there.
+
+**What to look for next:** a listening test in Italian, loudr or Pokka in an Android engine, more Italian
+voices in Marmalade.
+
+Sources: [Marmalade TTS](https://github.com/maxwhipw/marmalade-tts-android) (CHANGELOG, NOTICE,
+LICENSES/pocket-voices.md), [Pocket TTS](https://github.com/kyutai-labs/pocket-tts),
+[its LiteRT version](https://huggingface.co/litert-community/pocket-tts),
+[SherpaTTS](https://f-droid.org/packages/org.woheller69.ttsengine/),
+[loudr-1-turbo](https://huggingface.co/loudreader/loudr-1-turbo) and
+[its voices](https://github.com/loudreader/loudkit/blob/main/VOICES.md),
+[Pokka](https://huggingface.co/bgub/pokka), [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2-mini),
+[ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini),
+[Supertonic 3](https://huggingface.co/Supertone/supertonic-3),
+[NeuTTS Mini 1](https://huggingface.co/neuphonic/neutts-mini-1).

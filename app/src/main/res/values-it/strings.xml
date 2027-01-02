@@ -484,4 +484,18 @@
         <item quantity="many">Ascolta e scegli: ne restano %d</item>
         <item quantity="other">Ascolta e scegli: ne restano %d</item>
     </plurals>
+    <string name="change_hint">Aggiungi o correggi…</string>
+    <string name="change_speak">Di\' cosa aggiungere o correggere</string>
+    <string name="change_send">Invia</string>
+    <string name="change_recording">Su “%1$s”</string>
+    <string name="change_done">Nota modificata</string>
+    <string name="change_unchanged">L\'assistente non ha trovato niente da cambiare.</string>
+    <string name="change_too_long">Questa nota è troppo lunga perché l\'assistente la modifichi.</string>
+    <string name="change_failed">Non è stato possibile modificare la nota: %1$s</string>
+    <string name="change_nothing_heard">non si è sentito niente</string>
+    <string name="change_add_as_text">Aggiungi come testo</string>
+    <string name="change_moved">%1$s: %2$s → %3$s</string>
+    <string name="timings_change">Modifica di una nota</string>
+    <string name="timings_change_items">Modifica di cose da fare e promemoria di una nota</string>
+    <string name="close">Chiudi</string>
 </resources>

@@ -26,6 +26,7 @@ import io.github.ljlies.innerspeech.Settings
 import io.github.ljlies.innerspeech.ai.Timings
 import io.github.ljlies.innerspeech.audio.Recorder
 import io.github.ljlies.innerspeech.audio.WavWriter
+import io.github.ljlies.innerspeech.data.Change
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.Stage
 import io.github.ljlies.innerspeech.store
@@ -60,6 +61,8 @@ data class RecordingState(
     val request: HeldRequest? = null,
     /** The recording is being finished as a request ([RecordingService.request]). */
     val asRequest: Boolean = false,
+    /** The note this recording is about, when it's to change one rather than to make one. */
+    val changing: Long? = null,
 ) {
     enum class Phase { IDLE, RECORDING, FINISHING }
 }
@@ -110,7 +113,7 @@ class RecordingService : Service(), LiveListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_START -> start(intent.getBooleanExtra(EXTRA_ASSISTANT, false))
+            ACTION_START -> start(intent.getBooleanExtra(EXTRA_ASSISTANT, false), intent.getLongExtra(EXTRA_CHANGING, -1).takeIf { it >= 0 })
             ACTION_STOP -> stop()
             ACTION_REQUEST -> {
                 if (_state.value.phase == RecordingState.Phase.RECORDING) _state.value = _state.value.copy(asRequest = true)
@@ -121,7 +124,7 @@ class RecordingService : Service(), LiveListener {
         return START_NOT_STICKY
     }
 
-    private fun start(assistant: Boolean) {
+    private fun start(assistant: Boolean, changing: Long?) {
         if (_state.value.phase != RecordingState.Phase.IDLE) {
             promote()
             return
@@ -168,14 +171,15 @@ class RecordingService : Service(), LiveListener {
         recorder = rec
         _state.value = RecordingState(
             phase = RecordingState.Phase.RECORDING, noteId = noteId,
-            startedAt = SystemClock.elapsedRealtime(), transcribing = session != null,
+            startedAt = SystemClock.elapsedRealtime(), transcribing = session != null, changing = changing,
         )
         listened = session
         listening = session?.let { Listening(_state.value.startedAt) }
         Warmup.reset()
         // The assistant first finds out whether it's a note (AssistScreen): a question would have
         // to wait for instructions it doesn't need
-        if (!assistant) main.postDelayed(warmUp, Warmup.START_AFTER_MS)
+        // and a change to a note needs others
+        if (!assistant && changing == null) main.postDelayed(warmUp, Warmup.START_AFTER_MS)
     }
 
     /** On the recorder's thread. */
@@ -277,6 +281,10 @@ class RecordingService : Service(), LiveListener {
         main.removeCallbacks(timeout)
         if (_state.value.phase != RecordingState.Phase.FINISHING) return
         val heard = result?.text?.ifBlank { null } ?: _state.value.text
+        _state.value.changing?.let { target ->
+            change(target, heard, whole = result != null && complete)
+            return
+        }
         if (_state.value.asRequest) {
             // Not a note: the recording is put aside for the assistant, the note row removed
             val note = store.get(noteId)
@@ -307,6 +315,27 @@ class RecordingService : Service(), LiveListener {
         }
         ProcessingService.start(this)
         finishService(noteId)
+    }
+
+    /**
+     * Keeps what was said about note [target], with its recording, as a change to it; the row
+     * that held the recording meanwhile goes. If that note is gone, it stays as a note of its own.
+     */
+    private fun change(target: Long, heard: String, whole: Boolean) {
+        val note = store.get(noteId)
+        val audio = note?.audio?.let { File(store.audioDir, it) }
+        if (note == null || store.get(target) == null) {
+            store.update(noteId) { it.copy(transcript = heard, stage = Stage.TRANSCRIBING) }
+        } else {
+            val kept = File(store.audioDir, "change-${note.created}.wav")
+            val name = if (audio != null && audio.renameTo(kept)) kept.name else null
+            store.addChange(
+                Change(0, target, note.created, heard, name, if (whole && heard.isNotBlank()) Change.State.WAITING else Change.State.TRANSCRIBING),
+            )
+            store.delete(noteId)
+        }
+        ProcessingService.start(this)
+        finishService(null)
     }
 
     private fun finishService(finishedNote: Long?, request: HeldRequest? = null) {
@@ -367,6 +396,7 @@ class RecordingService : Service(), LiveListener {
         private const val ACTION_DISCARD = "discard"
         private const val ACTION_REQUEST = "request"
         private const val EXTRA_ASSISTANT = "assistant"
+        private const val EXTRA_CHANGING = "changing"
         private const val REQUEST_TIMEOUT_MS = 5_000L
         private const val MIN_DURATION_MS = 400L
         private const val FINISH_TIMEOUT_MS = 30_000L
@@ -379,14 +409,14 @@ class RecordingService : Service(), LiveListener {
 
         /**
          * Starts a note, or for the [assistant] what may be one; false if the microphone
-         * permission is missing (ask for it first).
+         * permission is missing (ask for it first). [changing]: the note to change with it.
          */
-        fun start(context: Context, assistant: Boolean = false): Boolean {
+        fun start(context: Context, assistant: Boolean = false, changing: Long? = null): Boolean {
             // Checked here: a foreground service must not stop before it has gone foreground
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 return false
             }
-            send(context, ACTION_START, foreground = true, assistant = assistant)
+            send(context, ACTION_START, foreground = true, assistant = assistant, changing = changing)
             return true
         }
         fun stop(context: Context) = send(context, ACTION_STOP)
@@ -407,8 +437,8 @@ class RecordingService : Service(), LiveListener {
             _state.value = _state.value.copy(error = null)
         }
 
-        private fun send(context: Context, action: String, foreground: Boolean = false, assistant: Boolean = false) {
-            val intent = Intent(context, RecordingService::class.java).setAction(action).putExtra(EXTRA_ASSISTANT, assistant)
+        private fun send(context: Context, action: String, foreground: Boolean = false, assistant: Boolean = false, changing: Long? = null) {
+            val intent = Intent(context, RecordingService::class.java).setAction(action).putExtra(EXTRA_ASSISTANT, assistant).putExtra(EXTRA_CHANGING, changing ?: -1L)
             if (foreground) ContextCompat.startForegroundService(context, intent)
             else if (_state.value.phase != RecordingState.Phase.IDLE) context.startService(intent)
         }

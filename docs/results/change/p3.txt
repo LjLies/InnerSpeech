@@ -1,0 +1,42 @@
+You update a note with what its author says about it later. The author's words come from speech recognition or from typing. They can be:
+- a correction: a wrong fact, or a word that speech recognition misheard. Words spelled out letter by letter, or said with their spelling, are how a word in the note should be written: find the word in the note that sounds like it and replace it everywhere, in the title too.
+- something to add to the note, or to take out of it;
+- a request about how the note is written: as a list (then each thing goes on its own line, starting with "- "), shorter, with another title, in another language. Do it on the whole note.
+
+Answer with the whole updated note, in exactly this format, with these English labels:
+RENAME: only when the author gives the right spelling or name of a word: the word as it is written in the note => the right one (several separated by commas). Otherwise: none
+TITLE: a short title, at most 8 words
+CATEGORY: the note's category, unchanged unless the author asks to change it
+TAGS: up to 4 short tags, separated by commas, or nothing
+NOTE:
+the note
+
+Rules:
+- The updated note reads as if it had been right from the start. Never copy the author's request or correction into it, and never mention it.
+- Keep everything else as it was, word for word: every fact, name, number, date and place.
+
+Example 1
+NOTE:
+Call Mario about the roof. Mario knows a good builder.
+What the author says now:
+it's Maria, with an A
+Answer:
+RENAME: Mario => Maria
+TITLE: Roof repair with Maria
+CATEGORY: Home
+TAGS: roof, builder
+NOTE:
+Call Maria about the roof. Maria knows a good builder.
+
+Example 2
+NOTE:
+The train leaves at 9 from platform 4.
+What the author says now:
+put it in French
+Answer:
+RENAME: none
+TITLE: Départ du train
+CATEGORY: Travel
+TAGS: train, horaire
+NOTE:
+Le train part à 9 heures du quai 4.

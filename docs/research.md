@@ -1697,6 +1697,47 @@ the CPU they came back in English too.
 - **"Have a dentist tomorrow at 5"** got `REMIND: {"day": "tomorrow", "clock": "5", …}` with no
   text, which was dropped; it is now kept with the note's title.
 
+### Changing a finished note by saying so (2027-01-01)
+
+For plan.md H4. Gemma 4 E2B, LiteRT-LM 0.21.0, desktop CPU, greedy. Two requests: the note written
+again, and its open reminders and to-dos brought up to date. Prompts and answers:
+[results/change](results/change/README.md); tests: `tools/change_test.py`, `tools/change_items_test.py`.
+
+**The text.** Notes in English and Italian with an addition, a correction, a removal or a request;
+right when everything that must be in the title and text is there, and nothing that mustn't.
+
+| Instructions | 14 to develop | 14 held out | 14 written afterwards |
+|---|---:|---:|---:|
+| p0, December's wording (H4's first try) | 9 | 6 | 9 |
+| p3, the answer starts with RENAME lines | 14 | 10 | |
+| p4 | 21 of these 28 | | |
+| p5, adopted: starts with CHANGE: ADD, REMOVE, CORRECT or REWRITE | 21 of these 28 | | **12** |
+
+- The held-out cases were used to choose between p3, p4 and p5, so only the last column is unseen.
+- The scores are the model's alone. The app corrects names itself from the CHANGE line, and doesn't
+  use an answer that lost a line; with that, 24 or 25 of the 28 come out right, counted by hand.
+- RENAME lines got names right everywhere, but lists lost items. The CHANGE line keeps the lists and
+  says which word became which, so the app can do the "everywhere".
+- Long notes (1,450 and 2,913 characters, three changes each): only what was asked changed in 6 of
+  6. 15–35 s on the desktop, since the whole note is written again.
+
+**Reminders and to-dos.** The model gets the open items, numbered, and only the words said now.
+
+| Instructions | 22 to develop | 10 written afterwards |
+|---|---:|---:|
+| i1 | 12 | |
+| i2 | 10 | |
+| i3, adopted | 20 | **7** |
+
+- i1 and i2 let it reword items as well, and it reworded ones that nobody had mentioned. i3 leaves
+  that out, and the app applies the corrected names to the items.
+- One of the three failures invents a to-do from a request about the writing ("a shorter title"); the
+  app skips this step for those, so 8 of 10.
+- InTime read "it's at 4 pm" as saying what time it is now, and found nothing. Fixed there: only
+  "it's 4 pm", with no "at", is the time now. Its answers on all its batteries stayed the same.
+
+Not measured: the phone's speed, and its answers, which may differ (ci499 above).
+
 ### CPU against GPU on LjL's phone (2026-12-21, ci542, compare mode)
 
 LjL's Timings log with the comparison debug mode (design.md, "Comparing the processors"); the
@@ -1903,6 +1944,37 @@ way, so it's left out of the request too.
 reminders, all of one day; given 10 from across the week, three were, from all seven days. "What
 did I have to do last week?" is answered from the notes either way. Not adopted (LjL): for what's
 to come, the closest reminders are the safe choice, and the card says that there are more.
+
+**Old notes that say "tomorrow"** (LjL's log, 29 December; `tools/ask_other_days_test.py`, 1
+January 2027, LiteRT-LM 0.21.0): "What do I have to do tomorrow?" was answered with "buy shoes
+tomorrow", said nine days earlier. Nothing was due or written then, and the request said so, but
+Gemma took the notes' "tomorrow" for the question's. On invented notes of the same kind it did in
+all 12 questions tried. What was tried on those 12:
+
+- the date after the word, "tomorrow (Monday 21 December 2026)": 0 right; the same with "past": 0;
+- the date instead of the word: 0; also without the time's words in the search: 1;
+- leaving out the notes that name other days: 9. The rest offer notes that name no day ("a gift for
+  Giulia") as things to do;
+- asking first, in a request of its own, whether the question only asks what there is at that time: 10;
+- both (adopted): 11.
+
+| Questions | before | now |
+| --- | --- | --- |
+| nothing there: tried / held out | 0 of 12 / 1 of 11 | 11 / 9 |
+| nothing there: `ask_range_test.py`'s "empty" / "empty-held-out" | 5 of 7 / 5 of 7 | 7 / 7 |
+| a time named for something else ("what could I cook tomorrow?"), all sets | 16 of 17 | 17 |
+| no time named: when something in a note was to be | 0 of 11 | 9 |
+| no time named: other facts | 6 of 6 | 6 |
+
+The last two rows are the date after the word, which does fix "when did I want to buy shoes?"
+("tomorrow"). `tools/ask_topic_test.py` passes 35 of 39 with it and without. The yes/no question alone was wrong on 1
+of 29 questions about something else ("What's the door code I need tomorrow?"), which would be told that
+there's nothing. It took about 0.3 s on the test machine; on a phone, its instructions have to be read the first time. A
+note's reminders aren't used to tell its day: a note about a meeting isn't about the day of its
+reminder ("what did we decide to move to March?" lost its note that way).
+
+**"Tomorrow" asked after midnight**: that question came at 00:28 and was read as the 30th, while a note's
+"tomorrow" at that hour is the 29th (section 6), when two reminders were due. Now the same.
 
 ## 8. Being the phone's assistant
 

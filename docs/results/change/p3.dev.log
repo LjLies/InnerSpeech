@@ -1,0 +1,107 @@
+--- [0] Mettimi tutto in forma di lista puntata. ok (4.3 s)
+    RENAME: none
+    TITLE: Test dei pennarelli sul legno
+    CATEGORY: Idee
+    TAGS: test, legno, colori
+    NOTE:
+    - palissandro a sinistra
+    - mogano scuro al centro, che è quello rossiccio
+    - noce scuro a destra
+--- [1] The button is called Done, D-O-N-E, not down or dump. ok (5.0 s)
+    RENAME: down, dump => Done, D-O-N-E
+    TITLE: Utterance End Detection
+    CATEGORY: Work
+    TAGS: utterance, detection, button
+    NOTE:
+    While we are looking at whether an utterance seems to be ending and flashing the Done button, we should also assess whether it is a question. If it is, we should hasten the automatic pressing of the Done button.
+--- [2] Her name is spelled Sarah, with an h. ok (3.8 s)
+    RENAME: Sara => Sarah
+    TITLE: Meeting Notes with Sarah
+    CATEGORY: Work
+    TAGS: launch, press release, website
+    NOTE:
+    We agreed to move the launch to March. Sarah will handle the press release, and I will do the website.
+--- [3] Metti un titolo più breve, tipo Commercialista. ok (4.7 s)
+    RENAME: Aggiornamenti per il commercialista => Commercialista
+    TITLE: Commercialista
+    CATEGORY: Lavoro
+    TAGS: commercialista, fattura, IVA
+    NOTE:
+    Le cose da dire al commercialista:
+    - La fattura di novembre è arrivata in ritardo.
+    - Il rimborso dell'IVA non è ancora arrivato.
+--- [4] Also, the hotel is booked for three nights, from the 14th. ok (4.8 s)
+    RENAME: none
+    TITLE: Lisbon trip in March
+    CATEGORY: Travel
+    TAGS: Lisbon, flight, hotel
+    NOTE:
+    - Check flight prices from Milan: last time €120 with the bag.
+    - Ask Marco for the name of the hotel near Alfama.
+    - The hotel is booked for three nights, from the 14th.
+--- [5] Translate it into Italian, it's for Dr Bianchi. ok (3.8 s)
+    RENAME: Dr Bianchi => Dr Bianchi
+    TITLE: Note for the doctor
+    CATEGORY: Health
+    TAGS: pain, ibuprofen, Italian
+    NOTE:
+    Il dolore è iniziato lunedì, è peggiore al mattino, e l'ibuprofene aiuta un po'.
+--- [6] No, Dune ce l'ho già, toglilo. Aggiungi Piranesi. ok (3.4 s)
+    RENAME: Dune => Dune, Piranesi
+    TITLE: Libri da comprare
+    CATEGORY: Spesa
+    TAGS: libri, lettura
+    NOTE:
+    - Il nome della rosa
+    - Piranesi
+    - Il nuovo libro di Zadie Smith
+--- [7] TransportAmi, one word, it's the app's name. ok (3.4 s)
+    RENAME: Transport Amy => TransportAmi
+    TITLE: Reminder for the TransportAmi session
+    CATEGORY: Work
+    TAGS: TransportAmi, session
+    NOTE:
+    Give the TransportAmi session information on the missing emoji.
+--- [8] Actually the dentist is on Thursday, not Wednesday. ok (3.8 s)
+    RENAME: Wednesday => Thursday
+    TITLE: Dentist appointment
+    CATEGORY: Health
+    TAGS: dentist, appointment, Via Roma
+    NOTE:
+    I have a dentist appointment on Thursday at 15:00, in Via Roma. I should bring the old X-rays.
+--- [9] Il dolce lo porta Giulia, io solo il vino. ok (3.6 s)
+    RENAME: Porto => Giulia, io => io
+    TITLE: Cena da Paolo
+    CATEGORY: Amici
+    TAGS: cena, vino, dolce
+    NOTE:
+    Cena da Paolo sabato sera. Giulia porta il dolce, io solo il vino.
+--- [10] It's Marmalade, like the jam. ok (4.6 s)
+    RENAME: Marmalid => Marmalade
+    TITLE: Marmalade STT Version History
+    CATEGORY: Technical Discussion
+    TAGS: Marmalade, Version History
+    NOTE:
+    Remember that 1.2.3 was the last version of Marmalade STT that had Parakeet TDT as opposed to Parakeet Ultra.
+--- [11] Aggiungi che per due persone ci vogliono tre tuorli. ok (5.6 s)
+    RENAME: none
+    TITLE: Ricetta della carbonara
+    CATEGORY: Cucina
+    TAGS: carbonara, ricetta, guanciale
+    NOTE:
+    Per la carbonara servono guanciale, pecorino, uova e pepe. Per due persone ci vogliono tre tuorli. Si cuoce il guanciale senza olio, poi si mescola la pasta con le uova e il pecorino a fuoco spento.
+--- [12] Delete the part about the rent. ok (3.6 s)
+    RENAME: none
+    TITLE: Landlord meeting
+    CATEGORY: Home
+    TAGS: boiler, rent, repair
+    NOTE:
+    The boiler will be replaced next week, probably Wednesday. He'll pay for the ceiling repair too.
+--- [13] Make it shorter. ok (5.5 s)
+    RENAME: none
+    TITLE: Sourdough problems
+    CATEGORY: Cooking
+    TAGS: sourdough, baking, starter
+    NOTE:
+    The sourdough didn't rise this time, and I think it's because the kitchen was colder, sixteen degrees instead of twenty. The starter was maybe a bit old too: I fed it two days before instead of the night before. Next time I should feed it the night before and leave the dough near the radiator.
+14 of 14 right

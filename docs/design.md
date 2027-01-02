@@ -47,9 +47,9 @@ start (`App.recoverInterrupted`).
 | `audio` | `Recorder` (AudioRecord thread, 100 ms buffers, level), `Wav`/`WavWriter` (header synced every 2 s, repair after a crash) |
 | `record` | `RecordingService`: microphone foreground service; tees audio to the file and the live session; finishes the note |
 | `transcribe` | `Transcriber` (live + file), `QueuedSession` (queue + writer thread, so the mic never waits), `RecognizerTranscriber` (SpeechRecognizer + `EXTRA_AUDIO_SOURCE`, pipe live / file afterwards, segmented session), `OpenTranscribeTranscriber` (AIDL, `openStream` or `transcribe`), `Engines` (discovery), `EngineTest` (TTS sentence → engine, watching for a microphone opened meanwhile) |
-| `ai` | `Bench` + `BenchService` (the CPU/GPU speed test in its own process), `Model` (the pinned `.litertlm` files: Gemma 4 E2B, EmbeddingGemma 2; SHA-256), `ModelDownloadService` (queued, resumable), `NoteModel` (LiteRT-LM engine; fresh conversation per request, greedy, loop guard, timeout), `NotePrompt` (fixed format + editable writing rules, answer parser, chunking, loop detection), `SearchModel` (LiteRT-LM `EmbeddingEngine`, shared, closed when idle) |
-| `work` | `ProcessingService`: transcription from files, then the model's part (`Understand`: to-dos and reminders; then tidying), newest note first; then the search vectors of new or edited notes; the writing model is `ai/LoadedModel`'s, shared with questions |
-| `data` | `Note` (with timed `Segment`s and `Word`s), `Timing` (pieces of the transcript in the recording), `NoteStore` (SQLite + FTS4 unicode61 index + `vectors`, `todos`, `reminders` tables; StateFlows), `Search` (hybrid ranking), `When` (the reminder's time from the parts the model read), `Backup` (export/import zip) |
+| `ai` | `Bench` + `BenchService` (the CPU/GPU speed test in its own process), `Model` (the pinned `.litertlm` files: Gemma 4 E2B, EmbeddingGemma 2; SHA-256), `ModelDownloadService` (queued, resumable), `NoteModel` (LiteRT-LM engine; fresh conversation per request, greedy, loop guard, timeout), `NotePrompt` (fixed format + editable writing rules, answer parser, chunking, loop detection), `ChangePrompt` and `ChangeItemsPrompt` (a change to a finished note, and to its to-dos and reminders), `SearchModel` (LiteRT-LM `EmbeddingEngine`, shared, closed when idle) |
+| `work` | `ProcessingService`: transcription from files, then the model's part (`Understand`: to-dos and reminders; then tidying), newest note first; then what was said about finished notes (`Changing`); then the search vectors of new or edited notes; the writing model is `ai/LoadedModel`'s, shared with questions |
+| `data` | `Note` (with timed `Segment`s and `Word`s), `Timing` (pieces of the transcript in the recording), `NoteStore` (SQLite + FTS4 unicode61 index + `vectors`, `todos`, `reminders`, `changes` tables; StateFlows), `Search` (hybrid ranking), `When` (the reminder's time from the parts the model read), `Backup` (export/import zip) |
 | `remind` | `Reminders`: exact alarms kept in step with the `reminders` table, the ringing notification (Done, In 15 minutes), the notification of what a note gave (Undo, Confirm, or Pin for suggestions) |
 | `ui` | Compose, Material 3, the family's look (soft cards, rounded shapes, own palette: teal) |
 
@@ -130,9 +130,13 @@ start (`App.recoverInterrupted`).
   which was asked about. "On Monday" can be the last or the next one: both are given, marked as
   already past or still to come. At most 10 reminders for each and 10 notes in all; of more, the
   notes the search found, then the nearest to now, and the heading says how many there are. If the answer isn't
-  there, the question goes on as any other, and the card says so. The same when nothing was due or
-  written then, but the request says that too, so that notes from other days aren't taken for that
-  time's. That there's nothing is known before Gemma starts, so the card says it at once, with the
+  there, the question goes on as any other, and the card says so. When nothing was due or
+  written then, Gemma is first asked only whether the question is about what there is at that time: if so, the
+  answer is that there's nothing. Otherwise ("what could I cook tomorrow?") it goes on, the request says that
+  the time is empty, and notes whose own words name other days and not that one are left out
+  (`NamedDays`), since Gemma takes an old note's "tomorrow" for the question's (research.md §7).
+  In the notes given to an ordinary question, the date follows a day named by other words
+  ("tomorrow (Monday 21 December 2026)"). "Tomorrow" asked in the night is the day already begun, as in a note. That there's nothing is known before Gemma starts, so the card says it at once, with the
   dates and no lines (LjL: charts of nothing, months away, are odd).
   Of the last and the next one, the one with nothing in it isn't shown, nor given to Gemma, unless it's the next and the
   closer ("Fri, 25 Dec: nothing", when only last Friday has something).
@@ -375,11 +379,51 @@ start (`App.recoverInterrupted`).
   - Search by meaning: its key is the hash of title and text, so the next run re-reads the note.
   - Category: unchanged; it has its own chip. Tags: unchanged (the model's; still searchable).
   - To-dos and reminders: unchanged, and not looked for again, since that would duplicate or undo
-    what the user ticked. "Look again for to-dos" still reads what was said, not the edit.
+    what the user ticked. A change said in the box at the bottom does move them (below). "Look again for to-dos" still reads what was said, not the edit.
   - Text written on a note the model never tidied marks it tidied, so tidying all the untidied
     notes (after installing the model) doesn't write over it. "Tidy it again" and "Write it down
     again" on a tidied note ask first, since they replace the title and text, edits included.
     An `edited` flag (so that only edited notes ask) waits for #47's change to the database.
+- **Changing a note by saying so** (LjL, plan.md H4). A box with a microphone at the bottom of a
+  finished note, "Add or correct…". What is said or typed there is an addition ("and eggs"), a
+  correction ("it's Sarah, with an h", "the dentist is on Thursday") or a request about the
+  writing ("make it a list", "in English"); nobody has to say which.
+  - **The box is always there.** Chosen while building it, for the same reason as the question
+    box: nothing to find first. The alternative is a button that opens it, which leaves the note
+    the room. It isn't shown while a step still writes the note.
+  - **The words are kept.** Each change (`data/Change.kt`, table `changes`) has its words, its time
+    and, when spoken, its own recording. They are under "What you said", after the note's own,
+    found by the word search and exported with the note.
+  - **Two requests.** The first (`ChangePrompt`) writes the whole note again, after a line that
+    says what it understood: ADD, REMOVE, CORRECT: wrong => right, or REWRITE. The second
+    (`ChangeItemsPrompt`) gets the note's open to-dos and reminders, numbered, and the new words,
+    and answers only with what changes: another time, done, removed, new. It sees the new words,
+    not the note, so that nothing already taken from the note is taken again. A request only
+    about the writing skips it.
+  - **The app checks the answer**, which the CHANGE line makes possible. A correction is applied
+    everywhere (title, text, tags, to-dos, reminders), if the wrong word is in the note and the
+    right one was said. Title and tags stay unless the request was about the writing; the category
+    changes only to one that was named. An answer that was to add or correct but lost much of a
+    line isn't used: the app corrects the word, or puts the addition at the end as it was said.
+  - **Times.** "Tomorrow" counts from when the change was said, not from the note's day. What
+    wasn't said stays: "on Thursday" keeps the hour, "at five" keeps the day. "An hour before" is
+    before the time the reminder has. InTime reads the time in the words; if it finds none, in a
+    language it reads, the reminder doesn't move, whatever the model says. Several times at once,
+    or one in the past, wait to be checked. When a question is asked, a day that came into the
+    note with a change is dated from the change too, not from the note (`NamedDays.later`).
+  - **What changed is shown.** The text shows the old words crossed out and the new ones
+    coloured, until the bar that says "Note changed" is closed; the bar also names the reminders
+    that moved. Nothing is marked when most of the text is new.
+  - **Undo** brings back title, text, category, tags, to-dos and reminders as they were. Only the
+    last change can be undone, and only while the note is as it left it: an edit or a ticked
+    to-do after it would be lost. Undoing forgets the words too.
+  - **Nothing is lost when it doesn't work.** If the model changes nothing, fails, or the note is
+    longer than 3,200 characters (note, answer and instructions share 4,096 tokens), the bar says
+    so and offers to add the words at the end as they are.
+  - **It waits its turn.** Changes are saved at once and done by `ProcessingService`, one after
+    another, also with the app closed or after a restart. "Tidy it again" and "Look again for
+    to-dos" start from what was said first, so they have the changes done again after.
+  - Search by meaning needs nothing: its key is the text, so the note is read again.
 - **Editable writing rules, fixed format**: the user can change how notes are written
   (Settings → How notes are written), not the labelled answer format the app parses.
 

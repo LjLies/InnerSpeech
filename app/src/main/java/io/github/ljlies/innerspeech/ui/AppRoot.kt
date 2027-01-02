@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,11 +23,13 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import io.github.ljlies.innerspeech.BuildConfig
 import io.github.ljlies.innerspeech.MainActivity
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.record.RecordingService
 import io.github.ljlies.innerspeech.record.RecordingState
+import io.github.ljlies.innerspeech.store
 
 enum class Screen { NOTES, NOTE, SETTINGS, ABOUT, INSTRUCTIONS, TIMINGS, TIMINGS_SHARE, ASSISTANT, LICENCES, COMPARE_SPEECH }
 
@@ -66,7 +69,11 @@ fun AppRoot(micRefused: Boolean, onRecord: () -> Unit, onDismissMicRefused: () -
     if (rec.phase != RecordingState.Phase.IDLE) {
         // Back while recording finishes the note rather than leaving it running unseen
         BackHandler { RecordingService.stop(context) }
-        RecordScreen(rec, onDone = { RecordingService.stop(context) }, onDiscard = { RecordingService.discard(context) })
+        val changing = rec.changing?.let { context.store.get(it) }
+        RecordScreen(
+            rec, onDone = { RecordingService.stop(context) }, onDiscard = { RecordingService.discard(context) },
+            top = changing?.let { n -> { Text(stringResource(R.string.change_recording, n.displayTitle), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) } },
+        )
     } else {
         AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { s ->
             when (s) {

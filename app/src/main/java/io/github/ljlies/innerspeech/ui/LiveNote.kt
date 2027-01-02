@@ -24,8 +24,8 @@ class LiveNote(note: Note, work: Work?) {
      * Still waiting for the tidied text: the shimmer goes on after the title arrives, until the
      * text itself has a few words (LjL, 19 December: it stopped at the title, before anything changed).
      */
-    val writing = (work?.step == Work.Step.LOADING_MODEL || work?.step == Work.Step.TIDYING) &&
-        (!liveBody || work!!.body.trim().split(Regex("\\s+")).size < WRITTEN_WORDS)
+    val writing = work?.step == Work.Step.CHANGING || (work?.step == Work.Step.LOADING_MODEL || work?.step == Work.Step.TIDYING) &&
+        (!liveBody || work.body.trim().split(Regex("\\s+")).size < WRITTEN_WORDS)
     val title: String = if (liveTitle) work!!.title else note.displayTitle
     val body: String = if (liveBody) work!!.body else note.displayBody
 

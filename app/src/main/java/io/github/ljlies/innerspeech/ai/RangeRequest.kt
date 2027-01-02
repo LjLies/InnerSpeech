@@ -6,6 +6,7 @@ package io.github.ljlies.innerspeech.ai
 import intime.InTime
 import intime.TimeRange
 import io.github.ljlies.innerspeech.data.Kind
+import io.github.ljlies.innerspeech.data.Night
 import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.Reminder
 import java.time.Duration
@@ -83,8 +84,9 @@ class AskedTime(
         fun of(
             question: String, notes: List<Note>, reminders: List<Reminder>, now: LocalDateTime,
             found: List<Long> = emptyList(), zone: ZoneId = ZoneId.systemDefault(), language: String? = null,
+            night: Night.Window = Night.Window.DEFAULT,
         ): AskedTime? {
-            val asked = InTime.range(question, language, now) ?: return null
+            val asked = InTime.range(question, language, asked(question, language, now, night)) ?: return null
             fun time(ms: Long) = Instant.ofEpochMilli(ms).atZone(zone).toLocalDateTime()
             val written = notes.filter { it.kind == Kind.NOTE && it.displayBody.isNotBlank() }
             val ids = written.mapTo(HashSet()) { it.id }
@@ -103,6 +105,17 @@ class AskedTime(
                 )
             }
             return AskedTime(question.substring(asked.start, asked.end), readings, now)
+        }
+
+        /**
+         * The moment a question's time is counted from: late in the night "tomorrow" is the day that
+         * starts after sleeping, as it is in a note ([Night.Window.asSlept]), so it's counted from the evening before.
+         */
+        private fun asked(question: String, language: String?, now: LocalDateTime, night: Night.Window): LocalDateTime {
+            if (!night.notSleptYet(now)) return now
+            val times = InTime.analyse(question, language, now).times
+            val tomorrow = times.isNotEmpty() && times.all { it.parts.day == "tomorrow" }
+            return if (tomorrow) now.toLocalDate().atStartOfDay().minusMinutes(1) else now
         }
     }
 }

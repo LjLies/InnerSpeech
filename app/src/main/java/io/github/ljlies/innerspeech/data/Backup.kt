@@ -35,12 +35,13 @@ object Backup {
             .put("notes", JSONArray().apply { notes.forEach { put(noteJson(it)) } })
             .put("todos", JSONArray().apply { store.todos.value.filter { it.noteId in ids }.forEach { put(todoJson(it)) } })
             .put("reminders", JSONArray().apply { store.reminders.value.filter { it.noteId in ids }.forEach { put(reminderJson(it)) } })
+            .put("changes", JSONArray().apply { store.changes.value.filter { it.noteId in ids }.forEach { put(changeJson(it)) } })
         ZipOutputStream(out.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry(JSON))
             zip.write(json.toString(1).toByteArray())
             zip.closeEntry()
-            if (withAudio) for (n in notes) {
-                val file = store.audioFile(n)?.takeIf { it.exists() } ?: continue
+            if (withAudio) for (audio in notes.map { store.audioFile(it) } + store.changes.value.filter { it.noteId in ids }.map { store.audioFile(it) }) {
+                val file = audio?.takeIf { it.exists() } ?: continue
                 zip.putNextEntry(ZipEntry(AUDIO + file.name))
                 file.inputStream().use { it.copyTo(zip) }
                 zip.closeEntry()
@@ -90,14 +91,7 @@ object Backup {
                 skipped++
                 continue
             }
-            // The recording, under a name not taken
-            val name = n.audio?.let { audio[it] }?.let { src ->
-                var dest = File(store.audioDir, src.name)
-                var k = 1
-                while (dest.exists()) dest = File(store.audioDir, src.nameWithoutExtension + "-" + k++ + "." + src.extension)
-                src.copyTo(dest)
-                dest.name
-            }
+            val name = n.audio?.let { audio[it] }?.let { copyIn(store, it) }
             val stage = if (n.stage == Stage.RECORDING) Stage.TRANSCRIBING else n.stage
             newId[n.id] = store.add(n.copy(audio = name, stage = stage, choices = emptyList()))
             added++
@@ -119,8 +113,33 @@ object Backup {
                 store.insertReminder(r.copy(noteId = note, state = state, doneBy = r.doneBy?.let { newId[it] }))
             }
         }
+        root.optJSONArray("changes")?.let { a ->
+            for (i in 0 until a.length()) {
+                val c = changeFrom(a.getJSONObject(i))
+                val note = newId[c.noteId] ?: continue
+                store.addChange(c.copy(noteId = note, audio = c.audio?.let { audio[it] }?.let { copyIn(store, it) }))
+            }
+        }
         return Result(added, skipped)
     }
+
+    /** Copies a recording in, under a name not taken, which it returns. */
+    private fun copyIn(store: NoteStore, src: File): String {
+        var dest = File(store.audioDir, src.name)
+        var k = 1
+        while (dest.exists()) dest = File(store.audioDir, src.nameWithoutExtension + "-" + k++ + "." + src.extension)
+        src.copyTo(dest)
+        return dest.name
+    }
+
+    private fun changeJson(c: Change) = JSONObject().put("note", c.noteId).put("at", c.at).put("text", c.text)
+        .put("audio", c.audio ?: JSONObject.NULL).put("state", c.state.name)
+
+    /** Without what Undo needs: the imported note is as the change left it, and stays so. */
+    private fun changeFrom(o: JSONObject) = Change(
+        0, o.getLong("note"), o.getLong("at"), o.getString("text"), audio = if (o.isNull("audio")) null else o.getString("audio"),
+        state = runCatching { Change.State.valueOf(o.optString("state")) }.getOrDefault(Change.State.DONE), seen = true,
+    )
 
     private fun noteJson(n: Note) = JSONObject()
         .put("id", n.id).put("created", n.created).put("duration", n.durationMs).put("audio", n.audio ?: JSONObject.NULL)
@@ -143,18 +162,18 @@ object Backup {
         expectedReminders = o.optInt("expectedReminders", -1), expectedTodos = o.optInt("expectedTodos", -1),
     )
 
-    private fun todoJson(t: Todo) = JSONObject().put("note", t.noteId).put("text", t.text).put("created", t.created)
+    internal fun todoJson(t: Todo) = JSONObject().put("note", t.noteId).put("text", t.text).put("created", t.created)
         .put("done", t.done ?: JSONObject.NULL).put("doneBy", t.doneBy ?: JSONObject.NULL)
 
-    private fun todoFrom(o: JSONObject) = Todo(
+    internal fun todoFrom(o: JSONObject) = Todo(
         0, o.getLong("note"), o.getString("text"), o.optLong("created"),
         done = if (o.isNull("done")) null else o.getLong("done"), doneBy = if (o.isNull("doneBy")) null else o.getLong("doneBy"),
     )
 
-    private fun reminderJson(r: Reminder) = JSONObject().put("note", r.noteId).put("text", r.text).put("at", r.at)
+    internal fun reminderJson(r: Reminder) = JSONObject().put("note", r.noteId).put("text", r.text).put("at", r.at)
         .put("said", r.said).put("state", r.state.name).put("doneBy", r.doneBy ?: JSONObject.NULL)
 
-    private fun reminderFrom(o: JSONObject) = Reminder(
+    internal fun reminderFrom(o: JSONObject) = Reminder(
         0, o.getLong("note"), o.getString("text"), o.getLong("at"), o.optString("said"),
         runCatching { Reminder.State.valueOf(o.optString("state")) }.getOrDefault(Reminder.State.PENDING),
         doneBy = if (o.isNull("doneBy")) null else o.getLong("doneBy"),

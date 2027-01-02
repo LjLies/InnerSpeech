@@ -2125,7 +2125,8 @@ trials with `tools/seen_test.py` on 4 x86 cores, output in `docs/results/seen`.*
 1.1 s; at 70, 0.5 s. At 70 and 140 small text was misread (a wrong date, a wrong subject); at 280 it was
 right. 560 printed nothing. Loading the model with vision adds about 35 MB, the first picture about
 0.7 GB, which stay. So the app uses 280 tokens, loads vision only when there is a picture
-and no text, and unloads it right after. A phone is slower: still to measure.
+and no text, and unloads it right after. On a OnePlus 8T (CPU, YNNPACK, 2 January 2027) the first words about a picture came after
+15.2 and 17.6 s, and loading with vision took 0.8–2.4 s.
 
 **What Gemma is asked** (`SeenPrompt`), and how often it was right:
 

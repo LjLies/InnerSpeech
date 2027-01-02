@@ -51,7 +51,7 @@ object Seeing {
     private suspend fun name(context: Context, store: NoteStore, seen: Seen, words: String): String {
         // A few words pointed at name themselves, exactly
         if (seen.pointed && seen.text.isNotBlank() && seen.text.length <= SHORT) return seen.text.lines().joinToString(", ") { it.trim() }
-        val name = SeenPrompt.clean(ask(context, seen, seen.picture?.let { store.picture(seen)?.readBytes() }, SeenPrompt.WHAT, SeenPrompt.what(seen, words)))
+        val name = SeenPrompt.clean(ask(context, seen, seen.picture?.let { store.picture(seen)?.readBytes() }, SeenPrompt.whatSystem(seen), SeenPrompt.what(seen, words)))
         // Now and then it only says the words again: then the page's own title is the better name
         return if (name.equals(SeenPrompt.clean(words), ignoreCase = true)) seen.title.ifBlank { seen.text.lines().first() }.trim() else name
     }

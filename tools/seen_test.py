@@ -6,7 +6,7 @@ Tries what Gemma 4 E2B is asked about what the speaker was looking at (docs/rese
 LiteRT-LM Python package (pip install litert-lm==0.21.0). The prompts are read from SeenPrompt.kt, so
 they are the app's own.
 
-    python tools/seen_test.py MODEL.litertlm is_it|what|answer [dev|held|all|named] [-v] [--part I/N]
+    python tools/seen_test.py MODEL.litertlm is_it|what|answer [dev|held|all|named|aloud|aloud_held] [-v] [--part I/N]
 
 is_it: whether words said with nothing pointed at are about the screen. what: naming what the words
 point at; it passes if the line has the details the note needs. answer: a question about the screen;
@@ -119,6 +119,20 @@ Mittwoch und Freitag geschlossen
 Termine nur nach Vereinbarung
 Telefon 030 555 0142
 Karl-Marx-Allee 31"""),
+    "home": ("", "", """Home
+Weather
+Maps
+Chat
+Camera
+9:41
+Cloudy 12°
+15°/8°
+Feels like 10° with 70% humidity
+Tomorrow: Rain (80% rain chance), 11°
+Files
+Telephone
+Messages
+Browser"""),
 }
 # Words, the screen they were said at, and whether they are about it: SCREEN, OWN (complete by
 # themselves, or about the speaker's notes) or EITHER; for SCREEN, what the line naming it or the
@@ -211,6 +225,41 @@ NAMED = [
     ("When did I say the TV screen would be delivered?", "bill", "OWN"),
 ]
 
+# Thinking aloud, and short words that name nothing, each said over several screens; only for is_it. ALOUD
+# was used to choose the wording, ALOUD_HELD written after it
+ALOUD = [
+    ("Okay, so I'm trying out the new microphone now, and I want to know if it still gets the words right when I go on for longer. I'm not sure it does. The last time it stopped in the middle, and then I had to start over, and maybe it was the cable or maybe it was something else. We'll see what comes out.", "OWN"),
+    ("Right, so it did come out well in the end, when I went back and read it. But it also put in something I never said, and I don't want it to do that. Let's see whether it does it again now.", "OWN"),
+    ("So that was easier than I thought.", "OWN"),
+    ("I've been thinking about what she told me yesterday, and I think she's right, I should talk to them before it gets worse, maybe on the weekend when everybody is at home and nobody is in a hurry.", "OWN"),
+    ("Allora, ieri sera ne abbiamo parlato a lungo e alla fine abbiamo deciso di non farlo, perché costa troppo e poi non siamo nemmeno sicuri che serva davvero a qualcosa. Magari ci ripensiamo in primavera.", "OWN"),
+    ("The thing with the garden is that if we do it now it will freeze, and if we do it later there's no time, so I don't know, I'll ask the neighbour what he did with his.", "OWN"),
+    ("Non so se funziona, ma proviamo a vedere cosa succede se parlo un po' più piano.", "OWN"),
+    ("Take a screenshot and tell me what it means", "SCREEN"),
+    ("Make a note of what the weather will be like tomorrow", "SCREEN"),
+    ("Note whether there is a clock on the screen", "SCREEN"),
+    ("Remind me to take an umbrella tomorrow if it says rain", "SCREEN"),
+    ("Traduci quello che c'è sullo schermo", "SCREEN"),
+]
+ALOUD_HELD = [
+    ("So I tried to call them again this morning and nobody picked up, which is strange because they said they'd be there. I'll give it another try later, and if that doesn't work I'll just go there.", "OWN"),
+    ("I think this is going rather well, all things considered. We have the first part done and the second is nearly there, it just needs somebody to look it over.", "OWN"),
+    ("Comunque quella cosa di cui parlavamo l'altro giorno mi è rimasta in testa, e più ci penso più mi sembra che avesse ragione lui.", "OWN"),
+    ("Ich glaube, das war die richtige Entscheidung, auch wenn es am Anfang schwer war und niemand daran geglaubt hat.", "OWN"),
+    ("It hurts less than last week, but when I climb the stairs I still feel it.", "OWN"),
+    ("I dreamed of a house with too many doors, and every time I opened one it was the same room, but the light was different.", "OWN"),
+    ("He said yes, so that's settled then.", "OWN"),
+    ("Keep this for later, I want to show it to my sister", "SCREEN"),
+    ("Che ore sono a quest'ora lì?", "EITHER"),
+    ("Salva questo", "SCREEN"),
+    ("Translate everything that's here into French", "SCREEN"),
+    ("Is this any good?", "SCREEN"),
+]
+
+
+def over(cases, *screens):
+    return [(words, screen, about) for words, about in cases for screen in screens]
+
 
 KOTLIN = pathlib.Path(__file__).parent.parent / "app/src/main/java/io/github/ljlies/innerspeech/ai/SeenPrompt.kt"
 
@@ -235,7 +284,8 @@ def main():
     verbose = "-v" in args
     args = [a for a in args if a != "-v"]
     model, way = args[0], args[1]
-    cases = {"dev": DEV, "held": HELD, "all": DEV + HELD, "named": NAMED}[args[2] if len(args) > 2 else "all"]
+    cases = {"dev": DEV, "held": HELD, "all": DEV + HELD, "named": NAMED,
+             "aloud": over(ALOUD, "home") + over(ALOUD[:7], "chat", "article"), "aloud_held": over(ALOUD_HELD, "home", "chat", "product")}[args[2] if len(args) > 2 else "all"]
     if way != "is_it":
         cases = [c for c in cases if c[2] == "SCREEN" and c[0].endswith("?") == (way == "answer")]
     system = prompt(way.upper())
@@ -248,7 +298,7 @@ def main():
             continue
         app, title, _ = SCREENS[screen]
         if way == "is_it":
-            user = f"Open on the screen, in {app}" + (f": {title}" if title else "") + f"\n\nThe person said: {words}"
+            user = f"Open on the screen, in {app or 'an app'}" + (f": {title}" if title else "") + f"\n\nThe person said: {words}"
         elif way == "what":
             user = f"{looking(screen)}\n\nThe words: {words}"
         else:

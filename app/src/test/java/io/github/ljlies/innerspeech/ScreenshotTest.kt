@@ -476,7 +476,7 @@ class ScreenshotTest {
                 levelDb = -24f, transcribing = true, text = text,
             ),
             onDone = {}, onDiscard = {},
-            top = { io.github.ljlies.innerspeech.assist.AssistChips(io.github.ljlies.innerspeech.voice.RequestDetector.Kind.NOTE, true, pointed.whole, {}, {}) {} },
+            top = { io.github.ljlies.innerspeech.assist.AssistChips(io.github.ljlies.innerspeech.voice.RequestDetector.Kind.NOTE, true, pointed.whole, {}, false, {}) {} },
             stage = { io.github.ljlies.innerspeech.assist.LookStage(page, pointed, {}, it) },
         )
     }

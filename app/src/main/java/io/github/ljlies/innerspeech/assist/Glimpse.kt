@@ -3,14 +3,9 @@
 
 package io.github.ljlies.innerspeech.assist
 
-import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.ImageDecoder
 import android.graphics.Matrix
 import android.graphics.Rect
-import android.media.ExifInterface
-import android.os.Build
 import io.github.ljlies.innerspeech.data.NoteStore
 import io.github.ljlies.innerspeech.data.Seen
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -128,38 +123,4 @@ object Look {
         val seen = glimpse.seen(pointed).copy(noteId = noteId, picture = name)
         if (seen.text.isNotBlank() || name != null) store.setSeen(seen)
     }
-
-    /** Where the camera app puts the photo. */
-    fun photoFile(context: Context) = File(context.cacheDir, "camera/photo.jpg").apply { parentFile?.mkdirs() }
-
-    /** The photo just taken, upright, no larger than is of use; the file goes. */
-    fun photo(context: Context): Glimpse? {
-        val file = photoFile(context)
-        val bitmap = runCatching { if (Build.VERSION.SDK_INT >= 28) decode(file) else decodeOld(file) }.getOrNull()
-        file.delete()
-        return bitmap?.let { Glimpse(it, camera = true) }
-    }
-
-    @androidx.annotation.RequiresApi(28)
-    private fun decode(file: File): Bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { d, info, _ ->
-        d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-        d.setTargetSampleSize(sample(info.size.width, info.size.height))
-    }
-
-    private fun decodeOld(file: File): Bitmap? {
-        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(file.path, size)
-        val b = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample(size.outWidth, size.outHeight) }) ?: return null
-        val turn = when (ExifInterface(file.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0)) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-            else -> return b
-        }
-        return Bitmap.createBitmap(b, 0, 0, b.width, b.height, Matrix().apply { setRotate(turn) }, true)
-    }
-
-    private fun sample(w: Int, h: Int): Int = generateSequence(1) { it * 2 }.first { maxOf(w, h) / (it * 2) < PHOTO_SIDE }
-
-    private const val PHOTO_SIDE = 1600
 }

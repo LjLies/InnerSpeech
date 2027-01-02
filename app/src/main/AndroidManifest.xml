@@ -23,6 +23,11 @@
     <!-- The speech engines the user can pick from: Android speech recognition services, and
          apps implementing the Open Transcribe contract (docs/research.md) -->
     <queries>
+        <!-- To name the app that the assistant was called over -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>

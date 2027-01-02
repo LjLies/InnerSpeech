@@ -538,4 +538,11 @@
     <string name="assistant_step_see">Seeing the screen</string>
     <string name="assistant_step_see_ok">When you call it, touch what you mean on the screen while you speak: “remind me about this on Thursday”. It looks only when you call it, and keeps a picture only with a note about it. You can turn this off in Android’s settings for the assistant app.</string>
     <string name="assistant_step_see_no">Not yet: under “Digital assistant app”, choose None and then Inner Speech again.</string>
+
+    <!-- Ending a recording by saying so -->
+    <string name="end_phrase">end of note</string>
+    <string name="record_end_hint">To finish, say “%1$s”</string>
+    <string name="settings_end_phrase">Phrase that ends a note</string>
+    <string name="settings_end_phrase_none">None</string>
+    <string name="settings_end_phrase_desc">Say it last and stop talking: Done presses itself after two seconds, and the phrase is left out of the note. If you go on talking, nothing happens. Put commas between several; leave it empty to turn this off. It needs a speech engine that writes while you speak.</string>
 </resources>

@@ -22,7 +22,8 @@ readable note you can search for later. Everything runs on the phone.
 1. **Speak at once.** The "New note" launcher shortcut and the Quick Settings tile start
    recording straight away (opening the app can too, with a setting); opening the app normally
    shows the notes. Audio is queued
-   from the first moment, so nothing is lost while the speech engine gets ready.
+   from the first moment, so nothing is lost while the speech engine gets ready. To finish, press Done, or
+   say "end of note" and stop talking; Settings has the phrase.
 2. **Recorded and written down together.** The recording is saved while a
    speech app on the phone transcribes it live, through Android's speech recognition API
    (`EXTRA_AUDIO_SOURCE`, Android 13+) or the Open Transcribe interface. If the live transcription

@@ -49,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -61,12 +62,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.ljlies.innerspeech.R
+import io.github.ljlies.innerspeech.Settings
+import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.record.RecordingState
+import io.github.ljlies.innerspeech.store
+import io.github.ljlies.innerspeech.voice.EndPhrase
+import io.github.ljlies.innerspeech.work.Understand
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * While recording: the time, the voice's level, what the engine heard so far, Done and Discard.
@@ -74,6 +83,8 @@ import kotlinx.coroutines.delay
  * presses itself once the words have stopped that long, a ring filling round it meanwhile, counting
  * from [busyAt] if that's later. [stage], what is being talked about, takes the place of the time and
  * the microphone.
+ *
+ * Saying the phrase that ends a recording ([EndPhrase]) has Done press itself too, if nothing more is said.
  */
 @Composable
 fun RecordScreen(
@@ -88,7 +99,8 @@ fun RecordScreen(
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     // When the voice was last heard, and the engine last wrote something: for Done's glow
     var lastVoice by remember { mutableLongStateOf(0L) }
-    var lastWords by remember { mutableLongStateOf(0L) }
+    // At once, not in an effect: the words that bring a pause to its end mustn't be measured from the ones before
+    val lastWords = remember(state.text) { if (state.text.isBlank()) 0L else SystemClock.elapsedRealtime() }
     val levelDb by rememberUpdatedState(state.levelDb)
     LaunchedEffect(state.phase) {
         while (state.phase == RecordingState.Phase.RECORDING) {
@@ -97,7 +109,6 @@ fun RecordScreen(
             delay(200)
         }
     }
-    LaunchedEffect(state.text) { if (state.text.isNotBlank()) lastWords = SystemClock.elapsedRealtime() }
     val recording = state.phase == RecordingState.Phase.RECORDING
     // Done glows once something was said and then nothing more for a while: a hint that the note
     // needs Done, which isn't obvious (an engine that ends by itself on silence doesn't need it).
@@ -120,10 +131,21 @@ fun RecordScreen(
     }
     // Ending by itself: from the last words (and the last loud sound, unless the room is noisy
     // and no words have come for a while), [autoDoneMs] later
+    val context = LocalContext.current
+    val phrases = remember { Settings(context).endPhrases }
+    // Which phrase to tell of: the one in the language being spoken. Told again only for more words
+    val words = state.text.length / HINT_EVERY
+    val hinted by produceState(remember { Settings(context).endPhraseFor(null) }, words) {
+        if (state.text.isNotBlank()) value = withContext(Dispatchers.Default) {
+            Settings(context).endPhraseFor(Understand.languageOf(context, context.store, Note(state.noteId, state.startedAt, transcript = state.text)))
+        }
+    }
+    val said = remember(state.text) { EndPhrase.endsWith(state.text, phrases) }
+    val endAfter = autoDoneMs ?: if (said) EndPhrase.PAUSE_MS else null
     val currentDone by rememberUpdatedState(onDone)
     val since = if (heard == 0L) 0L else maxOf(busyAt, if (now - heard > GLOW_NOISY_MS) heard else maxOf(heard, lastVoice))
-    val autoProgress = if (autoDoneMs != null && recording && since > 0) {
-        ((now - since - AUTO_START_MS).toFloat() / (autoDoneMs - AUTO_START_MS)).coerceIn(0f, 1f)
+    val autoProgress = if (endAfter != null && recording && since > 0) {
+        ((now - since - AUTO_START_MS).toFloat() / (endAfter - AUTO_START_MS)).coerceIn(0f, 1f)
     } else 0f
     LaunchedEffect(autoProgress >= 1f) { if (autoProgress >= 1f) currentDone() }
     val ring by animateFloatAsState(autoProgress, tween(200, easing = LinearEasing), label = "auto")
@@ -187,7 +209,14 @@ fun RecordScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(if (stage == null) 24.dp else 12.dp))
+            // Not for a question, which ends by itself, nor without the words it's told from
+            val hint = hinted
+            if (hint != null && state.transcribing && autoDoneMs == null) Text(
+                stringResource(R.string.record_end_hint, hint),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = if (stage == null) 12.dp else 8.dp),
+            )
+            Spacer(Modifier.height(if (stage == null) 16.dp else 8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 OutlinedButton(
                     onClick = { if (elapsed > 5000) confirmDiscard = true else onDiscard() },
@@ -221,6 +250,9 @@ fun RecordScreen(
 
 /** Louder than this (dBFS) counts as the voice; a quiet room is about -60, speech -35 to -10. */
 private const val VOICE_DB = -40f
+
+/** The language being spoken is told again each time the text has grown by this many letters. */
+private const val HINT_EVERY = 40
 
 /** Silence after the last words before Done glows (3.5 s was too late, LjL 2026-12-13). */
 private const val GLOW_QUIET_MS = 2500L

@@ -549,4 +549,11 @@
     <string name="assistant_step_see">Vedere lo schermo</string>
     <string name="assistant_step_see_ok">Quando lo chiami, tocca sullo schermo quello che intendi mentre parli: «ricordamelo giovedì». Guarda solo quando lo chiami, e conserva un’immagine solo con una nota che ne parla. Puoi disattivarlo nelle impostazioni di Android per l’app assistente.</string>
     <string name="assistant_step_see_no">Non ancora: in «App assistente digitale», scegli Nessuna e poi di nuovo Inner Speech.</string>
+
+    <!-- Ending a recording by saying so -->
+    <string name="end_phrase">fine nota</string>
+    <string name="record_end_hint">Per finire, di’ «%1$s»</string>
+    <string name="settings_end_phrase">Frase che chiude una nota</string>
+    <string name="settings_end_phrase_none">Nessuna</string>
+    <string name="settings_end_phrase_desc">Dilla per ultima e smetti di parlare: dopo due secondi Fatto si preme da solo, e la frase non finisce nella nota. Se continui a parlare non succede niente. Separane più di una con virgole; lascia vuoto per disattivare. Serve un motore vocale che scriva mentre parli.</string>
 </resources>

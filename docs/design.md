@@ -639,6 +639,24 @@ phone. What was checked is in research.md §9.
 - **The way in** is a `VoiceInteractionService` (`AssistService`) from Android 12, which only collects
   the screen and opens `AssistActivity`. Older versions open the activity directly, without the screen.
 
+## Ending a note by saying so (2027-01-02)
+
+LjL's idea, for when Done can't be pressed, with gloves on for instance. It works in every recording: a note, a change to
+one, the assistant.
+
+- **The user's own phrase, not a list of ours** (`EndPhrase`): "end of note" in English and "fine nota" in Italian until
+  it's changed in Settings, in any language, several with commas between them, or none. Until then both work,
+  whatever language the app is in.
+- **The recording screen tells of it** under the words, with the phrase in the language being spoken
+  (`Understand.languageOf`, on the words so far). A question has no hint, since it ends by itself.
+- **Only as the last words, then silence.** Done's ring fills for two seconds, and going on talking empties it, so
+  a note that mentions the phrase isn't cut off. With the screen off the recording ends a second later.
+- **Compared by letters**, without capitals, accents, punctuation or spaces, and with one letter wrong in eight, since
+  engines write it differently each time.
+- **It's left out of the note**, also when the recording is transcribed again: text that ends with the phrase
+  loses it, however the recording was ended. The recording keeps it.
+- It needs an engine that writes while one speaks; with the others there's nothing to go by.
+
 ## Next
 
 The detailed plan for the next parts (asking your notes, to-dos and reminders, CPU/GPU

@@ -161,7 +161,7 @@ fun AssistScreen(
     // it looks like a note, it also reads what a note needs, which a question would only wait for
     LaunchedEffect(kind) {
         if (kind.isRequest) Warmup.stop()
-        if (kind == Kind.QUESTION) LoadedModel.warm(context)
+        if (kind == Kind.QUESTION) LoadedModel.warm(context, seeing = live || glimpse?.camera == true)
         if (kind == Kind.NOTE && rec.phase == RecordingState.Phase.RECORDING) Warmup.start(context)
     }
     LaunchedEffect(rec.phase) { if (rec.phase != RecordingState.Phase.IDLE) listened = true }

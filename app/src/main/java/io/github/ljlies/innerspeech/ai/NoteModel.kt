@@ -220,7 +220,7 @@ class NoteModel private constructor(
         check(picture == null || sees) { "The model was loaded without the part that reads pictures" }
         val startedAt = System.currentTimeMillis()
         var firstAt: Long? = null
-        // Read when the conversation is made, and only there
+        // Read when the conversation is made; no more than the engine was made for ([load])
         ExperimentalFlags.visualTokenBudget = if (picture == null) null else detail
         val conversation = engine.createConversation(
             ConversationConfig(
@@ -331,6 +331,8 @@ class NoteModel private constructor(
                 val cache = if (ynnpack) Model.NO_CACHE else model.cacheSetting(context, onGpu)
                 val before = model.cacheWritten(context)
                 if (cache == Model.NO_CACHE && !ynnpack) tellNoCacheRoom(context, model)
+                // Read here too, as the most a picture may ever have: what the last picture had would stay the limit
+                ExperimentalFlags.visualTokenBudget = if (sees) PICTURE_TOKENS else null
                 val engine = Engine(
                     EngineConfig(modelPath = path, backend = if (onGpu) Backend.GPU() else Backend.CPU(), maxNumTokens = MAX_TOKENS, cacheDir = cache,
                         // Pictures always on the CPU, which is where it was tried

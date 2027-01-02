@@ -76,9 +76,10 @@ object LoadedModel {
     /**
      * Runs [block] with the model, loading it first if needed ([onLoading] is told), after any
      * other user is done with it. It stays loaded [KEEP_LOADED_MS] after the last use. [seeing]: with
-     * the part that reads pictures, which takes 0.7 GB more once used, so then it's unloaded at once.
+     * the part that reads pictures, which takes 0.7 GB more once used, so then it's unloaded at once, unless only loaded ahead
+     * ([keep]).
      */
-    suspend fun <T> use(context: Context, onLoading: () -> Unit = {}, seeing: Boolean = false, block: suspend (NoteModel) -> T): T = lock.withLock {
+    suspend fun <T> use(context: Context, onLoading: () -> Unit = {}, seeing: Boolean = false, keep: Boolean = false, block: suspend (NoteModel) -> T): T = lock.withLock {
         unload?.cancel()
         val app = context.applicationContext
         val on = Bench.processor(app)
@@ -112,7 +113,7 @@ object LoadedModel {
             block(m)
         } finally {
             m.onAnswer = null
-            if (seeing) closeModel()
+            if (seeing && !keep) closeModel()
             if (on == Processor.YNNPACK) Bench.usedYnnpack(app)
             unload = scope.launch {
                 delay(KEEP_LOADED_MS)
@@ -214,12 +215,12 @@ object LoadedModel {
 
     /**
      * Loads the model in the background, if it's installed and not loaded, so that a question
-     * about to come is answered sooner (the assistant, once the words look like one).
+     * about to come is answered sooner (the assistant, once the words look like one); [seeing] if it will be about a picture.
      */
-    fun warm(context: Context) {
+    fun warm(context: Context, seeing: Boolean = false) {
         val app = context.applicationContext
         if (model != null || lock.isLocked || !Model.writer(app).installed(app)) return
-        scope.launch { runCatching { use(app) { } } }
+        scope.launch { runCatching { use(app, seeing = seeing, keep = true) { } } }
     }
 
     /** Unloads the model now, once its current user is done with it. */

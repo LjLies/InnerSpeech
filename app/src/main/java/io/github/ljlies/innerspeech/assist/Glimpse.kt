@@ -8,6 +8,7 @@ import android.graphics.Matrix
 import android.graphics.Rect
 import io.github.ljlies.innerspeech.data.NoteStore
 import io.github.ljlies.innerspeech.data.Seen
+import io.github.ljlies.innerspeech.record.RecordingState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -113,6 +114,16 @@ object Look {
 
     fun set(glimpse: Glimpse?) {
         _current.value = glimpse
+    }
+
+    /**
+     * The assistant was called over [screen]. Called again to come back to an answer, or to a photo
+     * while speaking, it goes on with what that was about.
+     */
+    fun called(screen: Glimpse?, now: RecordingState) {
+        val kept = _current.value
+        if (kept != null && (now.request != null || now.phase != RecordingState.Phase.IDLE && kept.camera)) return
+        _current.value = screen
     }
 
     /** Keeps [glimpse] with note [noteId], for the note's processing to work out what it means there. */

@@ -14,6 +14,8 @@ import io.github.ljlies.innerspeech.data.Note
 import io.github.ljlies.innerspeech.data.NoteStore
 import io.github.ljlies.innerspeech.data.Seen
 import io.github.ljlies.innerspeech.data.Stage
+import io.github.ljlies.innerspeech.record.HeldRequest
+import io.github.ljlies.innerspeech.record.RecordingState
 import io.github.ljlies.innerspeech.work.Understand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,6 +65,23 @@ class SeenTest {
         val text = page.seen(Glimpse.Pointed(setOf(0)))
         assertEquals(SeenPrompt.ANSWER, SeenPrompt.answerSystem(text))
         assertEquals(SeenPrompt.WHAT, SeenPrompt.whatSystem(text))
+    }
+
+    @Test
+    fun calledAgainTheAssistantGoesOnWithWhatItHad() {
+        val photo = Glimpse(page.picture, camera = true)
+        val recording = RecordingState(phase = RecordingState.Phase.RECORDING)
+        Look.set(photo)
+        Look.called(page, recording)
+        assertEquals(photo, Look.current.value)
+        Look.called(page, RecordingState(request = HeldRequest("What is it?", 0, 0, java.io.File("x"))))
+        assertEquals(photo, Look.current.value)
+        Look.called(page, RecordingState())
+        assertEquals(page, Look.current.value)
+        val other = Glimpse(page.picture)
+        Look.called(other, recording)
+        assertEquals(other, Look.current.value)
+        Look.set(null)
     }
 
     @Test

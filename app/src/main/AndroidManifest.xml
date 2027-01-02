@@ -23,6 +23,11 @@
     <!-- The speech engines the user can pick from: Android speech recognition services, and
          apps implementing the Open Transcribe contract (docs/research.md) -->
     <queries>
+        <!-- To name the app that the assistant was called over -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
@@ -46,6 +51,11 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="market" />
+        </intent>
+        <!-- The name of the app that was on the screen when the assistant was called -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
 
@@ -106,6 +116,36 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- The same assistant where Android can also tell it what is on the screen (Android 12+);
+             enabled together with the activity above -->
+        <service
+            android:name=".assist.AssistService"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/assist_label"
+            android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.voice_interaction"
+                android:resource="@xml/assist_service" />
+        </service>
+        <service
+            android:name=".assist.AssistSessionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION" />
+        <!-- Only named in assist_service.xml, never enabled -->
+        <service
+            android:name=".assist.NoRecognition"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/assist_label">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+            </intent-filter>
+        </service>
 
         <service
             android:name=".record.RecordingService"

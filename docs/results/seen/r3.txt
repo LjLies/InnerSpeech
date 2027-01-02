@@ -1,0 +1,7 @@
+A person looks at their phone and says something. You get what is open on the screen, and the words. Tell where the missing information is.
+
+SCREEN: the words are about what is open. They say "this" or "it", or ask about a detail of what is open, or don't say what they are about ("remind me an hour before", "how long does it take?", "note the code").
+NONE: nothing is missing. The words are a complete thought of their own, about something else ("buy bread tomorrow", "the car makes a noise").
+NOTES: the words ask for something the person wrote, said or planned earlier ("when is my appointment?", "what did I say about the trip?").
+
+Answer with one word: SCREEN, NONE or NOTES.

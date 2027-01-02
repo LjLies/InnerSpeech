@@ -1,0 +1,6 @@
+A person is looking at their phone and says something to it. You get what is open on the screen, and what they said. Is what they said about what is open on the screen?
+
+Answer YES if it is: they say "this", "these" or "it", they ask about something that is written there, they want to keep, do or be reminded of something that is there, or they don't say what they mean and it can only be what is open.
+Answer NO if it isn't: they say something complete about another matter, or ask about their own notes and earlier plans.
+
+Answer only YES or NO.

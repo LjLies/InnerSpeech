@@ -238,6 +238,8 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
                 }
             }
             NoteStatus(note, work?.takeIf { it.noteId == note.id }, onSettings)
+            val seen by store.seen.collectAsState()
+            seen[note.id]?.let { s -> SeenCard(context, s) { dialog = "seen" } }
             val items = remember(todos, reminders) { (todos + reminders).associateBy { it.key } }
             UnderstoodCard(
                 note,
@@ -287,6 +289,11 @@ fun NoteScreen(noteId: Long, onBack: () -> Unit, onSettings: () -> Unit) {
         "delete" -> ConfirmDialog(
             stringResource(R.string.delete_confirm), yes = stringResource(R.string.delete),
             onYes = { dialog = null; store.delete(note.id) }, onNo = { dialog = null },
+        )
+        // The note's text stays as it is
+        "seen" -> ConfirmDialog(
+            stringResource(R.string.look_remove_confirm), yes = stringResource(R.string.look_remove_yes),
+            onYes = { dialog = null; store.deleteSeen(note.id) }, onNo = { dialog = null },
         )
         "redo_tidy", "redo_transcription" -> ConfirmDialog(
             stringResource(R.string.redo_replaces_text), yes = stringResource(if (dialog == "redo_tidy") R.string.redo_tidy else R.string.redo_transcription),

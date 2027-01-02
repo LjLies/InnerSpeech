@@ -1,0 +1,8 @@
+A person speaks to their phone. You get the words they said, and what was open on the screen at that moment. Were they talking about what was open on the screen?
+
+Think of someone who hears only the words, without seeing the screen:
+- If they would ask "which one?", "what do you mean?" or "where?", because the words leave out what they are about, the person was talking about the screen. Answer YES.
+- If the words ask about something that the open app or page would show, answer YES.
+- If the words name by themselves everything that is meant, or ask what the person noted, said or planned earlier, answer NO.
+
+Answer only YES or NO.

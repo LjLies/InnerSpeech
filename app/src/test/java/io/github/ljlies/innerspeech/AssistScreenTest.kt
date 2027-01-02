@@ -59,4 +59,29 @@ class AssistScreenTest {
         assertEquals("request", shadowOf(app).nextStartedService?.action)
         service.onStartCommand(Intent(app, RecordingService::class.java).setAction("discard"), 0, 2)
     }
+
+    /**
+     * A question said long after the listening began, while something was looked for on the screen, is
+     * still a question: "What is this exactly?" was kept as a note (LjL's ci763).
+     */
+    @Test
+    fun aQuestionAfterLookingAroundIsStillAQuestion() {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        val service = Robolectric.buildService(RecordingService::class.java).create().get()
+        service.onStartCommand(Intent(app, RecordingService::class.java).setAction("start"), 0, 1)
+        io.github.ljlies.innerspeech.assist.Look.set(
+            io.github.ljlies.innerspeech.assist.Glimpse(android.graphics.Bitmap.createBitmap(90, 160, android.graphics.Bitmap.Config.ARGB_8888)),
+        )
+        compose.setContent { InnerSpeechTheme { AssistScreen(false, { then, _ -> then() }, {}, {}, {}) } }
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(20))
+        compose.runOnUiThread { service.onText("What is") }
+        compose.waitForIdle()
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(18))
+        compose.runOnUiThread { service.onText("What is this exactly?") }
+        compose.waitForIdle()
+        compose.onNodeWithText("Question").assertExists()
+        service.onStartCommand(Intent(app, RecordingService::class.java).setAction("discard"), 0, 2)
+        io.github.ljlies.innerspeech.assist.Look.set(null)
+    }
 }

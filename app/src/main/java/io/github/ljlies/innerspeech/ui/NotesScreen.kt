@@ -551,6 +551,7 @@ fun NoteCard(note: Note, work: Work?, todos: Pair<List<Todo>, List<Reminder>> = 
 fun StatusLine(note: Note, work: Work?) {
     val text = when {
         work?.step == Work.Step.TRANSCRIBING -> stringResource(R.string.status_transcribing)
+        work?.step == Work.Step.LOOKING -> stringResource(R.string.status_looking)
         work != null -> null // In-place writing and action placeholders
         note.problem == RecordingService.NO_ENGINE -> stringResource(R.string.status_no_engine)
         note.problem != null -> note.problem
@@ -589,6 +590,8 @@ fun AnswerCard(
     state: Asker.State?, notes: List<Note>, onAsk: () -> Unit, onOpen: (Long) -> Unit,
     /** Whether the card shows that Gemma is reading; not where the search box has its spinner. */
     showProgress: Boolean = true,
+    /** What it says it is reading. */
+    progress: Int = R.string.ask_thinking,
 ) {
     SoftCard(container = MaterialTheme.colorScheme.primaryContainer) {
         val on = MaterialTheme.colorScheme.onPrimaryContainer
@@ -602,13 +605,13 @@ fun AnswerCard(
                 if (showProgress) Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.ask_thinking), style = MaterialTheme.typography.labelLarge, color = on)
+                    Text(stringResource(progress), style = MaterialTheme.typography.labelLarge, color = on)
                 }
                 val text = (state as? Asker.State.Answering)?.text.orEmpty()
                 if (text.isNotBlank()) {
                     Text(text, style = MaterialTheme.typography.bodyLarge, color = on)
                 } else if (!showProgress) {
-                    CompositionLocalProvider(LocalContentColor provides on) { PendingLines(2, stringResource(R.string.ask_thinking)) }
+                    CompositionLocalProvider(LocalContentColor provides on) { PendingLines(2, stringResource(progress)) }
                 }
             }
             is Asker.State.Answered -> {
@@ -641,7 +644,7 @@ fun AnswerCard(
             if (state.searching) CompositionLocalProvider(LocalContentColor provides on) {
                 PendingLines(1, stringResource(R.string.ask_more), Modifier.width(180.dp))
             }
-            Text(stringResource(R.string.ask_caution), style = MaterialTheme.typography.labelSmall, color = on)
+            Text(stringResource(if (state.seen) R.string.look_caution else R.string.ask_caution), style = MaterialTheme.typography.labelSmall, color = on)
         }
     }
 }

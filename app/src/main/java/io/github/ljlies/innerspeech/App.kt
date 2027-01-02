@@ -38,6 +38,7 @@ class App : Application() {
         createChannels()
         if (BuildConfig.DEV_TOOLS) io.github.ljlies.innerspeech.transcribe.SpeechCompare.init(this, store.notes.value.map { it.id }.toSet())
         recoverInterrupted()
+        io.github.ljlies.innerspeech.assist.Assistant.update(this)
         Reminders.follow(this, scope)
     }
 

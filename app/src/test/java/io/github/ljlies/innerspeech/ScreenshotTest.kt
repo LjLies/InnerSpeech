@@ -10,6 +10,7 @@ import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
@@ -434,6 +435,69 @@ class ScreenshotTest {
             top = { io.github.ljlies.innerspeech.assist.KindChip(io.github.ljlies.innerspeech.voice.RequestDetector.Kind.QUESTION) {} },
             autoDoneMs = 1500,
         )
+    }
+
+    /** A made-up page, drawn as its app would show it, with the texts where Android would say they are. */
+    private val page: io.github.ljlies.innerspeech.assist.Glimpse by lazy {
+        val bitmap = Bitmap.createBitmap(1080, 2280, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(0xFFFBF8F3.toInt())
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = 0xFF2E4A62.toInt()
+        canvas.drawRect(0f, 0f, 1080f, 200f, paint)
+        paint.shader = android.graphics.LinearGradient(0f, 200f, 1080f, 900f, 0xFFE07A5F.toInt(), 0xFF3D405B.toInt(), android.graphics.Shader.TileMode.CLAMP)
+        canvas.drawRect(0f, 200f, 1080f, 900f, paint)
+        paint.shader = null
+        paint.color = 0xFFF2CC8F.toInt()
+        canvas.drawCircle(780f, 470f, 150f, paint)
+        paint.color = 0xFF2E4A62.toInt()
+        canvas.drawRoundRect(60f, 1900f, 1020f, 2040f, 70f, 70f, paint)
+        val pieces = listOf(
+            Triple("City evenings", 60f to 130f, 52f to 0xFFFFFFFF.toInt()), Triple("The Paper Lanterns", 60f to 1030f, 84f to 0xFF222222.toInt()),
+            Triple("Saturday 20 March 2027, 21:00", 60f to 1140f, 52f to 0xFF222222.toInt()), Triple("Old Mill Theatre, Harbour Street 12", 60f to 1220f, 52f to 0xFF222222.toInt()),
+            Triple("Doors open at 20:15", 60f to 1340f, 44f to 0xFF555555.toInt()), Triple("Stalls €24", 60f to 1490f, 48f to 0xFF222222.toInt()),
+            Triple("Balcony €18", 60f to 1580f, 48f to 0xFF222222.toInt()), Triple("Under 18 free, with an adult", 60f to 1670f, 48f to 0xFF222222.toInt()),
+            Triple("Buy tickets", 410f to 1988f, 52f to 0xFFFFFFFF.toInt()),
+        ).map { (text, at, look) ->
+            paint.textSize = look.first
+            paint.color = look.second
+            canvas.drawText(text, at.first, at.second, paint)
+            io.github.ljlies.innerspeech.assist.Glimpse.Piece(
+                text, android.graphics.Rect(at.first.toInt(), (at.second - look.first).toInt(), (at.first + paint.measureText(text)).toInt(), (at.second + look.first / 4).toInt()),
+            )
+        }
+        io.github.ljlies.innerspeech.assist.Glimpse(bitmap, pieces, app = "Firefox", title = "The Paper Lanterns - City evenings", uri = "https://example.org/evenings")
+    }
+
+    private fun looking(name: String, text: String, pointed: io.github.ljlies.innerspeech.assist.Glimpse.Pointed, dark: Boolean = false) = shoot(name, dark) {
+        RecordScreen(
+            RecordingState(
+                phase = RecordingState.Phase.RECORDING, noteId = 6, startedAt = SystemClock.elapsedRealtime() - 3_000,
+                levelDb = -24f, transcribing = true, text = text,
+            ),
+            onDone = {}, onDiscard = {},
+            top = { io.github.ljlies.innerspeech.assist.AssistChips(io.github.ljlies.innerspeech.voice.RequestDetector.Kind.NOTE, true, pointed.whole, {}, {}) {} },
+            stage = { io.github.ljlies.innerspeech.assist.LookStage(page, pointed, {}, it) },
+        )
+    }
+
+    @Test fun assistantLooking() = looking("9_assistant_looking", "", io.github.ljlies.innerspeech.assist.Glimpse.Pointed())
+
+    @Test fun assistantPointing() = looking("9_assistant_pointing", "Remind me about this two days before", io.github.ljlies.innerspeech.assist.Glimpse.Pointed(setOf(1, 2, 3)))
+
+    @Test fun assistantPointingDark() = looking("9_assistant_pointing_dark", "Remind me about this two days before", io.github.ljlies.innerspeech.assist.Glimpse.Pointed(setOf(1, 2, 3)), dark = true)
+
+    @Test fun noteSeen() = shoot("3_note_seen") {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(20.dp)) {
+            io.github.ljlies.innerspeech.ui.SeenCard(
+                io.github.ljlies.innerspeech.data.Seen(
+                    1, 1, "Firefox", "The Paper Lanterns - City evenings", "https://example.org/evenings", pointed = true, waiting = false,
+                    about = "The Paper Lanterns, Saturday 20 March 2027, 21:00, Old Mill Theatre, Harbour Street 12",
+                ),
+                io.github.ljlies.innerspeech.assist.Glimpse.Pointed(setOf(1, 2, 3)).let { page.jpeg(it)!! }.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }.asImageBitmap(),
+                onOpen = {}, onRemove = {},
+            )
+        }
     }
 
     @Test fun about() = shoot("7_about") { AboutScreen(onBack = {}) }

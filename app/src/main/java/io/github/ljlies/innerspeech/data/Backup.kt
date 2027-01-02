@@ -22,6 +22,7 @@ object Backup {
     const val FORMAT = 1
     private const val JSON = "notes.json"
     private const val AUDIO = "audio/"
+    private const val SEEN = "seen/"
 
     data class Result(val added: Int, val skipped: Int)
 
@@ -36,6 +37,7 @@ object Backup {
             .put("todos", JSONArray().apply { store.todos.value.filter { it.noteId in ids }.forEach { put(todoJson(it)) } })
             .put("reminders", JSONArray().apply { store.reminders.value.filter { it.noteId in ids }.forEach { put(reminderJson(it)) } })
             .put("changes", JSONArray().apply { store.changes.value.filter { it.noteId in ids }.forEach { put(changeJson(it)) } })
+            .put("seen", JSONArray().apply { store.seen.value.values.filter { it.noteId in ids }.forEach { put(it.toJson()) } })
             .put("glossary", JSONArray().apply {
                 store.glossary.value.forEach { put(JSONObject().put("heard", it.heard).put("right", it.right).put("created", it.created)) }
             })
@@ -46,6 +48,12 @@ object Backup {
             if (withAudio) for (audio in notes.map { store.audioFile(it) } + store.changes.value.filter { it.noteId in ids }.map { store.audioFile(it) }) {
                 val file = audio?.takeIf { it.exists() } ?: continue
                 zip.putNextEntry(ZipEntry(AUDIO + file.name))
+                file.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+            for (seen in store.seen.value.values) if (seen.noteId in ids) {
+                val file = store.picture(seen)?.takeIf { it.exists() } ?: continue
+                zip.putNextEntry(ZipEntry(SEEN + file.name))
                 file.inputStream().use { it.copyTo(zip) }
                 zip.closeEntry()
             }
@@ -64,7 +72,7 @@ object Backup {
                     val e = zip.nextEntry ?: break
                     when {
                         e.name == JSON -> json = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
-                        e.name.startsWith(AUDIO) && !e.isDirectory -> {
+                        (e.name.startsWith(AUDIO) || e.name.startsWith(SEEN)) && !e.isDirectory -> {
                             val name = File(e.name).name
                             if (name.isBlank() || name.startsWith(".")) continue
                             val f = File(tmp, name)
@@ -121,6 +129,14 @@ object Backup {
                 val c = changeFrom(a.getJSONObject(i))
                 val note = newId[c.noteId] ?: continue
                 store.addChange(c.copy(noteId = note, audio = c.audio?.let { audio[it] }?.let { copyIn(store, it) }))
+            }
+        }
+        root.optJSONArray("seen")?.let { a ->
+            for (i in 0 until a.length()) {
+                val s = Seen.fromJson(a.getJSONObject(i))
+                val note = newId[s.noteId] ?: continue
+                val picture = s.picture?.let { audio[it] }?.let { src -> "seen-$note.jpg".also { src.copyTo(File(store.seenDir, it), overwrite = true) } }
+                store.setSeen(s.copy(noteId = note, picture = picture))
             }
         }
         root.optJSONArray("glossary")?.let { a ->

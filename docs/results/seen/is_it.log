@@ -1,0 +1,21 @@
+NO [chat] When is my dentist appointment?
+    YES
+NO [recipe] What did I say about the soup for Christmas?
+    YES
+NO [german] Erinnere mich morgen daran, da anzurufen
+    NO
+NO [german] Traduce esto
+    NO
+NO [error] Remind me to do this tomorrow morning
+    NO
+NO [concert] Metti in agenda
+    NO
+NO [concert] Ricordami quando aprono le porte
+    NO
+NO [article] How long was a day back then?
+    NO
+NO [german] Notier dir die Telefonnummer
+    NO
+NO [product] Recuérdame esto mañana
+    NO
+is_it part 0/1: 56 of 66, 1.3 s each

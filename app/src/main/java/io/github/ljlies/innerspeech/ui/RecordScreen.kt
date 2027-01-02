@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -70,7 +71,9 @@ import kotlinx.coroutines.delay
 /**
  * While recording: the time, the voice's level, what the engine heard so far, Done and Discard.
  * [top] goes above the title (the assistant's "note or question"). With [autoDoneMs], Done
- * presses itself once the words have stopped that long, a ring filling round it meanwhile.
+ * presses itself once the words have stopped that long, a ring filling round it meanwhile, counting
+ * from [busyAt] if that's later. [stage], what is being talked about, takes the place of the time and
+ * the microphone.
  */
 @Composable
 fun RecordScreen(
@@ -79,6 +82,8 @@ fun RecordScreen(
     onDiscard: () -> Unit,
     top: (@Composable () -> Unit)? = null,
     autoDoneMs: Long? = null,
+    busyAt: Long = 0,
+    stage: (@Composable (Modifier) -> Unit)? = null,
 ) {
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     // When the voice was last heard, and the engine last wrote something: for Done's glow
@@ -116,7 +121,7 @@ fun RecordScreen(
     // Ending by itself: from the last words (and the last loud sound, unless the room is noisy
     // and no words have come for a while), [autoDoneMs] later
     val currentDone by rememberUpdatedState(onDone)
-    val since = if (heard == 0L) 0L else if (now - heard > GLOW_NOISY_MS) heard else maxOf(heard, lastVoice)
+    val since = if (heard == 0L) 0L else maxOf(busyAt, if (now - heard > GLOW_NOISY_MS) heard else maxOf(heard, lastVoice))
     val autoProgress = if (autoDoneMs != null && recording && since > 0) {
         ((now - since - AUTO_START_MS).toFloat() / (autoDoneMs - AUTO_START_MS)).coerceIn(0f, 1f)
     } else 0f
@@ -132,40 +137,45 @@ fun RecordScreen(
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(if (stage == null) 24.dp else 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(24.dp))
+            if (stage != null) {
+                stage(Modifier.weight(1f).fillMaxWidth())
+                Spacer(Modifier.height(12.dp))
+            } else Spacer(Modifier.height(24.dp))
             top?.invoke()
-            Text(
-                stringResource(if (recording) R.string.listening else R.string.finishing),
-                style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary,
-            )
-            Text(formatDuration(elapsed), style = MaterialTheme.typography.displayMedium)
-            Spacer(Modifier.height(24.dp))
-            Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier.size(140.dp).scale(scale)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+            if (stage == null) {
+                Text(
+                    stringResource(if (recording) R.string.listening else R.string.finishing),
+                    style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary,
                 )
-                Box(
-                    Modifier.size(96.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (recording) {
-                        Icon(Icons.Filled.Mic, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(48.dp))
-                    } else {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary)
+                Text(formatDuration(elapsed), style = MaterialTheme.typography.displayMedium)
+                Spacer(Modifier.height(24.dp))
+                Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.size(140.dp).scale(scale)
+                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    )
+                    Box(
+                        Modifier.size(96.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (recording) {
+                            Icon(Icons.Filled.Mic, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(48.dp))
+                        } else {
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary)
+                        }
                     }
                 }
+                Spacer(Modifier.height(24.dp))
             }
-            Spacer(Modifier.height(24.dp))
-            SoftCard(Modifier.weight(1f)) {
-                Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
+            SoftCard(if (stage == null) Modifier.weight(1f) else Modifier) {
+                Column(Modifier.fillMaxWidth().then(if (stage == null) Modifier else Modifier.heightIn(min = 48.dp, max = 96.dp)).verticalScroll(scroll)) {
                     val hint = when {
                         state.text.isNotBlank() -> null
                         !state.transcribing && recording -> stringResource(R.string.record_audio_only)
-                        recording -> stringResource(R.string.record_hint)
+                        recording -> stringResource(if (stage == null) R.string.record_hint else R.string.look_hint)
                         else -> stringResource(R.string.record_finishing_hint)
                     }
                     Text(
@@ -177,7 +187,7 @@ fun RecordScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(if (stage == null) 24.dp else 12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 OutlinedButton(
                     onClick = { if (elapsed > 5000) confirmDiscard = true else onDiscard() },

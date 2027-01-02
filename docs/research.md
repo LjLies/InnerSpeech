@@ -2104,6 +2104,75 @@ save the image's tokens with the rest of the context state, but nothing suggests
 faster than LiteRT-LM here. Nothing in this feature needs llama.cpp; the design above (screen
 text first, screenshot as an image part of the request) works with either engine.
 
+### Built: what was found on the way (2027-01-01)
+
+*Sources: AOSP `frameworks/base` and the Permission module (`AssistantRoleBehavior`), LiteRT-LM 0.21.0;
+trials with `tools/seen_test.py` on 4 x86 cores, output in `docs/results/seen`.*
+
+**Android.**
+- On Android 11 and older, choosing an assistant also makes its `recognitionService` the phone's speech
+  recogniser, which Inner Speech can't be. From 12 on it doesn't, and the metadata only needs a name there.
+  So the service is used from Android 12; before, the `ACTION_ASSIST` activity stays.
+- An app chosen as the assistant before it had the service isn't switched to it until it's chosen
+  again (None, then the app) or the phone restarts. `VoiceInteractionService.isActiveService` tells.
+- With "Use text from screen" off, no screenshot comes either.
+- The system keeps the chosen service bound, so the app's process stays alive all the time.
+
+- Tried on emulators with Android 12 and 15 (Google's images, GitHub's runners): the service is chosen with the role, the
+  screenshot and the texts with their places arrive, and the camera app opens and returns while the recording goes on.
+
+**Seeing, measured.** One picture at 280 tokens: the first words of the answer after 2.1–2.5 s; at 140,
+1.1 s; at 70, 0.5 s. At 70 and 140 small text was misread (a wrong date, a wrong subject); at 280 it was
+right. 560 printed nothing. Loading the model with vision adds about 35 MB, the first picture about
+0.7 GB, which stay. So the app uses 280 tokens, loads vision only when there is a picture
+and no text, and unloads it right after. On a OnePlus 8T (CPU, YNNPACK, 2 January 2027) the first words about a picture came after
+13.8 and 14.2 s with Android reporting no heat at all, and 16.2 s with severe heat; loading with vision took 0.8–2.4 s. So it is
+slow there also when cool, and heat adds a little. At 140 tokens it would probably take half as long, and misread small text.
+
+**What Gemma is asked** (`SeenPrompt`), and how often it was right:
+
+| Request | Right | Notes |
+| --- | --- | --- |
+| Are these words about the screen? (only if nothing is pointed at) | 55 of 66 | 8 misses, 3 false alarms; see below for thinking aloud |
+| Name what the words point at, with its date, place, price… | 24 of 25 | once it repeated the words; the page's title is used then |
+| Answer a question about the screen | 15 of 15 | |
+
+Five wordings of the first were tried: 23 to 32 of the 40 cases for tuning. Giving it the screen's text
+as well took longer, for 34. It can't be relied on, which is why pointing exists.
+It is right when the words name the screen, in any of the languages tried ("remind me about what's on the
+screen", "fai uno screenshot…"), and isn't taken in by another screen ("my laptop's screen is cracked"):
+13 of 14, `seen_test.py … is_it named`. So no trigger words are needed.
+
+**Thinking aloud (2 January 2027).** On a phone, long notes that didn't mention the screen had its texts added. The cases
+had only short words. The first wording took words that leave out what they are about for words about the screen, and people who think
+aloud say "it" and "that" all the time. The wording now asks whether one would need to see the screen to understand the words, and says that
+telling something isn't about it. `seen_test.py … is_it`, before and after:
+
+| Cases | Before | Now |
+| --- | --- | --- |
+| The first ones (`all`) | 56 of 66 | 55 of 66 |
+| The screen named in words (`named`) | 14 of 14 | 13 of 14 |
+| Thinking aloud (`aloud`, used to choose the wording) | 15 of 26 | 22 of 26 |
+| Thinking aloud (`aloud_held`, written afterwards) | 25 of 36 | 35 of 36 |
+
+Letting the question that names the thing answer NONE didn't help: it found something on the screen for 45 of 49 words that weren't about it.
+
+**Writing the note.** Asking for the whole note rewritten with what was on the screen lost times and
+references. Naming the thing in one line, and giving the unchanged note and to-do instructions the words
+with that line in brackets, "Ricordamelo un'ora prima (Trenitalia, … ven 15 gennaio 2027, Partenza
+14:35)", gave good titles, notes and reminders in 6 of 6. A sentence explaining what the brackets were
+did worse. One quirk: a list of ingredients becomes one long to-do.
+
+**Pictures.** Read right: a pub's sign, a concert page, small print, a letter, a car's make. A flower's
+name was doubtful, and "how long until the concert?" was worked out wrong.
+
+**Instructions of their own for pictures (2 January 2027).** Asked on a phone "What does the picture say in Italian?" about a page
+in English, Gemma answered that it couldn't see the picture. It could: the same came out on a computer, where the next question about that
+picture was answered. With instructions for pictures alone that answer didn't come back in the 8 questions tried, 6 answered right. "Translate this into
+Italian" gives a translation, a clumsy one if the print is small; "what does it say in Italian?" is still taken to ask for Italian text in it.
+For a note, asking what in the picture the words were about gave an answer about the words ("Photo, no date, no time…"), 3 of 3
+wrong; asking what the picture shows, 6 of 6 usable.
+
 ## 10. Generated tags and categories (2026-12-17)
 
 The app stores Gemma's tags on the note, includes them in backups, and displays them as plain

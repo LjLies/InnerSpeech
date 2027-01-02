@@ -5,6 +5,7 @@ package io.github.ljlies.innerspeech.assist
 
 import android.Manifest
 import android.app.KeyguardManager
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -16,6 +17,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
 import io.github.ljlies.innerspeech.MainActivity
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.ai.Model
@@ -23,6 +26,9 @@ import io.github.ljlies.innerspeech.record.RecordingService
 import io.github.ljlies.innerspeech.record.RecordingState
 import io.github.ljlies.innerspeech.ui.InnerSpeechTheme
 import io.github.ljlies.innerspeech.voice.Speaker
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The assistant (docs/design.md, "The assistant"): what the system opens when the user calls
@@ -38,6 +44,33 @@ class AssistActivity : AppCompatActivity() {
 
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted[Manifest.permission.RECORD_AUDIO] == true) RecordingService.start(this, assistant = true) else micRefused.value = true
+    }
+
+    /** The camera app is open. */
+    private val away = mutableStateOf(false)
+    private val locked = mutableStateOf(false)
+
+    private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+        lifecycleScope.launch {
+            if (taken) withContext(Dispatchers.IO) { Look.photo(this@AssistActivity) }?.let(Look::set)
+            away.value = false
+        }
+    }
+
+    /** Opens the phone's camera app; the listening goes on, so the words can come before the photo. */
+    private fun camera() {
+        try {
+            away.value = true
+            takePhoto.launch(FileProvider.getUriForFile(this, "$packageName.files", Look.photoFile(this)))
+        } catch (e: ActivityNotFoundException) {
+            away.value = false
+            Toast.makeText(this, R.string.look_no_camera, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        locked.value = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,6 +96,8 @@ class AssistActivity : AppCompatActivity() {
                         finish()
                     },
                     onClose = ::finish,
+                    onCamera = if (locked.value) null else ::camera,
+                    away = away.value,
                 )
             }
         }
@@ -123,6 +158,7 @@ class AssistActivity : AppCompatActivity() {
         super.onDestroy()
         if (isFinishing) {
             Speaker.stop()
+            Look.set(null)
             // A request not saved as a note: its recording goes
             RecordingService.state.value.request?.drop()
             RecordingService.clearRequest()

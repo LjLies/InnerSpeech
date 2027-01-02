@@ -47,6 +47,10 @@ readable note you can search for later. Everything runs on the phone.
    answered from the notes found, citing them; one about a time ("what did I write last week?",
    "my appointments between tomorrow and Friday") from the notes and reminders of that time; the "Ask your notes" shortcut asks by voice.
    Notes can be exported to a zip and imported back.
+7. **As the phone's assistant** (Settings, optional), opened by holding the home or power button
+   or swiping from a corner. It takes a note or answers a question from the notes. On Android 12+ it also shows the screen you were on:
+   touch or circle what you mean while you say "remind me about this on Thursday", or ask about it.
+   Photo does the same with a picture you take.
 
 ## What it needs
 
@@ -68,6 +72,9 @@ readable note you can search for later. Everything runs on the phone.
 
 - **Permissions:** the microphone, to record; notifications and exact alarms, for reminders, which
   are set again after a reboot.
+- **The screen**, if Inner Speech is the phone's assistant: Android shows it to the app only when you call
+  the assistant, and not in apps that forbid screenshots. The picture is kept only with a note about it. Android's settings for the assistant app
+  can turn this off.
 - **What is sent where:** recordings and notes stay on the phone. The only network use is
   downloading the models from Hugging Face, when you ask for it, which shows Hugging Face your IP
   address.

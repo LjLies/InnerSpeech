@@ -525,4 +525,28 @@
     <string name="glossary_remember">Ricorda</string>
     <string name="glossary_remembered">Nel glossario: “%1$s” può essere “%2$s”</string>
     <string name="glossary_replaced">Sentito “%1$s”, scritto “%2$s”</string>
+
+    <!-- What the assistant is shown: the screen, or a photo -->
+    <string name="look_hint">Parla, e tocca quello che intendi</string>
+    <string name="look_whole">Tutto lo schermo</string>
+    <string name="look_camera">Foto</string>
+    <string name="look_screen">La schermata che stavi guardando</string>
+    <string name="look_photo">La foto che hai fatto</string>
+    <string name="look_no_camera">Non c’è un’app per la fotocamera</string>
+    <string name="look_ask_notes">Cerca invece nelle mie note</string>
+    <string name="look_ask_screen">Riguardava lo schermo</string>
+    <string name="look_ask_photo">Riguardava la foto</string>
+    <string name="look_caution">Da quello che si vedeva; l’assistente può leggere male.</string>
+    <string name="look_thinking_screen">Guardo lo schermo…</string>
+    <string name="look_thinking_photo">Guardo la foto…</string>
+    <string name="look_from">Stavi guardando questo</string>
+    <string name="look_open">Apri la pagina</string>
+    <string name="look_remove">Toglilo dalla nota</string>
+    <string name="look_remove_confirm">Togliere ciò di cui parlava? Il testo della nota resta com’è.</string>
+    <string name="look_remove_yes">Togli</string>
+    <string name="status_looking">Guardo quello che hai indicato…</string>
+    <string name="timings_seen">Guardare lo schermo o una foto</string>
+    <string name="assistant_step_see">Vedere lo schermo</string>
+    <string name="assistant_step_see_ok">Quando lo chiami, tocca sullo schermo quello che intendi mentre parli: «ricordamelo giovedì». Guarda solo quando lo chiami, e conserva un’immagine solo con una nota che ne parla. Puoi disattivarlo nelle impostazioni di Android per l’app assistente.</string>
+    <string name="assistant_step_see_no">Non ancora: in «App assistente digitale», scegli Nessuna e poi di nuovo Inner Speech.</string>
 </resources>

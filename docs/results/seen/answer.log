@@ -1,0 +1,31 @@
+ok [concert] Quanto costano i posti in tribuna?
+    I posti in tribuna numerata costano 115,00 €.
+ok [chat] What time do I have to be there?
+    You have to be there at 10:30 at the car park in Via dei Colli 14.
+ok [recipe] How long does it take?
+    It takes 45 minutes to make the lentil soup with lemon.
+ok [train] A che ora arrivo?
+    Arriverai alle 15:40.
+ok [bill] Ho speso di più o di meno dell'altra volta?
+    Hai consumato 312 kWh, contro i 274 kWh del periodo precedente, quindi hai speso di più.
+ok [bill] Quando scade?
+    La scadenza della bolletta è il 25/01/2027.
+ok [article] What does tidal bulge mean?
+    A tidal bulge is a bulge of water caused by the gravitational pull of the Moon and the Earth's rotation. This bulge is what creates the tides.
+ok [error] How much space do I need to free up?
+    You need to free up 0.7 GB of space to install the update.
+ok [german] Wann haben die am Dienstag auf?
+    Am Dienstag haben die vom 11:00 bis 18:00 Uhr geöffnet.
+ok [product] Does it run on Android 8?
+    I do not have information about the minimum Android version required for Organic Maps.
+ok [chat] Who is allergic?
+    Luca is allergic to nuts.
+ok [train] In che carrozza sono?
+    Sei nella carrozza 7, posto 12C.
+ok [bill] Cosa dice questa mail?
+    La mail dice che la bolletta di gennaio è di 84,37 € con scadenza il 25/01/2027 e che il consumo del periodo è di 312 kWh, contro i 274 kWh del periodo precedente.
+ok [recipe] Can I make this without cumin?
+    You can make the lentil soup with lemon without cumin. Just omit the 1 tsp of cumin from the ingredients list.
+ok [article] How long was a day back then?
+    620 million years ago, a day lasted about 22 hours.
+answer part 0/1: 15 of 15, 3.4 s each

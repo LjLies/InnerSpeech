@@ -9,8 +9,10 @@ import androidx.annotation.StringRes
 import io.github.ljlies.innerspeech.R
 import io.github.ljlies.innerspeech.Settings
 import io.github.ljlies.innerspeech.data.Search
+import io.github.ljlies.innerspeech.data.Seen
 import io.github.ljlies.innerspeech.store
 import io.github.ljlies.innerspeech.voice.Speaker
+import io.github.ljlies.innerspeech.work.Seeing
 import io.github.ljlies.innerspeech.work.Understand
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * Answers questions from the notes with the language model ([AskPrompt]). One question at a
@@ -55,6 +59,8 @@ object Asker {
         data class Answered(
             override val question: String, val text: String, val notes: List<Long>, val searching: Boolean = false,
             override val time: AskedTime? = null,
+            /** From what the speaker was looking at, not from the notes. */
+            val seen: Boolean = false,
         ) : State
         data class NotFound(override val question: String, override val time: AskedTime? = null) : State {
             /** What to say: that there's nothing at all from the time asked about, or that the notes don't tell. */
@@ -96,6 +102,40 @@ object Asker {
                 throw e
             } catch (e: Throwable) {
                 Log.e(TAG, "Asking failed", e)
+                _state.value = State.Failed(question, e.message ?: e.toString())
+            }
+        }
+    }
+
+    /**
+     * Answers a question about what the speaker is looking at ([seen], with its [picture]). If [sure] is
+     * false, the model first tells whether it is about that at all, and if not [otherwise] is called.
+     */
+    fun askSeen(context: Context, question: String, seen: Seen, picture: ByteArray?, sure: Boolean, otherwise: () -> Unit) {
+        val app = context.applicationContext
+        job?.cancel()
+        Speaker.stop()
+        _state.value = State.Preparing(question)
+        job = scope.launch {
+            try {
+                val about = Timings.About(question = System.currentTimeMillis())
+                Timings.about(about) {
+                    if (!sure && !Seeing.isAbout(app, seen, question)) {
+                        kotlinx.coroutines.withContext(Dispatchers.Main) { otherwise() }
+                        return@about
+                    }
+                    val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH))
+                    _state.value = State.Answering(question, "")
+                    val out = lock.withLock {
+                        Seeing.ask(app, seen, picture, SeenPrompt.answerSystem(seen), SeenPrompt.question(seen, question, now)) { _state.value = State.Answering(question, it) }
+                    }
+                    _state.value = State.Answered(question, out.trim(), emptyList(), seen = true)
+                    if (Speaker.wanted(app, byVoice = true)) Speaker.speak(app, out.trim())
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                Log.e(TAG, "Asking about what is seen failed", e)
                 _state.value = State.Failed(question, e.message ?: e.toString())
             }
         }

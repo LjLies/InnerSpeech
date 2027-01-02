@@ -72,14 +72,18 @@ data class RecordingState(
  * note) until the assistant closes, in case it's saved as a note after all ([keep]).
  */
 data class HeldRequest(val text: String, val created: Long, val durationMs: Long, val file: File) {
-    /** Makes it an ordinary note, transcribed again from its recording; returns its id. */
-    fun keep(context: Context): Long {
+    /**
+     * Makes it an ordinary note, transcribed again from its recording; returns its id. [also]: what
+     * more to keep with the note, before it's processed.
+     */
+    fun keep(context: Context, also: (Long) -> Unit = {}): Long {
         val store = context.store
         val audio = File(store.audioDir, "note-$created.wav")
         if (!file.renameTo(audio)) file.copyTo(audio, overwrite = true).also { file.delete() }
         val id = store.add(
             Note(id = 0, created = created, durationMs = durationMs, audio = audio.name, transcript = text, stage = Stage.TRANSCRIBING),
         )
+        also(id)
         ProcessingService.start(context)
         return id
     }
